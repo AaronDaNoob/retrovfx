@@ -11,14 +11,24 @@ function VisitorCount() {
     const visitorId = sessionStorage.getItem(storageKey) ?? crypto.randomUUID()
     sessionStorage.setItem(storageKey, visitorId)
     const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' }
+    const readCount = async (query: string) => {
+      const response = await fetch(`${SUPABASE_URL}/rest/v1/site_visits?select=id${query}`, { headers: { ...headers, Prefer: 'count=exact' } })
+      if (!response.ok) throw new Error('Visitor metrics unavailable')
+      const range = response.headers.get('content-range') ?? ''
+      const match = range.match(/\/(\d+)$/)
+      return match ? Number(match[1]) : (await response.json() as unknown[]).length
+    }
     const touch = async () => {
-      await fetch(`${SUPABASE_URL}/rest/v1/site_visits?on_conflict=visitor_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ visitor_id: visitorId, last_seen: new Date().toISOString() }) })
-      const total = await fetch(`${SUPABASE_URL}/rest/v1/site_visits?select=id`, { headers })
-      const rows = await total.json() as unknown[]
-      setCount(rows.length.toLocaleString())
-      const live = await fetch(`${SUPABASE_URL}/rest/v1/site_visits?select=id&last_seen=gte.${encodeURIComponent(new Date(Date.now() - 5 * 60_000).toISOString())}`, { headers })
-      const activeRows = await live.json() as unknown[]
-      setActive(activeRows.length.toLocaleString())
+      const now = new Date().toISOString()
+      const write = await fetch(`${SUPABASE_URL}/rest/v1/site_visits?on_conflict=visitor_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ visitor_id: visitorId, last_seen: now }) })
+      if (!write.ok) throw new Error('Visitor heartbeat unavailable')
+      const cutoff = new Date(Date.now() - 5 * 60_000).toISOString()
+      const [total, live] = await Promise.all([
+        readCount(''),
+        readCount(`&last_seen=gte.${encodeURIComponent(cutoff)}`),
+      ])
+      setCount(total.toLocaleString())
+      setActive(live.toLocaleString())
     }
     void touch().catch(() => undefined)
     const interval = window.setInterval(() => void touch().catch(() => undefined), 60_000)
