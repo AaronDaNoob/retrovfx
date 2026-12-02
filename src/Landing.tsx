@@ -199,8 +199,9 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
           </div>
           <nav className="ml-4 hidden items-center gap-5 text-[12px] text-dim md:flex" aria-label="Sections">
             {[['effects', 'Looks'], ['how', 'How it works'], ['formats', 'Formats'], ['faq', 'FAQ']].map(([id, label]) => (
-              <button key={id} type="button" onClick={() => go(id)} className="hover:text-ink">{label}</button>
+              <button key={id} type="button" onClick={() => go(id)} className="nav-link hover:text-ink">{label}</button>
             ))}
+            <button type="button" onClick={() => onOpenLab()} className="nav-link nav-labs text-amber">Labs ↗</button>
           </nav>
           <div className="flex-1" />
           <button type="button" onClick={() => onOpenLab()} className="inline-flex h-8 items-center border border-amber bg-amber px-4 text-[11px] font-bold uppercase tracking-[0.08em] text-bg hover:brightness-110">

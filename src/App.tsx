@@ -4,7 +4,7 @@ import { Btn } from './components/ui'
 import { AudioRig } from './engine/audio'
 import { downloadBlob, runExport, type ExportProgress } from './engine/exporter'
 import { OsdPainter } from './engine/osd'
-import { BITRATE_STOPS, defaultSettings, fmtTime, outputSize, type Settings } from './engine/params'
+import { BITRATE_STOPS, defaultSettings, fmtTime, outputSize, EFFECTS, type Settings } from './engine/params'
 import { PRESETS, applyPreset } from './engine/presets'
 import { Renderer } from './engine/renderer'
 import { buildUniforms } from './engine/uniforms'
@@ -408,38 +408,48 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
   }
 
   const exporting = exportUi.status === 'running'
+  const activeEffectCount = Object.values(s.enabled).filter(Boolean).length
 
   return (
-    <div className="flex h-full w-full flex-col bg-bg text-ink">
+    <div className="lab-shell flex h-full w-full flex-col bg-bg text-ink">
       <video ref={videoRef} className="hidden" playsInline preload="auto" />
       <input ref={fileRef} type="file" accept=".mp4,.mov,.webm,.m4v,video/*" className="hidden" onChange={(e) => { loadFile(e.target.files?.[0]); e.target.value = '' }} />
 
       {/* ------------------------------------------------ top bar */}
-      <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-panel px-3 sm:gap-3">
-        <button type="button" onClick={onHome} disabled={exporting} className="flex items-center gap-2 disabled:opacity-50" aria-label="Back to home page" title="Back to home">
-          <span className="block h-3 w-3 bg-amber" aria-hidden />
+      <header className="lab-header flex shrink-0 items-center gap-2 border-b border-line bg-panel px-3 sm:gap-4">
+        <button type="button" onClick={onHome} disabled={exporting} className="lab-brand flex items-center gap-2 disabled:opacity-50" aria-label="Back to home page" title="Back to home">
+          <span className="brand-mark" aria-hidden />
           <span className="hidden whitespace-nowrap text-[12px] font-bold tracking-[0.14em] sm:inline">RETROCAM FX</span>
         </button>
-        <div className="mx-1 hidden h-5 w-px bg-line sm:block" />
-        <Btn onClick={() => fileRef.current?.click()} disabled={exporting}>{hasVideo ? 'Replace' : 'Import'}</Btn>
-        {hasVideo && <Btn onClick={removeMedia} disabled={exporting} title="Remove the loaded video">Remove</Btn>}
-        <span className="tnum hidden min-w-0 max-w-[220px] truncate text-[11px] text-dim sm:inline" title={fileName}>{loading ? 'loading ' + loading.name : fileName || 'no file loaded'}</span>
+        <span className="hidden border-l border-line pl-4 text-[10px] uppercase tracking-[0.16em] text-dim md:inline">Labs / Edit</span>
         <div className="flex-1" />
-        <span className="tnum hidden whitespace-nowrap border border-line bg-bg px-2 py-1 text-right text-[10px] text-dim lg:inline-block lg:min-w-[330px]">
-          {src && out ? (
-            <>
-              SRC {src.w}×{src.h} <span className="text-faint">→</span> OUT <span className="text-ink">{out.w}×{out.h}</span> · {fps ?? '--'} FPS
-            </>
-          ) : (
-            'NO SIGNAL'
-          )}
-        </span>
+        <span className="lab-status hidden items-center gap-2 tnum text-[10px] text-dim lg:flex"><i className="status-dot" /> {hasVideo ? 'SIGNAL LOCKED' : 'AWAITING MEDIA'} <b className="font-normal text-faint">·</b> {activeEffectCount} FX ACTIVE</span>
+        <Btn onClick={() => fileRef.current?.click()} disabled={exporting}>{hasVideo ? 'Replace media' : 'Import media'}</Btn>
+        {hasVideo && <Btn onClick={removeMedia} disabled={exporting} title="Remove the loaded video">Remove</Btn>}
         <Btn primary onClick={startExport} disabled={!hasVideo || exporting}>Export</Btn>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div className="lab-workspace flex min-h-0 flex-1 flex-col lg:flex-row">
+        <aside className="lab-sidebar hidden w-[228px] shrink-0 border-r border-line bg-panel lg:flex lg:flex-col">
+          <div className="sidebar-heading"><span>Workspace</span><span className="tnum text-faint">01</span></div>
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={exporting} className="media-import"><span className="import-glyph">+</span><span><b>Import media</b><small>MP4 · MOV · WEBM</small></span></button>
+          <div className="sidebar-heading mt-2"><span>Effect library</span><span className="tnum text-faint">{EFFECTS.length}</span></div>
+          <div className="effect-library slim-scroll">
+            {EFFECTS.map((fx) => <div key={fx.id} className={'effect-library-item ' + (s.enabled[fx.id] ? 'is-active' : '')}><span className="effect-swatch" /><span>{fx.label.split(' / ')[0].replace(' & ', ' + ')}</span><span className="tnum ml-auto text-faint">{s.enabled[fx.id] ? 'ON' : '—'}</span></div>)}
+          </div>
+          <div className="sidebar-heading mt-auto"><span>Quick presets</span></div>
+          <div className="quick-presets slim-scroll">
+            {PRESETS.slice(0, 6).map((p) => <button key={p.id} type="button" onClick={() => { setS((prev) => applyPreset(prev, p)); setActivePreset(p.id) }} className={'quick-preset ' + (activePreset === p.id ? 'is-selected' : '')}><span className="preset-index tnum">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span><span>{p.label}</span></button>)}
+          </div>
+          <div className="sidebar-foot tnum">LOCAL PROCESSING<br /><span>NO MEDIA UPLOADS</span></div>
+        </aside>
+
         {/* ------------------------------------------------ center stage */}
-        <main className="flex min-w-0 shrink-0 flex-col lg:flex-1 lg:shrink">
+        <main className="lab-main flex min-w-0 shrink-0 flex-col lg:flex-1 lg:shrink">
+          <div className="stage-toolbar flex items-center justify-between border-b border-line bg-bg px-3 py-2">
+            <span className="tnum text-[10px] uppercase tracking-[0.14em] text-dim">Preview / <b className="font-normal text-ink">{hasVideo ? fileName || 'Untitled clip' : 'No media loaded'}</b></span>
+            <span className="tnum text-[10px] text-faint">{out ? `${out.w} × ${out.h}` : '—'} <span className="mx-2 text-line">|</span> {zoom === 'fit' ? 'FIT' : `${zoom}×`} <span className="mx-2 text-line">|</span> {fps ?? '--'} FPS</span>
+          </div>
           <div ref={stageRef} className="relative h-[40vh] min-h-0 bg-[#090909] lg:h-auto lg:flex-1">
             <div className="slim-scroll absolute inset-0 flex overflow-auto">
               <div className="relative m-auto shrink-0" style={{ width: hasVideo ? shownW : 0, height: hasVideo ? shownH : 0, visibility: hasVideo ? 'visible' : 'hidden' }}>

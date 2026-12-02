@@ -135,8 +135,16 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
   const estMB = duration > 0 ? (kbps * duration) / 8 / 1024 : 0
 
   return (
-    <div className="slim-scroll h-full overflow-y-auto overflow-x-hidden">
-      <Section title="Presets">
+    <div className="inspector-shell slim-scroll h-full overflow-y-auto overflow-x-hidden">
+      <div className="inspector-summary border-b border-line px-3 py-3">
+        <div className="tnum text-[10px] uppercase tracking-[0.14em] text-dim">Properties</div>
+        <div className="mt-1 flex items-end justify-between gap-3">
+          <strong className="min-w-0 truncate text-[13px] font-semibold text-ink">{activePreset ? (PRESETS.find((p) => p.id === activePreset)?.label || saved.find((p) => p.id === activePreset)?.name || 'Custom setup') : 'Custom setup'}</strong>
+          <span className="tnum shrink-0 text-[10px] text-faint">{Object.values(s.enabled).filter(Boolean).length} FX</span>
+        </div>
+        <div className="mt-2 flex gap-3 tnum text-[10px] text-faint"><span>{out ? `${out.w}×${out.h}` : 'NO OUTPUT'}</span><span>{s.exp.format.toUpperCase()}</span></div>
+      </div>
+      <Section title="Looks / Presets">
         <div className="flex flex-col gap-1">
           {PRESETS.map((p) => (
             <button
@@ -203,7 +211,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
         </div>
       </Section>
 
-      <Section title="Analog & Tape">
+      <Section title="Image / Analog & Tape">
         {EFFECTS.map((fx) => (
           <div key={fx.id} className="mb-2 border border-line bg-bg px-2 pb-1 pt-1 last:mb-0">
             <div className="flex items-center gap-1">
@@ -221,7 +229,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
         ))}
       </Section>
 
-      <Section title="Color & Tone">
+      <Section title="Image / Color & Tone">
         <div className="flex justify-end">
           <button type="button" onClick={resetColor} className="h-5 px-1.5 text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber" aria-label="Reset color and tone">Reset</button>
         </div>
@@ -230,7 +238,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
         ))}
       </Section>
 
-      <Section title="Camcorder OSD" defaultOpen={false}>
+      <Section title="Overlay / Camcorder OSD" defaultOpen={false}>
         <Toggle bold on={o.on} label="Show overlay" onChange={(v) => setOsd('on', v)} />
         <div className={o.on ? '' : 'opacity-40'}>
           <Toggle on={o.showMode} label="Transport mode (PLAY ▶ / REC ●)" onChange={(v) => setOsd('showMode', v)} />
@@ -289,7 +297,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
         </div>
       </Section>
 
-      <Section title="Export Settings">
+      <Section title="Output / Export Settings">
         <Row label="Resolution">
           <select className="field w-36" value={s.exp.res} onChange={(e) => setExp('res', e.target.value as ResOption)}>
             <option value="source">Source (max 1080p)</option>

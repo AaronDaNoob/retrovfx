@@ -4,7 +4,17 @@
 
 :root {
   color-scheme: dark;
-  --amber: #e0a526;
+  --amber: #d8a33a;
+  --amber-soft: rgba(216, 163, 58, 0.12);
+  --green: #8ba987;
+  --surface-0: #090a0a;
+  --surface-1: #101212;
+  --surface-2: #171a19;
+  --border: #292d2b;
+  --border-strong: #3b413e;
+  --text: #e9e9e1;
+  --muted: #929792;
+  --faint: #5e645f;
 }
 
 html,
@@ -12,8 +22,8 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background: #0d0d0d;
-  color: #e8e8e8;
+  background: var(--surface-0);
+  color: var(--text);
   overflow: hidden;
 }
 
@@ -130,6 +140,39 @@ select.field {
 
 /* ---- shared polish ---- */
 .display { font-family: VT323, ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.02em; }
+
+.lab-header { height: 52px; background: linear-gradient(180deg, #151817 0%, var(--surface-1) 100%); }
+.nav-link { position: relative; }
+.nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: transparent; }
+.nav-link:hover::after, .nav-labs::after { background: var(--amber); }
+.lab-brand { letter-spacing: 0.08em; }
+.brand-mark { width: 12px; height: 12px; display: block; background: var(--amber); box-shadow: 3px 3px 0 rgba(216, 163, 58, 0.2); }
+.status-dot { width: 6px; height: 6px; display: inline-block; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(139, 169, 135, 0.1); }
+.lab-sidebar { background: #0f1110; }
+.sidebar-heading { display: flex; justify-content: space-between; padding: 12px 14px 7px; color: var(--muted); font: 10px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+.media-import { display: flex; align-items: center; gap: 10px; margin: 0 12px 8px; padding: 10px; border: 1px dashed var(--border-strong); background: transparent; text-align: left; }
+.media-import:hover { border-color: var(--amber); background: var(--amber-soft); }
+.media-import b, .media-import small { display: block; }
+.media-import b { font-size: 11px; font-weight: 600; }
+.media-import small { margin-top: 3px; color: var(--faint); font: 9px 'JetBrains Mono', monospace; }
+.import-glyph { color: var(--amber); font-size: 22px; font-weight: 300; line-height: 1; }
+.effect-library, .quick-presets { overflow-y: auto; padding: 0 8px; }
+.effect-library-item, .quick-preset { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 6px; color: var(--muted); text-align: left; font-size: 11px; }
+.effect-library-item.is-active, .quick-preset.is-selected { color: var(--text); background: var(--surface-2); }
+.effect-library-item.is-active { border-left: 2px solid var(--amber); padding-left: 4px; }
+.effect-swatch { width: 5px; height: 5px; background: var(--border-strong); }
+.effect-library-item.is-active .effect-swatch { background: var(--amber); }
+.preset-index { width: 20px; color: var(--faint); }
+.quick-preset.is-selected .preset-index { color: var(--amber); }
+.sidebar-foot { padding: 14px; color: var(--green); font-size: 9px; line-height: 1.6; letter-spacing: 0.08em; }
+.sidebar-foot span { color: var(--faint); }
+.stage-toolbar { min-height: 34px; }
+.lab-main { background: var(--surface-0); }
+
+@media (max-width: 1023px) {
+  .lab-header { height: 48px; }
+}
+
 
 /* subtle film grain / scanline overlay for marketing surfaces */
 .grain::after {
