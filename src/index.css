@@ -141,8 +141,9 @@ select.field {
 /* ---- shared polish ---- */
 .display { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; letter-spacing: -0.045em; }
 
-.lab-header { height: 52px; background: linear-gradient(180deg, #151817 0%, var(--surface-1) 100%); }
-.lab-action { min-width: 88px; }
+.lab-header { height: 66px; background: linear-gradient(180deg, #151817 0%, var(--surface-1) 100%); }
+.lab-header .lab-action { height: 36px; font-size: 12px; padding-inline: 16px; }
+.lab-action { min-width: 104px; }
 .lab-import-action { min-width: 112px; }
 .lab-remove-action { min-width: 68px; }
 .lab-workspace { min-height: 0; }
@@ -152,8 +153,10 @@ select.field {
 .nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: transparent; }
 .nav-link:hover::after, .nav-labs::after { background: var(--amber); }
 .lab-brand { letter-spacing: 0.08em; }
-.lab-wordmark, .site-wordmark { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
+.lab-wordmark, .site-wordmark { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; }
 .site-wordmark { font-size: 13px; }
+.lab-header .lab-status { font-size: 11px; letter-spacing: 0.09em; }
+.lab-header > .hidden.border-l { font-size: 11px; }
 .status-dot { width: 6px; height: 6px; display: inline-block; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(139, 169, 135, 0.1); }
 .lab-status { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .lab-sidebar { background: #0f1110; }
@@ -181,13 +184,15 @@ select.field {
 
 
 @media (max-width: 1023px) {
-  .lab-header { height: 48px; }
-  .lab-header .lab-action { min-width: 0; padding-inline: 10px; }
+  .lab-header { height: 58px; }
+  .lab-header .lab-action { min-width: 0; padding-inline: 12px; }
   .lab-header .lab-remove-action { display: none; }
 }
 
 @media (max-width: 639px) {
   .lab-header { gap: 6px; padding-inline: 8px; }
+  .lab-wordmark { font-size: 13px; }
+  .lab-header .lab-action { height: 34px; font-size: 11px; }
   .lab-header .lab-import-action { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
   .stage-toolbar { padding-inline: 10px; }
   .stage-toolbar > span { max-width: 52%; }
