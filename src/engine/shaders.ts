@@ -27,6 +27,7 @@ uniform float uScan, uLines, uCurve, uMask;
 uniform float uHal, uHalR;
 uniform float uGrain, uCGrain, uFlick, uVig;
 uniform float uBlock, uPoster, uDropout, uTear, uFreeze;
+uniform float uAscii, uAsciiSize, uAsciiColor, uDither;
 uniform float uOsdOn;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
@@ -221,6 +222,20 @@ void main() {
   if (uFreeze > 0.0) {
     float freezeBand = smoothstep(0.02, 0.0, abs(fract(vUv.y * 9.0 + uTime * 0.18) - 0.5));
     c = mix(c, vec3(dot(c, LUMA)), freezeBand * uFreeze * 0.35);
+  }
+
+  if (uAscii > 0.0) {
+    vec2 grid = vec2(max(2.0, uAsciiSize), max(3.0, uAsciiSize * 1.6));
+    vec2 cell = floor(vUv * uRes / grid);
+    vec2 local = fract(vUv * uRes / grid);
+    float lum = dot(c, LUMA);
+    float threshold = (floor(lum * 9.0) / 9.0) * 0.72 + hash(cell + floor(uTime * 2.0)) * uDither * 0.12;
+    float line = step(0.16, local.y) * step(local.y, 0.84);
+    float bars = step(0.22, local.x) * step(local.x, 0.78);
+    float glyph = step(threshold, hash(floor(local * vec2(5.0, 7.0)) + cell * 0.17));
+    float ink = glyph * line * bars;
+    vec3 terminal = mix(vec3(0.04, 0.06, 0.05), vec3(0.9, 0.18, 0.1), uAsciiColor);
+    c = mix(c, terminal * (0.35 + lum * 1.5) * ink, uAscii);
   }
 
   c *= edge;

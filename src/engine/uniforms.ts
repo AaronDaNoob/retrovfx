@@ -29,6 +29,7 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
     uHal: g('halation', 'hal'), uHalR: v.halr,
      uGrain: g('grain', 'grain'), uCGrain: g('grain', 'cgrain'), uFlick: g('grain', 'flick'), uVig: g('grain', 'vig'),
      uBlock: g('degradation', 'block'), uPoster: g('degradation', 'poster'), uDropout: g('degradation', 'dropout'), uTear: g('degradation', 'tear'), uFreeze: g('degradation', 'freeze'),
+     uAscii: g('ascii', 'ascii'), uAsciiSize: g('ascii', 'asciiSize'), uAsciiColor: g('ascii', 'asciiColor'), uDither: g('ascii', 'dither'),
      uOsdOn: f.osdOn ? 1 : 0,
   }
 }
