@@ -1,4 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+
+function VisitorCount() {
+  const [count, setCount] = useState<string>('—')
+  useEffect(() => {
+    const key = 'retrovfx-landing-visit'
+    if (sessionStorage.getItem(key)) return
+    sessionStorage.setItem(key, '1')
+    fetch('https://api.counterapi.dev/v1/retrovfx/visits/up')
+      .then((response) => response.json())
+      .then((data: { count?: number }) => setCount(typeof data.count === 'number' ? data.count.toLocaleString() : '—'))
+      .catch(() => undefined)
+  }, [])
+  return <span className="tnum visitor-count" title="Approximate total landing page visits">VISITS {count}</span>
+}
 import { OsdPainter } from './engine/osd'
 import { defaultSettings, type Settings } from './engine/params'
 import { PRESETS, applyPreset } from './engine/presets'
@@ -352,6 +366,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
           <button type="button" onClick={() => go('faq')} className="hover:text-ink">FAQ</button>
           <button type="button" onClick={() => onOpenLab()} className="hover:text-ink">Lab</button>
           <span className="tnum ml-auto text-faint">Client-side only. No uploads.</span>
+          <VisitorCount />
         </div>
       </footer>
     </div>
