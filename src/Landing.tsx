@@ -191,8 +191,8 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
     <div className="min-h-full bg-bg text-ink fade-in">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-amber focus:px-3 focus:py-2 focus:text-bg">Skip to content</a>
 
-      <header className="sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-12 max-w-[1200px] items-center gap-4 px-4">
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-full max-w-[1200px] items-center gap-6 px-5">
           <div className="flex items-center gap-2">
             <span className="site-wordmark whitespace-nowrap">RetroVFX</span>
           </div>

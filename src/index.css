@@ -149,6 +149,11 @@ select.field {
 .lab-workspace { min-height: 0; }
 .inspector-shell { min-height: 0; }
 
+.site-header { height: 74px; }
+.site-header .site-wordmark { font-size: 17px; letter-spacing: 0.13em; }
+.site-header nav { font-size: 14px; }
+.site-header .nav-link { padding-block: 10px; }
+.site-header > div > button { min-height: 40px; padding-inline: 18px; font-size: 12px; }
 .nav-link { position: relative; }
 .nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: transparent; }
 .nav-link:hover::after, .nav-labs::after { background: var(--amber); }
@@ -184,6 +189,9 @@ select.field {
 
 
 @media (max-width: 1023px) {
+  .site-header { height: 64px; }
+  .site-header .site-wordmark { font-size: 15px; }
+  .site-header > div > button { min-height: 36px; padding-inline: 14px; }
   .lab-header { height: 68px; }
   .lab-header .lab-action { min-width: 0; height: 38px; font-size: 12px; padding-inline: 14px; }
   .lab-header .lab-remove-action { display: none; }
