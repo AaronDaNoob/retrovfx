@@ -4,8 +4,8 @@
 
 :root {
   color-scheme: dark;
-  --amber: #d8a33a;
-  --amber-soft: rgba(216, 163, 58, 0.12);
+  --amber: #2dd4bf;
+  --amber-soft: rgba(45, 212, 191, 0.12);
   --green: #8ba987;
   --surface-0: #090a0a;
   --surface-1: #101212;
@@ -190,7 +190,7 @@ select.field {
 @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .blink { animation: blink 1.1s steps(2, start) infinite; }
 @keyframes blink { to { visibility: hidden; } }
-.tape-load { background: repeating-linear-gradient(90deg, #e0a526 0 6px, transparent 6px 12px); animation: tape 0.6s linear infinite; }
+.tape-load { background: repeating-linear-gradient(90deg, var(--amber) 0 6px, transparent 6px 12px); animation: tape 0.6s linear infinite; }
 @keyframes tape { to { background-position: 12px 0; } }
 
 button, .field, a { transition: border-color 120ms, background-color 120ms, color 120ms, filter 120ms; }
