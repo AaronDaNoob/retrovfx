@@ -26,7 +26,7 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
   return (
     <div className="py-1" onDoubleClick={() => onChange(def.def)} title="Double-click to reset">
       <div className="flex h-4 items-baseline justify-between gap-2">
-        <span className={'min-w-0 flex-1 whitespace-nowrap text-[11px] ' + (changed ? 'text-ink' : 'text-dim')}>{def.label}</span>
+        <span className={'min-w-0 flex-1 truncate whitespace-nowrap text-[11px] ' + (changed ? 'text-ink' : 'text-dim')}>{def.label}</span>
         <span className="tnum w-[72px] shrink-0 text-right text-[11px] text-ink">{format ? format(value) : value.toFixed(dp)}</span>
       </div>
       <input

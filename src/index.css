@@ -189,6 +189,11 @@ select.field {
 .lab-main canvas { max-width: none; }
 
 
+@media (min-width: 1024px) {
+  .site-header > div { max-width: 1320px; }
+  .site-header nav { margin-left: 18px; }
+}
+
 @media (max-width: 1023px) {
   .site-header { height: 68px; }
   .site-header .site-wordmark { font-size: 16px; }
@@ -228,6 +233,10 @@ select.field {
 @keyframes tape { to { background-position: 12px 0; } }
 
 button, .field, a { transition: border-color 120ms, background-color 120ms, color 120ms, filter 120ms; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+@media (hover: hover) {
+  .quick-preset:hover, .effect-library-item:hover { background: rgba(255, 255, 255, 0.035); }
+}
 button:active:not(:disabled) { transform: translateY(1px); }
 
 /* touch-friendly sliders on coarse pointers */
