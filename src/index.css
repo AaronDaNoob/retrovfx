@@ -158,6 +158,8 @@ select.field {
 .inspector-shell { min-height: 0; }
 
 .site-header { height: 78px; }
+.lab-header .visitor-metrics { margin-left: 0; gap: 8px; }
+.lab-header .visitor-count { font-size: 9px; padding-left: 8px; }
 .visitor-metrics { display: inline-flex; gap: 12px; margin-left: auto; flex: 0 0 auto; }
 .visitor-count { display: inline-block; color: var(--muted); border-left: 1px solid var(--border); padding-left: 14px; font-size: 10px; letter-spacing: 0.08em; white-space: nowrap; }
 @media (max-width: 639px) { .visitor-metrics { width: 100%; margin-left: 0; padding-top: 6px; border-top: 1px solid var(--border); } .visitor-count:first-child { border-left: 0; padding-left: 0; } }

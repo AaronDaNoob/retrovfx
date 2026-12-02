@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 const SUPABASE_URL = 'https://bhjmpdzuhlzacrnebbwr.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_YP6a0URy0mEM5Mo9GPEC8g_D0lA3LF-'
 
-function VisitorCount() {
+export function VisitorCount() {
   const [count, setCount] = useState<string>('—')
   const [active, setActive] = useState<string>('—')
   useEffect(() => {
