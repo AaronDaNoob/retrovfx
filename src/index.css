@@ -142,6 +142,12 @@ select.field {
 .display { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; letter-spacing: -0.045em; }
 
 .lab-header { height: 52px; background: linear-gradient(180deg, #151817 0%, var(--surface-1) 100%); }
+.lab-action { min-width: 88px; }
+.lab-import-action { min-width: 112px; }
+.lab-remove-action { min-width: 68px; }
+.lab-workspace { min-height: 0; }
+.inspector-shell { min-height: 0; }
+
 .nav-link { position: relative; }
 .nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: transparent; }
 .nav-link:hover::after, .nav-labs::after { background: var(--amber); }
@@ -169,11 +175,24 @@ select.field {
 .sidebar-foot { padding: 14px; color: var(--green); font-size: 9px; line-height: 1.6; letter-spacing: 0.08em; }
 .sidebar-foot span { color: var(--faint); }
 .stage-toolbar { min-height: 34px; }
-.lab-main { background: var(--surface-0); }
+.stage-toolbar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lab-main { min-height: 0; background: var(--surface-0); }
+.lab-main canvas { max-width: none; }
+
 
 @media (max-width: 1023px) {
   .lab-header { height: 48px; }
+  .lab-header .lab-action { min-width: 0; padding-inline: 10px; }
+  .lab-header .lab-remove-action { display: none; }
 }
+
+@media (max-width: 639px) {
+  .lab-header { gap: 6px; padding-inline: 8px; }
+  .lab-header .lab-import-action { max-width: 112px; overflow: hidden; text-overflow: ellipsis; }
+  .stage-toolbar { padding-inline: 10px; }
+  .stage-toolbar > span { max-width: 52%; }
+}
+
 
 
 /* subtle film grain / scanline overlay for marketing surfaces */

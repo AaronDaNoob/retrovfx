@@ -56,7 +56,7 @@ export function Toggle({ on, onChange, label, bold = false }: { on: boolean; onC
       <span className={'flex h-3 w-3 shrink-0 items-center justify-center border ' + (on ? 'border-amber bg-amber' : 'border-faint bg-transparent')}>
         {on && <span className="h-1 w-1 bg-bg" />}
       </span>
-      <span className={'min-w-0 flex-1 whitespace-nowrap text-[11px] ' + (bold ? 'font-semibold uppercase tracking-[0.04em] ' : '') + (on ? 'text-ink' : 'text-dim')}>{label}</span>
+        <span className={'min-w-0 flex-1 truncate whitespace-nowrap text-[11px] ' + (bold ? 'font-semibold uppercase tracking-[0.04em] ' : '') + (on ? 'text-ink' : 'text-dim')}>{label}</span>
     </button>
   )
 }
@@ -79,7 +79,7 @@ export function Btn({ children, onClick, primary = false, disabled = false, acti
   className?: string
   title?: string
 }) {
-  const base = 'inline-flex h-7 items-center justify-center gap-1 whitespace-nowrap border px-3 text-[11px] font-semibold uppercase tracking-[0.06em] '
+  const base = 'inline-flex h-7 min-w-0 items-center justify-center gap-1 whitespace-nowrap border px-3 text-[11px] font-semibold uppercase tracking-[0.06em] '
   const tone = primary
     ? 'border-amber bg-amber text-bg hover:brightness-110 disabled:border-line disabled:bg-raised disabled:text-faint disabled:hover:brightness-100'
     : active
