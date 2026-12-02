@@ -101,6 +101,42 @@ export const PRESETS: Preset[] = [
     osd: { on: false },
     exp: { res: '240', bitrateIdx: 1, fps: 15 },
   },
+  {
+    id: 'vhs80',
+    label: '1987 Rental VHS',
+    note: 'Soft, noisy, heavy tracking',
+    on: ['aberration', 'tape', 'crt', 'grain'],
+    v: { ca: 0.65, bleed: 0.95, jitter: 0.72, bands: 0.68, snow: 0.58, head: 0.82, scan: 0.12, lines: 240, curve: 0.08, mask: 0, grain: 0.62, cgrain: 0.55, flick: 0.12, vig: 0.34, bright: -0.03, contrast: 0.9, sat: 0.72, temp: 0.08, sharp: -0.55 },
+    osd: { on: true, mode: 'auto', showMode: true, showDate: true, showTime: true, color: 'amber' },
+    exp: { res: '360', bitrateIdx: 3, fps: 30 },
+  },
+  {
+    id: 'nightvision',
+    label: 'Night Vision Camcorder',
+    note: 'Green cast, bloom, low light noise',
+    on: ['aberration', 'tape', 'halation', 'grain'],
+    v: { ca: 0.28, bleed: 0.45, jitter: 0.2, bands: 0.08, snow: 0.42, head: 0.2, hal: 0.72, halr: 0.82, grain: 0.58, cgrain: 0.18, flick: 0.08, vig: 0.48, bright: 0.06, contrast: 1.08, sat: 0.72, temp: -0.12, sharp: -0.25 },
+    osd: { on: true, mode: 'rec', showMode: true, showBattery: true, battery: 1, showDate: false, showTime: true, color: 'green' },
+    exp: { res: '480', bitrateIdx: 4, fps: 30 },
+  },
+  {
+    id: 'pal60',
+    label: 'PAL Broadcast 1999',
+    note: 'Clean interlace-era color and scanlines',
+    on: ['aberration', 'crt', 'halation', 'grain'],
+    v: { ca: 0.16, bleed: 0.3, scan: 0.3, lines: 288, curve: 0.18, mask: 0.2, hal: 0.28, halr: 0.4, grain: 0.16, cgrain: 0.12, flick: 0.02, vig: 0.2, bright: 0.01, contrast: 1.08, sat: 1.12, temp: 0.04, sharp: -0.08 },
+    osd: { on: true, mode: 'auto', showMode: true, showDate: false, showTime: false, color: 'white' },
+    exp: { res: '480', bitrateIdx: 6, fps: 30 },
+  },
+  {
+    id: 'polaroid',
+    label: 'Instant Film Scan',
+    note: 'Warm bloom, faded color, soft edges',
+    on: ['aberration', 'halation', 'grain'],
+    v: { ca: 0.08, bleed: 0.18, hal: 0.62, halr: 0.72, grain: 0.48, cgrain: 0.2, flick: 0.16, vig: 0.5, bright: 0.04, contrast: 0.92, sat: 0.78, temp: 0.48, sharp: -0.48 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 5, fps: 24 },
+  },
 ]
 
 export function applyPreset(prev: Settings, p: Preset): Settings {

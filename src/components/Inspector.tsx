@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from 'react'
+import { useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { PRESETS, applyPreset } from '../engine/presets'
 import {
   BITRATE_STOPS, COLOR_SLIDERS, EFFECTS, FPS_OPTIONS, defaultSettings, defaultValues, outputSize, type EffectId, type ExportSettings, type OsdSettings, type ResOption, type Settings,
@@ -62,6 +62,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
   const [saved, setSaved] = useState<SavedPreset[]>(loadSaved)
   const [saveName, setSaveName] = useState('')
   const [saveNote, setSaveNote] = useState<string | null>(null)
+  const importRef = useRef<HTMLInputElement>(null)
   const savePreset = () => {
     const name = saveName.trim().slice(0, 28)
     if (!name) {
@@ -79,6 +80,36 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
     const next = saved.filter((x) => x.id !== id)
     persist(next)
     setSaved(next)
+  }
+  const exportPreset = (sp: SavedPreset) => {
+    const blob = new Blob([JSON.stringify({ format: 'retrocam-preset', version: 1, name: sp.name, settings: sp.s }, null, 2)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${sp.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'retrocam-preset'}.retrocam.json`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+  const importPreset = (file: File | undefined) => {
+    if (!file) return
+    void file.text().then((text) => {
+      try {
+        const parsed = JSON.parse(text) as { format?: string; name?: string; settings?: Settings }
+        if (parsed.format !== 'retrocam-preset' || !parsed.settings?.v || !parsed.settings.enabled) throw new Error('Invalid preset file')
+        const base = defaultSettings()
+        const imported: SavedPreset = { id: 'u' + Date.now(), name: (parsed.name || file.name.replace(/\.retrocam\.json$/i, '')).slice(0, 28), s: { ...base, ...parsed.settings, enabled: { ...base.enabled, ...parsed.settings.enabled }, v: { ...base.v, ...parsed.settings.v }, osd: { ...base.osd, ...parsed.settings.osd }, exp: { ...base.exp, ...parsed.settings.exp } } }
+        const next = [...saved.filter((x) => x.name !== imported.name), imported]
+        if (!persist(next)) throw new Error('Browser storage is unavailable or full')
+        setSaved(next)
+        setS((prev) => fromSaved(prev, imported))
+        setActivePreset(imported.id)
+        setSaveNote(`Imported "${imported.name}".`)
+      } catch {
+        setSaveNote('That file is not a valid RETROCAM preset.')
+      } finally {
+        if (importRef.current) importRef.current.value = ''
+      }
+    })
   }
   const resetAll = () => {
     setActivePreset('clean')
@@ -143,11 +174,13 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
                 >
                   {sp.name}
                 </button>
+                <button type="button" onClick={() => exportPreset(sp)} aria-label={`Export preset ${sp.name}`} title="Export preset file" className="h-8 w-8 shrink-0 border border-line text-dim hover:border-faint hover:text-ink">↓</button>
                 <button type="button" onClick={() => removeSaved(sp.id)} aria-label={`Delete preset ${sp.name}`} title="Delete" className="h-8 w-8 shrink-0 border border-line text-dim hover:border-faint hover:text-ink">×</button>
               </li>
             ))}
           </ul>
           <div className="mt-2 flex gap-1">
+            <input ref={importRef} type="file" accept=".json,.retrocam.json,application/json" className="hidden" onChange={(e) => importPreset(e.target.files?.[0])} />
             <input
               className="field min-w-0 flex-1"
               aria-label="Name for the new preset"
@@ -158,6 +191,10 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
               onKeyDown={(e) => e.key === 'Enter' && savePreset()}
             />
             <Btn onClick={savePreset}>Save</Btn>
+          </div>
+          <div className="mt-1 flex gap-1">
+            <Btn onClick={() => saved.length > 0 && exportPreset(saved[saved.length - 1])} disabled={saved.length === 0} className="flex-1">Export last</Btn>
+            <Btn onClick={() => importRef.current?.click()} className="flex-1">Import file</Btn>
           </div>
           {saveNote && <p className="mt-1 text-[10px] leading-4 text-dim" role="status">{saveNote}</p>}
         </div>
