@@ -39,7 +39,7 @@ function VisitorCount() {
     const interval = window.setInterval(() => void touch().catch(() => undefined), 60_000)
     return () => window.clearInterval(interval)
   }, [])
-  return <span className="visitor-metrics"><span className="tnum visitor-count" title="Unique browser sessions">VISITS {count}</span><span className="tnum visitor-count" title="Visitors active in the last five minutes">LIVE {active}</span></span>
+  return <span className="visitor-metrics"><span className="tnum visitor-count" title="Unique browser sessions">VISITS {count}</span><span className="tnum visitor-count" title="Visitors active in the last five minutes">ONLINE {active}</span></span>
 }
 import { OsdPainter } from './engine/osd'
 import { defaultSettings, type Settings } from './engine/params'
