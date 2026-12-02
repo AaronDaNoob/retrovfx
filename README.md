@@ -10,7 +10,7 @@ The application runs entirely in the browser. Video files are processed locally 
 
 ## Product character
 
-RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrained motion, and a signal-oriented editing workspace. The visual language is based on analog monitoring equipment and post-production tools rather than a general-purpose dashboard. There are no accounts, upload queues, cloud render jobs, or decorative controls that do not affect the image.
+RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrained motion, and a signal-oriented editing workspace. The landing navigation is deliberately spacious and editorial, while the Labs navigation is denser and optimized for editing. The visual language is based on analog monitoring equipment and post-production tools rather than a general-purpose dashboard. There are no accounts, upload queues, cloud render jobs, or decorative controls that do not affect the image.
 
 ## Features
 
@@ -18,6 +18,8 @@ RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrai
 
 - Real-time WebGL2 shader preview
 - Single-pass processing pipeline designed for live preview and real-time export
+- Landing page with live preset demonstrations and a dedicated Labs workspace
+- Enlarged, responsive navigation with clear product and Labs entry points
 - VHS, Hi8, MiniDV, CRT, Super 8, night vision, PAL broadcast, instant film, ASCII terminal, and early smartphone looks
 - Built-in presets with independent effect controls
 - Digital degradation tools for macroblocking, posterization, pixel dropout, signal tearing, and frozen scan bands
