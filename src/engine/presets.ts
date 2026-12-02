@@ -137,6 +137,33 @@ export const PRESETS: Preset[] = [
     osd: { on: false },
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
+  {
+    id: 'pirated-vcd',
+    label: 'Pirated VCD Rip',
+    note: 'Macroblocks, posterized color, tearing',
+    on: ['aberration', 'degradation', 'grain'],
+    v: { ca: 0.18, bleed: 0.44, block: 0.9, poster: 0.42, dropout: 0.28, tear: 0.46, freeze: 0.25, grain: 0.28, cgrain: 0.42, flick: 0.04, vig: 0.1, bright: -0.02, contrast: 0.92, sat: 0.86, temp: -0.08, sharp: -0.55 },
+    osd: { on: false },
+    exp: { res: '360', bitrateIdx: 1, fps: 24 },
+  },
+  {
+    id: 'broken-dv',
+    label: 'Broken DV Transfer',
+    note: 'Dropped pixels, frozen bands, chroma noise',
+    on: ['aberration', 'degradation', 'grain'],
+    v: { ca: 0.4, bleed: 0.32, block: 0.5, poster: 0.16, dropout: 0.72, tear: 0.28, freeze: 0.72, grain: 0.38, cgrain: 0.6, flick: 0.1, vig: 0.18, bright: 0, contrast: 1.02, sat: 0.9, temp: -0.04, sharp: -0.28 },
+    osd: { on: true, mode: 'auto', showMode: true, showDate: false, showTime: true, color: 'green' },
+    exp: { res: '480', bitrateIdx: 3, fps: 30 },
+  },
+  {
+    id: 'datamosh-lite',
+    label: 'Datamosh Lite',
+    note: 'Soft blocks, crushed tones, signal tears',
+    on: ['degradation', 'halation'],
+    v: { block: 0.66, poster: 0.22, dropout: 0.12, tear: 0.82, freeze: 0.58, hal: 0.18, halr: 0.35, bright: -0.03, contrast: 1.12, sat: 1.12, temp: 0, sharp: -0.18 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 4, fps: 30 },
+  },
 ]
 
 export function applyPreset(prev: Settings, p: Preset): Settings {

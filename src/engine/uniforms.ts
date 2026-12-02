@@ -27,7 +27,8 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
     uJitter: g('tape', 'jitter'), uBands: g('tape', 'bands'), uSnow: g('tape', 'snow'), uHead: g('tape', 'head'),
     uScan: g('crt', 'scan'), uLines: v.lines, uCurve: g('crt', 'curve'), uMask: g('crt', 'mask'),
     uHal: g('halation', 'hal'), uHalR: v.halr,
-    uGrain: g('grain', 'grain'), uCGrain: g('grain', 'cgrain'), uFlick: g('grain', 'flick'), uVig: g('grain', 'vig'),
-    uOsdOn: f.osdOn ? 1 : 0,
+     uGrain: g('grain', 'grain'), uCGrain: g('grain', 'cgrain'), uFlick: g('grain', 'flick'), uVig: g('grain', 'vig'),
+     uBlock: g('degradation', 'block'), uPoster: g('degradation', 'poster'), uDropout: g('degradation', 'dropout'), uTear: g('degradation', 'tear'), uFreeze: g('degradation', 'freeze'),
+     uOsdOn: f.osdOn ? 1 : 0,
   }
 }

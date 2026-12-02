@@ -26,6 +26,7 @@ uniform float uJitter, uBands, uSnow, uHead;
 uniform float uScan, uLines, uCurve, uMask;
 uniform float uHal, uHalR;
 uniform float uGrain, uCGrain, uFlick, uVig;
+uniform float uBlock, uPoster, uDropout, uTear, uFreeze;
 uniform float uOsdOn;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
@@ -196,6 +197,30 @@ void main() {
   if (uVig > 0.0) {
     vec2 vc = vUv - 0.5;
     c *= clamp(1.0 - uVig * dot(vc, vc) * 2.4, 0.0, 1.0);
+  }
+
+  if (uBlock > 0.0) {
+    vec2 b = floor(vUv * mix(160.0, 34.0, uBlock)) / mix(160.0, 34.0, uBlock);
+    float blockNoise = hash(b * 17.0 + floor(uTime * 8.0));
+    c *= 1.0 - step(0.82, blockNoise) * uBlock * 0.28;
+    c += (blockNoise - 0.5) * uBlock * 0.08;
+  }
+  if (uPoster > 0.0) {
+    float levels = mix(48.0, 5.0, uPoster);
+    vec3 quant = floor(c * levels) / levels;
+    c = mix(c, quant, uPoster * 0.85);
+  }
+  if (uDropout > 0.0) {
+    float d = hash(floor(vec2(vUv.x * 320.0, vUv.y * 180.0)) + floor(uTime * 19.0));
+    c = mix(c, vec3(d > 0.52 ? 0.02 : 0.0), step(1.0 - uDropout * 0.09, d) * uDropout);
+  }
+  if (uTear > 0.0) {
+    float tearLine = step(0.94 - uTear * 0.12, hash(vec2(floor(vUv.y * 90.0), floor(uTime * 7.0))));
+    c = mix(c, vec3(hash(vec2(floor(vUv.x * 120.0), floor(uTime * 31.0)))), tearLine * uTear * 0.7);
+  }
+  if (uFreeze > 0.0) {
+    float freezeBand = smoothstep(0.02, 0.0, abs(fract(vUv.y * 9.0 + uTime * 0.18) - 0.5));
+    c = mix(c, vec3(dot(c, LUMA)), freezeBand * uFreeze * 0.35);
   }
 
   c *= edge;

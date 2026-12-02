@@ -1,6 +1,6 @@
 // Single source of truth for every effect, slider, default and setting shape.
 
-export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain'
+export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation'
 
 export interface SliderDef {
   key: string
@@ -62,6 +62,17 @@ export const EFFECTS: EffectDef[] = [
       { key: 'cgrain', label: 'Chroma Grain', min: 0, max: 1, step: 0.01, def: 0.25 },
       { key: 'flick', label: 'Flicker', min: 0, max: 1, step: 0.01, def: 0.0 },
       { key: 'vig', label: 'Vignette', min: 0, max: 1, step: 0.01, def: 0.3 },
+    ],
+  },
+  {
+    id: 'degradation',
+    label: 'Digital Degradation',
+    sliders: [
+      { key: 'block', label: 'Macroblocking', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'poster', label: 'Posterization', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'dropout', label: 'Pixel Dropout', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'tear', label: 'Signal Tear', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'freeze', label: 'Frame Freeze', min: 0, max: 1, step: 0.01, def: 0 },
     ],
   },
 ]
@@ -155,7 +166,7 @@ export function defaultValues(): Record<string, number> {
 
 export function defaultSettings(): Settings {
   return {
-    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false },
+    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false },
     v: defaultValues(),
     osd: { ...DEFAULT_OSD },
     exp: { ...DEFAULT_EXPORT },
