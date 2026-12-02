@@ -27,7 +27,7 @@ uniform float uScan, uLines, uCurve, uMask;
 uniform float uHal, uHalR;
 uniform float uGrain, uCGrain, uFlick, uVig;
 uniform float uBlock, uPoster, uDropout, uTear, uFreeze;
-uniform float uAscii, uAsciiSize, uAsciiColor, uDither;
+uniform float uAscii, uAsciiSize, uAsciiShape, uAsciiPattern, uAsciiColor, uAsciiMix, uDither;
 uniform float uOsdOn;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
@@ -225,17 +225,22 @@ void main() {
   }
 
   if (uAscii > 0.0) {
-    vec2 grid = vec2(max(2.0, uAsciiSize), max(3.0, uAsciiSize * 1.6));
+    vec2 grid = vec2(max(2.0, uAsciiSize), max(3.0, uAsciiSize * mix(1.0, 1.6, uAsciiPattern)));
     vec2 cell = floor(vUv * uRes / grid);
     vec2 local = fract(vUv * uRes / grid);
     float lum = dot(c, LUMA);
     float threshold = (floor(lum * 9.0) / 9.0) * 0.72 + hash(cell + floor(uTime * 2.0)) * uDither * 0.12;
-    float line = step(0.16, local.y) * step(local.y, 0.84);
-    float bars = step(0.22, local.x) * step(local.x, 0.78);
+    float line = step(0.08 + uAsciiPattern * 0.08, local.y) * step(local.y, 0.92 - uAsciiPattern * 0.08);
+    float bars = step(0.12, local.x) * step(local.x, 0.88);
+    vec2 shapePos = local - 0.5;
+    float dotShape = 1.0 - smoothstep(0.18, 0.48, length(shapePos));
     float glyph = step(threshold, hash(floor(local * vec2(5.0, 7.0)) + cell * 0.17));
-    float ink = glyph * line * bars;
-    vec3 terminal = mix(vec3(0.04, 0.06, 0.05), vec3(0.9, 0.18, 0.1), uAsciiColor);
-    c = mix(c, terminal * (0.35 + lum * 1.5) * ink, uAscii);
+    float ink = mix(dotShape, glyph * line * bars, uAsciiShape);
+    vec3 red = vec3(0.9, 0.08, 0.08);
+    vec3 green = vec3(0.25, 0.95, 0.42);
+    vec3 terminal = mix(red, green, uAsciiColor);
+    vec3 asciiColor = terminal * (0.35 + lum * 1.5) * ink;
+    c = mix(c, asciiColor, uAscii * uAsciiMix);
   }
 
   c *= edge;
