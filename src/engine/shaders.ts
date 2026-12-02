@@ -236,9 +236,10 @@ void main() {
     float dotShape = 1.0 - smoothstep(0.18, 0.48, length(shapePos));
     float glyph = step(threshold, hash(floor(local * vec2(5.0, 7.0)) + cell * 0.17));
     float ink = mix(dotShape, glyph * line * bars, uAsciiShape);
-    vec3 red = vec3(0.9, 0.08, 0.08);
-    vec3 green = vec3(0.25, 0.95, 0.42);
-    vec3 terminal = mix(red, green, uAsciiColor);
+    float hue = mod(uAsciiColor, 360.0) / 60.0;
+    float chroma = 1.0;
+    float xh = chroma * (1.0 - abs(mod(hue, 2.0) - 1.0));
+    vec3 terminal = hue < 1.0 ? vec3(chroma, xh, 0.0) : hue < 2.0 ? vec3(xh, chroma, 0.0) : hue < 3.0 ? vec3(0.0, chroma, xh) : hue < 4.0 ? vec3(0.0, xh, chroma) : hue < 5.0 ? vec3(xh, 0.0, chroma) : vec3(chroma, 0.0, xh);
     vec3 asciiColor = terminal * (0.35 + lum * 1.5) * ink;
     c = mix(c, asciiColor, uAscii * uAsciiMix);
   }
