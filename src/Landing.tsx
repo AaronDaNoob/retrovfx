@@ -1,17 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+const SUPABASE_URL = 'https://bhjmpdzuhlzacrnebbwr.supabase.co'
+const SUPABASE_KEY = 'sb_publishable_YP6a0URy0mEM5Mo9GPEC8g_D0lA3LF-'
+
 function VisitorCount() {
   const [count, setCount] = useState<string>('—')
+  const [active, setActive] = useState<string>('—')
   useEffect(() => {
-    const key = 'retrovfx-landing-visit'
-    if (sessionStorage.getItem(key)) return
-    sessionStorage.setItem(key, '1')
-    fetch('https://api.counterapi.dev/v1/retrovfx/visits/up')
-      .then((response) => response.json())
-      .then((data: { count?: number }) => setCount(typeof data.count === 'number' ? data.count.toLocaleString() : '—'))
-      .catch(() => undefined)
+    const storageKey = 'retrovfx-visitor-id'
+    const visitorId = sessionStorage.getItem(storageKey) ?? crypto.randomUUID()
+    sessionStorage.setItem(storageKey, visitorId)
+    const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' }
+    const touch = async () => {
+      await fetch(`${SUPABASE_URL}/rest/v1/site_visits?on_conflict=visitor_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ visitor_id: visitorId, last_seen: new Date().toISOString() }) })
+      const total = await fetch(`${SUPABASE_URL}/rest/v1/site_visits?select=id`, { headers })
+      const rows = await total.json() as unknown[]
+      setCount(rows.length.toLocaleString())
+      const live = await fetch(`${SUPABASE_URL}/rest/v1/site_visits?select=id&last_seen=gte.${encodeURIComponent(new Date(Date.now() - 5 * 60_000).toISOString())}`, { headers })
+      const activeRows = await live.json() as unknown[]
+      setActive(activeRows.length.toLocaleString())
+    }
+    void touch().catch(() => undefined)
+    const interval = window.setInterval(() => void touch().catch(() => undefined), 60_000)
+    return () => window.clearInterval(interval)
   }, [])
-  return <span className="tnum visitor-count" title="Approximate total landing page visits">VISITS {count}</span>
+  return <span className="visitor-metrics"><span className="tnum visitor-count" title="Unique browser sessions">VISITS {count}</span><span className="tnum visitor-count" title="Visitors active in the last five minutes">LIVE {active}</span></span>
 }
 import { OsdPainter } from './engine/osd'
 import { defaultSettings, type Settings } from './engine/params'
