@@ -5,7 +5,9 @@ import { AudioRig } from './engine/audio'
 import { downloadBlob, runExport, type ExportProgress } from './engine/exporter'
 import { OsdPainter } from './engine/osd'
 import { BITRATE_STOPS, defaultSettings, fmtTime, outputSize, type Settings } from './engine/params'
-import { Renderer, type Uniforms } from './engine/renderer'
+import { PRESETS, applyPreset } from './engine/presets'
+import { Renderer } from './engine/renderer'
+import { buildUniforms } from './engine/uniforms'
 
 type ExportUi =
   | { status: 'idle' }
@@ -19,7 +21,11 @@ const fmtClock = (s: number) => {
   return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`
 }
 
-export default function App() {
+const MAX_BYTES = 500 * 1024 * 1024
+const fmtBytes = (n: number) => (n >= 1024 * 1024 ? (n / 1024 / 1024).toFixed(0) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB')
+type Zoom = 'fit' | 1 | 2
+
+export default function App({ initialPreset, onHome }: { initialPreset?: string; onHome: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -27,8 +33,9 @@ export default function App() {
   const audioRef = useRef<AudioRig | null>(null)
   const urlRef = useRef<string | null>(null)
 
-  const [s, setS] = useState<Settings>(defaultSettings)
-  const [activePreset, setActivePreset] = useState<string | null>('clean')
+  const startPreset = PRESETS.find((p) => p.id === initialPreset)
+  const [s, setS] = useState<Settings>(() => (startPreset ? applyPreset(defaultSettings(), startPreset) : defaultSettings()))
+  const [activePreset, setActivePreset] = useState<string | null>(startPreset ? startPreset.id : 'clean')
   const settingsRef = useRef(s)
   settingsRef.current = s
 
@@ -45,6 +52,9 @@ export default function App() {
   const splitRef = useRef(split)
   splitRef.current = split
   const [dragging, setDragging] = useState(false)
+  const [loading, setLoading] = useState<{ name: string; pct: number | null } | null>(null)
+  const [zoom, setZoom] = useState<Zoom>('fit')
+  const pendingRef = useRef<(() => void) | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [glError, setGlError] = useState<string | null>(null)
   const [stageBox, setStageBox] = useState({ w: 0, h: 0 })
@@ -92,24 +102,8 @@ export default function App() {
       const osdOn = st.osd.on && osd.paint(st.osd, { currentTime: video.currentTime, playing: !video.paused && !video.ended, now })
       if (osdOn) renderer.uploadOsd(osd.canvas)
 
-      const en = st.enabled
-      const v = st.v
-      const g = (id: keyof typeof en, k: string) => (en[id] ? v[k] : 0)
       const sp = splitRef.current
-      const u: Uniforms = {
-        uRes: [w, h],
-        uSrcTexel: [1 / vw, 1 / vh],
-        uScale: Math.max(1, Math.min(vw, vh) / Math.min(w, h)),
-        uTime: now % 1000,
-        uSplit: sp.on && !exportingRef.current ? sp.pos : 0,
-        uBright: v.bright, uContrast: v.contrast, uSat: v.sat, uTemp: v.temp, uSharp: v.sharp,
-        uCA: g('aberration', 'ca'), uBleed: g('aberration', 'bleed'),
-        uJitter: g('tape', 'jitter'), uBands: g('tape', 'bands'), uSnow: g('tape', 'snow'), uHead: g('tape', 'head'),
-        uScan: g('crt', 'scan'), uLines: v.lines, uCurve: g('crt', 'curve'), uMask: g('crt', 'mask'),
-        uHal: g('halation', 'hal'), uHalR: v.halr,
-        uGrain: g('grain', 'grain'), uCGrain: g('grain', 'cgrain'), uFlick: g('grain', 'flick'), uVig: g('grain', 'vig'),
-        uOsdOn: osdOn ? 1 : 0,
-      }
+      const u = buildUniforms(st, { w, h, vw, vh, now, osdOn: !!osdOn, split: sp.on && !exportingRef.current ? sp.pos : 0 })
       renderer.render(u)
     }
     raf = requestAnimationFrame(tick)
@@ -128,8 +122,10 @@ export default function App() {
       setPlaying(false)
     }
     const onErr = () => {
+      if (!v.getAttribute('src')) return // fired by removing the source, not a real failure
       setMessage('This file could not be decoded by your browser (unsupported codec or corrupt file). Try an H.264 MP4 or a WebM.')
       setSrc(null)
+      setFileName('')
     }
     v.addEventListener('play', onPlay)
     v.addEventListener('pause', onPause)
@@ -178,31 +174,102 @@ export default function App() {
         }
       }
       audioRef.current?.resume()
+      // drop listeners of any load that has not finished, so a stale one cannot fire for the new file
+      pendingRef.current?.()
       if (urlRef.current) URL.revokeObjectURL(urlRef.current)
       urlRef.current = revoke ? url : null
       setMessage(null)
+      setLoading({ name, pct: null })
       v.pause()
       v.src = url
       v.loop = true
       setLoop(true)
+
+      const cleanup = () => {
+        v.removeEventListener('loadedmetadata', onMeta)
+        v.removeEventListener('progress', onProgress)
+        v.removeEventListener('error', onFail)
+        pendingRef.current = null
+      }
+      const onProgress = () => {
+        if (!v.duration || !v.buffered.length) return
+        setLoading({ name, pct: Math.min(100, Math.round((v.buffered.end(v.buffered.length - 1) / v.duration) * 100)) })
+      }
       const onMeta = () => {
+        cleanup()
+        setLoading(null)
+        if (!v.videoWidth || !v.videoHeight) {
+          setMessage('This file has no video track, so there is nothing to process.')
+          setSrc(null)
+          setFileName('')
+          return
+        }
         setSrc({ w: v.videoWidth, h: v.videoHeight })
         setDuration(v.duration)
         setFileName(name)
         setFps(null)
+        setZoom('fit')
         applyGain()
       }
-      v.addEventListener('loadedmetadata', onMeta, { once: true })
+      const onFail = () => {
+        cleanup()
+        setLoading(null)
+      }
+      pendingRef.current = cleanup
+      v.addEventListener('loadedmetadata', onMeta)
+      v.addEventListener('progress', onProgress)
+      v.addEventListener('error', onFail)
       v.load()
     },
     [applyGain],
   )
 
+  const removeMedia = useCallback(() => {
+    const v = videoRef.current!
+    if (exportingRef.current) return
+    pendingRef.current?.()
+    v.pause()
+    v.removeAttribute('src')
+    v.load()
+    if (urlRef.current) URL.revokeObjectURL(urlRef.current)
+    urlRef.current = null
+    setSrc(null)
+    setOut(null)
+    setFileName('')
+    setDuration(0)
+    setFps(null)
+    setLoading(null)
+    setMessage(null)
+  }, [])
+
+  // release everything when leaving the lab
+  useEffect(() => {
+    const v = videoRef.current!
+    return () => {
+      pendingRef.current?.()
+      v.pause()
+      v.removeAttribute('src')
+      v.load()
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current)
+      void audioRef.current?.ctx.close().catch(() => undefined)
+      audioRef.current = null
+    }
+  }, [])
+
   const loadFile = useCallback(
     (f: File | undefined | null) => {
       if (!f) return
+      if (exportingRef.current) return
       if (!f.type.startsWith('video/') && !/\.(mp4|mov|webm|m4v|mkv)$/i.test(f.name)) {
-        setMessage('That does not look like a video file. Use .mp4, .mov or .webm.')
+        setMessage(`"${f.name}" is not a video file. Use .mp4, .mov, .m4v or .webm.`)
+        return
+      }
+      if (f.size === 0) {
+        setMessage(`"${f.name}" is empty (0 bytes).`)
+        return
+      }
+      if (f.size > MAX_BYTES) {
+        setMessage(`"${f.name}" is ${fmtBytes(f.size)}. The limit is ${fmtBytes(MAX_BYTES)}, because the whole clip is decoded in your browser.`)
         return
       }
       loadUrl(URL.createObjectURL(f), f.name, true)
@@ -258,7 +325,9 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
       if (t.tagName === 'INPUT' && (t as HTMLInputElement).type !== 'range') return
-      if (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') return
+      if (t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.tagName === 'SUMMARY') return
+      // a focused button handles Space itself; do not also toggle playback
+      if (e.code === 'Space' && t.tagName === 'BUTTON') return
       if (e.code === 'Space') {
         e.preventDefault()
         togglePlay()
@@ -284,6 +353,8 @@ export default function App() {
   const availH = Math.max(0, stageBox.h - pad * 2)
   const fitW = Math.floor(Math.min(availW, availH * aspect))
   const fitH = Math.floor(fitW / aspect)
+  const shownW = zoom === 'fit' || !out ? fitW : out.w * zoom
+  const shownH = zoom === 'fit' || !out ? fitH : out.h * zoom
 
   // ------------------------------------------------------------ export
   const startExport = async () => {
@@ -344,16 +415,17 @@ export default function App() {
       <input ref={fileRef} type="file" accept=".mp4,.mov,.webm,.m4v,video/*" className="hidden" onChange={(e) => { loadFile(e.target.files?.[0]); e.target.value = '' }} />
 
       {/* ------------------------------------------------ top bar */}
-      <header className="flex h-11 shrink-0 items-center gap-3 border-b border-line bg-panel px-3">
-        <div className="flex items-center gap-2">
-          <span className="block h-3 w-3 bg-amber" />
-          <span className="whitespace-nowrap text-[12px] font-bold tracking-[0.14em]">RETROCAM FX</span>
-        </div>
-        <div className="mx-1 h-5 w-px bg-line" />
-        <Btn onClick={() => fileRef.current?.click()} disabled={exporting}>Import Video</Btn>
-        <span className="tnum min-w-0 max-w-[260px] truncate text-[11px] text-dim" title={fileName}>{fileName || 'no file loaded'}</span>
+      <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-panel px-3 sm:gap-3">
+        <button type="button" onClick={onHome} disabled={exporting} className="flex items-center gap-2 disabled:opacity-50" aria-label="Back to home page" title="Back to home">
+          <span className="block h-3 w-3 bg-amber" aria-hidden />
+          <span className="hidden whitespace-nowrap text-[12px] font-bold tracking-[0.14em] sm:inline">RETROCAM FX</span>
+        </button>
+        <div className="mx-1 hidden h-5 w-px bg-line sm:block" />
+        <Btn onClick={() => fileRef.current?.click()} disabled={exporting}>{hasVideo ? 'Replace' : 'Import'}</Btn>
+        {hasVideo && <Btn onClick={removeMedia} disabled={exporting} title="Remove the loaded video">Remove</Btn>}
+        <span className="tnum hidden min-w-0 max-w-[220px] truncate text-[11px] text-dim sm:inline" title={fileName}>{loading ? 'loading ' + loading.name : fileName || 'no file loaded'}</span>
         <div className="flex-1" />
-        <span className="tnum hidden whitespace-nowrap border border-line bg-bg px-2 py-1 text-right text-[10px] text-dim md:inline-block md:min-w-[330px]">
+        <span className="tnum hidden whitespace-nowrap border border-line bg-bg px-2 py-1 text-right text-[10px] text-dim lg:inline-block lg:min-w-[330px]">
           {src && out ? (
             <>
               SRC {src.w}×{src.h} <span className="text-faint">→</span> OUT <span className="text-ink">{out.w}×{out.h}</span> · {fps ?? '--'} FPS
@@ -365,16 +437,16 @@ export default function App() {
         <Btn primary onClick={startExport} disabled={!hasVideo || exporting}>Export</Btn>
       </header>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* ------------------------------------------------ center stage */}
-        <main className="flex min-w-0 flex-1 flex-col">
-          <div ref={stageRef} className="relative min-h-0 flex-1 bg-[#090909]">
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="relative" style={{ width: hasVideo ? fitW : 0, height: hasVideo ? fitH : 0, visibility: hasVideo ? 'visible' : 'hidden' }}>
+        <main className="flex min-w-0 shrink-0 flex-col lg:flex-1 lg:shrink">
+          <div ref={stageRef} className="relative h-[40vh] min-h-0 bg-[#090909] lg:h-auto lg:flex-1">
+            <div className="slim-scroll absolute inset-0 flex overflow-auto">
+              <div className="relative m-auto shrink-0" style={{ width: hasVideo ? shownW : 0, height: hasVideo ? shownH : 0, visibility: hasVideo ? 'visible' : 'hidden' }}>
                 <canvas
                   ref={canvasRef}
                   className="block h-full w-full border border-line"
-                  style={{ imageRendering: out && src && out.h < Math.min(src.w, src.h) * 0.9 && fitH > out.h ? 'pixelated' : 'auto' }}
+                  style={{ imageRendering: out && src && out.h < Math.min(src.w, src.h) * 0.9 && shownH > out.h ? 'pixelated' : 'auto' }}
                 />
                 {split.on && !exporting && (
                   <>
@@ -397,18 +469,25 @@ export default function App() {
                   className={'flex w-full max-w-[460px] flex-col items-center gap-4 border border-dashed px-8 py-12 text-center ' + (dragging ? 'border-amber bg-raised' : 'border-faint')}
                 >
                   <div className="text-[13px] font-semibold uppercase tracking-[0.12em]">Drop a video here</div>
-                  <div className="tnum text-[11px] text-dim">.mp4 &nbsp; .mov &nbsp; .webm</div>
+                  <div className="tnum text-[11px] text-dim">.mp4 &nbsp; .mov &nbsp; .m4v &nbsp; .webm · up to {fmtBytes(MAX_BYTES)}</div>
                   <div className="flex gap-2">
                     <Btn primary onClick={() => fileRef.current?.click()}>Browse files</Btn>
                     <Btn onClick={loadSample}>Load Sample Clip</Btn>
                   </div>
                   <p className="max-w-[320px] text-[10px] leading-4 text-faint">Everything runs in your browser. Your video is never uploaded.</p>
-                  {message && <p className="max-w-[360px] border border-line bg-bg px-2 py-1 text-[11px] leading-4 text-amber">{message}</p>}
+                  {message && <p role="alert" className="max-w-[360px] border border-line bg-bg px-2 py-1 text-[11px] leading-4 text-amber">{message}</p>}
                   {glError && <p className="max-w-[360px] border border-line bg-bg px-2 py-1 text-[11px] leading-4 text-amber">{glError}</p>}
                 </div>
               </div>
             )}
-            {hasVideo && message && <div className="absolute left-3 top-3 max-w-[420px] border border-line bg-bg px-2 py-1 text-[11px] text-amber">{message}</div>}
+            {hasVideo && message && <div role="alert" className="absolute left-3 top-3 max-w-[420px] border border-line bg-bg px-2 py-1 text-[11px] text-amber">{message}</div>}
+            {loading && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-bg/90" role="status" aria-live="polite">
+                <span className="tnum max-w-[80%] truncate text-[11px] uppercase tracking-[0.14em] text-dim">Reading {loading.name}</span>
+                <span className="tape-load block h-1 w-44" />
+                <span className="tnum text-[10px] text-faint">{loading.pct === null ? 'waiting for the first frame…' : loading.pct + '% buffered'}</span>
+              </div>
+            )}
             {dragging && hasVideo && (
               <div className="pointer-events-none absolute inset-2 flex items-center justify-center border border-dashed border-amber bg-bg/80 text-[12px] font-semibold uppercase tracking-[0.12em] text-amber">
                 Drop to replace video
@@ -428,6 +507,8 @@ export default function App() {
               v.loop = !loop
               setLoop(!loop)
             }}
+            zoom={zoom}
+            onZoom={setZoom}
             split={split.on}
             onSplit={() => setSplit((p) => ({ ...p, on: !p.on }))}
             muted={muted}
@@ -441,7 +522,7 @@ export default function App() {
         </main>
 
         {/* ------------------------------------------------ inspector */}
-        <aside className="h-full w-[320px] shrink-0 border-l border-line bg-panel">
+        <aside className="min-h-0 w-full flex-1 border-t border-line bg-panel lg:h-full lg:w-[320px] lg:flex-none lg:shrink-0 lg:border-l lg:border-t-0">
           <Inspector s={s} setS={setS} activePreset={activePreset} setActivePreset={setActivePreset} src={src} duration={duration} />
         </aside>
       </div>
@@ -466,6 +547,8 @@ function Transport(props: {
   onToggle: () => void
   loop: boolean
   onLoop: () => void
+  zoom: Zoom
+  onZoom: (z: Zoom) => void
   split: boolean
   onSplit: () => void
   muted: boolean
@@ -488,14 +571,14 @@ function Transport(props: {
   const dis = !props.enabled
 
   return (
-    <div className="flex h-11 shrink-0 items-center gap-3 border-t border-line bg-panel px-3">
+    <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-line bg-panel px-3 py-1.5 lg:h-11 lg:flex-nowrap lg:gap-3 lg:py-0">
       <Btn onClick={props.onToggle} disabled={dis} className="w-[68px]" title="Space">
         {props.playing ? 'Pause' : 'Play'}
       </Btn>
       <span className="tnum w-[64px] shrink-0 text-right text-[12px] text-ink">{fmtTime(t.cur)}</span>
       <input
         type="range"
-        className="rng min-w-0 flex-1"
+        className="rng order-last min-w-[120px] basis-full lg:order-none lg:basis-auto lg:flex-1"
         min={0}
         max={1000}
         step={1}
@@ -512,13 +595,20 @@ function Transport(props: {
           setT({ cur: time, dur: v.duration || 0 })
         }}
       />
-      <span className="tnum w-[64px] shrink-0 text-[12px] text-dim">{fmtTime(t.dur)}</span>
+      <span className="tnum hidden w-[64px] shrink-0 text-[12px] text-dim sm:inline">{fmtTime(t.dur)}</span>
       <Btn active={props.loop} onClick={props.onLoop} disabled={dis} title="Loop playback" className="w-[52px]">Loop</Btn>
       <Btn active={props.split} onClick={props.onSplit} disabled={dis} title="Before / after split" className="w-[88px]">Split A|B</Btn>
+      <div className="flex" role="group" aria-label="Zoom">
+        {(['fit', 1, 2] as const).map((z) => (
+          <Btn key={String(z)} active={props.zoom === z} onClick={() => props.onZoom(z)} disabled={dis} title={z === 'fit' ? 'Fit to window' : `${z * 100}% of output pixels`} className="px-2">
+            {z === 'fit' ? 'Fit' : z * 100 + '%'}
+          </Btn>
+        ))}
+      </div>
       <Btn onClick={props.onMute} className="w-[56px]" title="Mute preview (export keeps audio)">{props.muted || props.volume === 0 ? 'Muted' : 'Vol'}</Btn>
       <input
         type="range"
-        className="rng w-[72px] shrink-0"
+        className="rng hidden w-[72px] shrink-0 sm:block"
         min={0}
         max={1}
         step={0.01}
@@ -532,16 +622,43 @@ function Transport(props: {
 }
 
 function ExportDialog({ ui, onCancel, onClose, onAgain }: { ui: ExportUi; onCancel: () => void; onClose: () => void; onAgain: () => void }) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const returnTo = useRef<Element | null>(document.activeElement)
+
+  // move focus into the dialog, restore it on close
+  useEffect(() => {
+    const prev = returnTo.current as HTMLElement | null
+    return () => prev?.focus?.()
+  }, [])
+  useEffect(() => {
+    boxRef.current?.querySelector<HTMLElement>('button')?.focus()
+  }, [ui.status])
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation()
+      if (ui.status === 'running') onCancel()
+      else onClose()
+    } else if (e.key === 'Tab') {
+      const items = boxRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled)')
+      if (!items?.length) return
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (e.shiftKey && document.activeElement === first) (e.preventDefault(), last.focus())
+      else if (!e.shiftKey && document.activeElement === last) (e.preventDefault(), first.focus())
+    }
+  }
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
-      <div className="w-full max-w-[420px] border border-line bg-panel p-4" role="dialog" aria-modal="true" aria-label="Export">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 fade-in" onKeyDown={onKeyDown}>
+      <div ref={boxRef} className="w-full max-w-[420px] border border-line bg-panel p-4" role="dialog" aria-modal="true" aria-labelledby="export-title">
         {ui.status === 'running' && (
           <>
             <div className="flex items-baseline justify-between">
-              <span className="text-[12px] font-bold uppercase tracking-[0.12em]">Exporting</span>
+              <span id="export-title" className="text-[12px] font-bold uppercase tracking-[0.12em]">Exporting</span>
               <span className="tnum text-[12px] text-amber">{(ui.p.fraction * 100).toFixed(0).padStart(3, ' ')}%</span>
             </div>
-            <div className="mt-3 h-2 border border-line bg-bg">
+            <div className="mt-3 h-2 border border-line bg-bg" role="progressbar" aria-label="Export progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(ui.p.fraction * 100)}>
               <div className="h-full bg-amber" style={{ width: ui.p.fraction * 100 + '%' }} />
             </div>
             <div className="tnum mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[11px]">
@@ -552,7 +669,7 @@ function ExportDialog({ ui, onCancel, onClose, onAgain }: { ui: ExportUi; onCanc
               <span className="text-dim">Output</span>
               <span className="text-right">{ui.info}</span>
             </div>
-            <p className="mt-3 text-[10px] leading-4 text-faint">Recording in real time. Keep this tab in the foreground until it finishes. The file downloads automatically.</p>
+            <p className="mt-3 text-[10px] leading-4 text-faint">Recording in real time. Keep this tab in the foreground until it finishes. The file downloads automatically. Press Escape to cancel.</p>
             <div className="mt-3 flex justify-end">
               <Btn onClick={onCancel}>Cancel</Btn>
             </div>
@@ -560,14 +677,14 @@ function ExportDialog({ ui, onCancel, onClose, onAgain }: { ui: ExportUi; onCanc
         )}
         {ui.status === 'done' && (
           <>
-            <span className="text-[12px] font-bold uppercase tracking-[0.12em]">Export complete</span>
+            <span id="export-title" className="text-[12px] font-bold uppercase tracking-[0.12em]">Export complete</span>
             <div className="mt-3 h-2 border border-line bg-bg">
               <div className="h-full w-full bg-amber" />
             </div>
-            <p className="tnum mt-3 break-all text-[11px] text-dim">
+            <p className="tnum mt-3 break-all text-[11px] text-dim" role="status">
               {ui.filename} · {(ui.size / 1024 / 1024).toFixed(2)} MB
             </p>
-            <p className="mt-1 text-[10px] leading-4 text-faint">Download started automatically.</p>
+            <p className="mt-1 text-[10px] leading-4 text-faint">Download started automatically. If your browser blocked it, use Download again.</p>
             <div className="mt-3 flex justify-end gap-2">
               <Btn onClick={onAgain}>Download again</Btn>
               <Btn primary onClick={onClose}>Close</Btn>
@@ -576,8 +693,8 @@ function ExportDialog({ ui, onCancel, onClose, onAgain }: { ui: ExportUi; onCanc
         )}
         {ui.status === 'error' && (
           <>
-            <span className="text-[12px] font-bold uppercase tracking-[0.12em]">Export failed</span>
-            <p className="mt-3 text-[11px] leading-4 text-amber">{ui.message}</p>
+            <span id="export-title" className="text-[12px] font-bold uppercase tracking-[0.12em]">Export failed</span>
+            <p className="mt-3 text-[11px] leading-4 text-amber" role="alert">{ui.message}</p>
             <div className="mt-3 flex justify-end">
               <Btn primary onClick={onClose}>Close</Btn>
             </div>

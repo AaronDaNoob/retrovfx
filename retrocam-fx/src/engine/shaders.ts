@@ -1,0 +1,207 @@
+export const VERT = `#version 300 es
+out vec2 vUv;
+void main() {
+  // full-screen triangle, no vertex buffers needed
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  vUv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`
+
+export const FRAG = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 outColor;
+
+uniform sampler2D uVid;
+uniform sampler2D uOsd;
+uniform vec2  uRes;       // output canvas size (px)
+uniform vec2  uSrcTexel;  // 1 / source video size
+uniform float uScale;     // source px per output px (>=1 means downscaling)
+uniform float uTime;
+uniform float uSplit;     // 0 = off, else x position of before/after divider
+
+uniform float uBright, uContrast, uSat, uTemp, uSharp;
+uniform float uCA, uBleed;
+uniform float uJitter, uBands, uSnow, uHead;
+uniform float uScan, uLines, uCurve, uMask;
+uniform float uHal, uHalR;
+uniform float uGrain, uCGrain, uFlick, uVig;
+uniform float uOsdOn;
+
+const vec3 LUMA = vec3(0.299, 0.587, 0.114);
+
+float hash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+// Source sample with a box pre-filter when we are downscaling a lot,
+// so 1080p -> 240p does not alias.
+vec3 S(vec2 p) {
+  if (uScale < 1.5) return texture(uVid, p).rgb;
+  vec2 d = uSrcTexel * uScale * 0.5;
+  return 0.25 * (
+    texture(uVid, p + vec2( d.x,  d.y)).rgb +
+    texture(uVid, p + vec2(-d.x,  d.y)).rgb +
+    texture(uVid, p + vec2( d.x, -d.y)).rgb +
+    texture(uVid, p + vec2(-d.x, -d.y)).rgb);
+}
+
+vec3 rgb2yuv(vec3 c) {
+  float y = dot(c, LUMA);
+  return vec3(y, (c.b - y) * 0.565, (c.r - y) * 0.713);
+}
+vec3 yuv2rgb(vec3 c) {
+  float r = c.x + c.z / 0.713;
+  float b = c.x + c.y / 0.565;
+  float g = (c.x - 0.299 * r - 0.114 * b) / 0.587;
+  return vec3(r, g, b);
+}
+
+void main() {
+  vec2 px = 1.0 / uRes;
+
+  // Before / after: the left side of the divider shows the untouched source
+  // (scaled to the same output size so the comparison is like for like).
+  vec3 raw = vec3(0.0);
+  if (uSplit > 0.0) raw = S(vUv);
+
+  // ---------------------------------------------------------- CRT curvature
+  vec2 suv = vUv;
+  float edge = 1.0;
+  if (uCurve > 0.0) {
+    vec2 c = vUv * 2.0 - 1.0;
+    c *= 1.0 - uCurve * 0.05;
+    c *= 1.0 + uCurve * 0.14 * dot(c, c);
+    suv = c * 0.5 + 0.5;
+    vec2 e = smoothstep(vec2(0.0), vec2(0.012), suv) * smoothstep(vec2(0.0), vec2(0.012), 1.0 - suv);
+    edge = e.x * e.y;
+  }
+
+  // ---------------------------------------------------------- tape distortion
+  float T = floor(uTime * 25.0);
+  float lr = floor(suv.y * 240.0);               // VHS-ish line index
+  float dx = 0.0;
+
+  // per-line jitter + slow wobble
+  dx += (hash(vec2(lr, T)) - 0.5) * uJitter * 0.012;
+  dx += uJitter * 0.0025 * sin(suv.y * 9.0 + uTime * 2.3);
+
+  // travelling tracking-error band
+  float bd = abs(fract(suv.y - uTime * 0.07 + 0.5) - 0.5);
+  float bandMask = smoothstep(0.09, 0.0, bd) * (0.5 + 0.5 * sin(uTime * 0.9));
+  dx += bandMask * uBands * (0.03 * sin(suv.y * 220.0 + uTime * 11.0) + (hash(vec2(lr, T + 7.0)) - 0.5) * 0.08);
+
+  // head-switching zone along the bottom edge
+  float hh = uHead * 0.07;
+  float hm = hh > 0.0 ? clamp(1.0 - suv.y / hh, 0.0, 1.0) : 0.0;
+  dx += hm * hm * 0.07 * uHead * (0.6 + (hash(vec2(lr, T + 3.0)) - 0.5) * 1.2);
+
+  suv.x += dx;
+
+  // ---------------------------------------------------------- sampling
+  float ca = uCA * 0.008;
+  vec3 c = vec3(S(suv + vec2(ca, 0.0)).r, S(suv).g, S(suv - vec2(ca, 0.0)).b);
+
+  // chroma bleed: smear chroma to the right like tape colour-under
+  if (uBleed > 0.0) {
+    vec3 y0 = rgb2yuv(c);
+    vec2 acc = y0.yz;
+    float ws = 1.0;
+    for (int i = 1; i <= 6; i++) {
+      float w = 1.0 - float(i) / 7.0;
+      vec2 sc = rgb2yuv(S(suv - vec2(float(i) * uBleed * 0.004, 0.0))).yz;
+      acc += sc * w;
+      ws += w;
+    }
+    c = yuv2rgb(vec3(y0.x, acc / ws));
+  }
+
+  // blur / sharpen
+  if (uSharp != 0.0) {
+    vec2 o = px * (1.0 + abs(uSharp) * 1.5);
+    vec3 nb = 0.25 * (S(suv + vec2(o.x, 0.0)) + S(suv - vec2(o.x, 0.0)) + S(suv + vec2(0.0, o.y)) + S(suv - vec2(0.0, o.y)));
+    if (uSharp > 0.0) c += (c - nb) * uSharp * 2.0;
+    else c = mix(c, nb, -uSharp);
+  }
+
+  // halation: warm bleed from bright areas
+  if (uHal > 0.0) {
+    float R = uHalR * 0.03;
+    vec2 asp = vec2(uRes.y / uRes.x, 1.0);
+    vec3 acc = vec3(0.0);
+    for (int k = 1; k <= 2; k++) {
+      for (int i = 0; i < 8; i++) {
+        float a = float(i) * 0.785398 + float(k) * 0.4;
+        vec3 s = S(suv + vec2(cos(a), sin(a)) * asp * R * float(k));
+        acc += s * smoothstep(0.55, 1.0, dot(s, LUMA));
+      }
+    }
+    acc /= 16.0;
+    c += acc * vec3(1.0, 0.45, 0.2) * uHal * 2.2;
+  }
+
+  // ---------------------------------------------------------- colour grade
+  c += uBright;
+  c = (c - 0.5) * uContrast + 0.5;
+  c = mix(vec3(dot(c, LUMA)), c, uSat);
+  c *= vec3(1.0 + uTemp * 0.14, 1.0 + uTemp * 0.02, 1.0 - uTemp * 0.14);
+
+  // ---------------------------------------------------------- OSD (rides on the tape wobble)
+  if (uOsdOn > 0.5) {
+    vec4 o = texture(uOsd, suv);
+    c = mix(c, o.rgb, o.a);
+  }
+
+  // ---------------------------------------------------------- CRT scanlines + mask
+  if (uScan > 0.0) {
+    float L = min(uLines, uRes.y * 0.5);
+    float s = 0.5 + 0.5 * cos(vUv.y * L * 6.28318);
+    c *= (1.0 - uScan * s * 0.85) * (1.0 + uScan * 0.2);
+  }
+  if (uMask > 0.0) {
+    float xm = mod(floor(vUv.x * uRes.x), 3.0);
+    vec3 m = xm < 1.0 ? vec3(1.0, 0.5, 0.5) : (xm < 2.0 ? vec3(0.5, 1.0, 0.5) : vec3(0.5, 0.5, 1.0));
+    c *= mix(vec3(1.0), m * 1.3, uMask);
+  }
+
+  // ---------------------------------------------------------- noise
+  float T2 = floor(uTime * 30.0);
+  vec2 gp = floor(gl_FragCoord.xy / max(1.0, floor(uRes.y / 360.0)));
+
+  if (uSnow > 0.0) {
+    // short horizontal static streaks
+    float lrand = hash(vec2(lr, T2 + 3.0));
+    float streak = step(1.0 - uSnow * 0.05, lrand);
+    float xs = hash(vec2(lr, T2 + 9.0));
+    float seg = step(xs, suv.x) * step(suv.x, xs + 0.1 + 0.3 * hash(vec2(lr, T2 + 5.0)));
+    c = mix(c, vec3(hash(gp * 1.3 + T2)), streak * seg * 0.85);
+    // drifting snow band
+    float sb = smoothstep(0.06, 0.0, abs(fract(suv.y - uTime * 0.045 + 0.3) - 0.5));
+    float amp = 0.5 + 0.5 * sin(uTime * 0.7 + 1.3);
+    c = mix(c, vec3(hash(gp + T2 * 3.0)), sb * uSnow * 0.35 * amp);
+  }
+  if (hm > 0.0) {
+    c = mix(c, vec3(hash(gp + vec2(T2, 1.0)) * 1.1), hm * clamp(uHead, 0.0, 1.0) * 0.55);
+  }
+
+  if (uGrain > 0.0) c += (hash(gp + T2 * vec2(17.3, 5.1)) - 0.5) * uGrain * 0.45;
+  if (uCGrain > 0.0) {
+    vec3 cn = vec3(hash(gp + T2 * 1.7 + 11.0), hash(gp + T2 * 2.3 + 37.0), hash(gp + T2 * 3.1 + 71.0)) - 0.5;
+    c += cn * uCGrain * 0.35;
+  }
+  if (uFlick > 0.0) c *= 1.0 + (hash(vec2(floor(uTime * 18.0) * 0.37, 1.0)) - 0.5) * uFlick * 0.35;
+
+  if (uVig > 0.0) {
+    vec2 vc = vUv - 0.5;
+    c *= clamp(1.0 - uVig * dot(vc, vc) * 2.4, 0.0, 1.0);
+  }
+
+  c *= edge;
+  if (uSplit > 0.0 && vUv.x < uSplit) c = raw;
+
+  // tiny dither to hide banding in dark gradients
+  c += (hash(gl_FragCoord.xy + uTime) - 0.5) / 255.0;
+  outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+}`

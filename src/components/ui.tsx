@@ -70,7 +70,7 @@ export function Row({ label, children }: { label: string; children: ReactNode })
   )
 }
 
-export function Btn({ children, onClick, primary = false, disabled = false, active = false, className = '', title }: {
+export function Btn({ children, onClick, primary = false, disabled = false, active, className = '', title }: {
   children: ReactNode
   onClick?: () => void
   primary?: boolean
@@ -86,7 +86,7 @@ export function Btn({ children, onClick, primary = false, disabled = false, acti
       ? 'border-amber bg-raised text-amber'
       : 'border-line bg-raised text-ink hover:border-faint disabled:text-faint disabled:hover:border-line'
   return (
-    <button type="button" title={title} disabled={disabled} onClick={onClick} className={base + tone + ' ' + className}>
+    <button type="button" title={title} aria-pressed={active} disabled={disabled} onClick={onClick} className={base + tone + ' ' + className}>
       {children}
     </button>
   )

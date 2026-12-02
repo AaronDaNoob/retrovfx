@@ -1,10 +1,45 @@
-import type { Dispatch, SetStateAction } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 import { PRESETS, applyPreset } from '../engine/presets'
 import {
-  BITRATE_STOPS, COLOR_SLIDERS, EFFECTS, FPS_OPTIONS, outputSize, type EffectId, type ExportSettings, type OsdSettings, type ResOption, type Settings,
+  BITRATE_STOPS, COLOR_SLIDERS, EFFECTS, FPS_OPTIONS, defaultSettings, defaultValues, outputSize, type EffectId, type ExportSettings, type OsdSettings, type ResOption, type Settings,
 } from '../engine/params'
 import { pickMime } from '../engine/exporter'
-import { Row, Section, Slider, Toggle } from './ui'
+import { Btn, Row, Section, Slider, Toggle } from './ui'
+
+// ---- user presets, stored only in this browser
+interface SavedPreset {
+  id: string
+  name: string
+  s: Settings
+}
+const STORE_KEY = 'retrocam.presets.v1'
+function loadSaved(): SavedPreset[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) ?? '[]')
+    if (!Array.isArray(raw)) return []
+    return raw.filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string' && x.s && x.s.v && x.s.enabled)
+  } catch {
+    return []
+  }
+}
+function persist(list: SavedPreset[]): boolean {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(list))
+    return true
+  } catch {
+    return false
+  }
+}
+// merge a stored preset over current defaults so older saves still work if sliders are added later
+function fromSaved(prev: Settings, sp: SavedPreset): Settings {
+  const base = defaultSettings()
+  return {
+    enabled: { ...base.enabled, ...sp.s.enabled },
+    v: { ...base.v, ...sp.s.v },
+    osd: { ...base.osd, ...sp.s.osd, date: prev.osd.date, time: prev.osd.time, label: prev.osd.label },
+    exp: { ...base.exp, ...sp.s.exp, name: prev.exp.name, format: prev.exp.format },
+  }
+}
 
 interface Props {
   s: Settings
@@ -24,6 +59,43 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
     edit((p) => ({ ...p, v: { ...p.v, [key]: val }, enabled: id ? { ...p.enabled, [id]: true } : p.enabled }))
   const setOsd = <K extends keyof OsdSettings>(k: K, val: OsdSettings[K]) => edit((p) => ({ ...p, osd: { ...p.osd, [k]: val } }))
   const setExp = <K extends keyof ExportSettings>(k: K, val: ExportSettings[K]) => edit((p) => ({ ...p, exp: { ...p.exp, [k]: val } }))
+  const [saved, setSaved] = useState<SavedPreset[]>(loadSaved)
+  const [saveName, setSaveName] = useState('')
+  const [saveNote, setSaveNote] = useState<string | null>(null)
+  const savePreset = () => {
+    const name = saveName.trim().slice(0, 28)
+    if (!name) {
+      setSaveNote('Give the preset a name first.')
+      return
+    }
+    const next = [...saved.filter((x) => x.name !== name), { id: 'u' + Date.now(), name, s: { ...s, exp: { ...s.exp } } }]
+    if (persist(next)) {
+      setSaved(next)
+      setSaveName('')
+      setSaveNote(`Saved "${name}" in this browser.`)
+    } else setSaveNote('Could not save: browser storage is unavailable or full.')
+  }
+  const removeSaved = (id: string) => {
+    const next = saved.filter((x) => x.id !== id)
+    persist(next)
+    setSaved(next)
+  }
+  const resetAll = () => {
+    setActivePreset('clean')
+    setS((p) => {
+      const b = defaultSettings()
+      return { ...b, osd: { ...b.osd, date: p.osd.date, time: p.osd.time, label: p.osd.label }, exp: { ...b.exp, name: p.exp.name, format: p.exp.format } }
+    })
+  }
+  const resetEffect = (id: EffectId) => {
+    const fx = EFFECTS.find((e) => e.id === id)!
+    const dv = defaultValues()
+    edit((p) => ({ ...p, enabled: { ...p.enabled, [id]: false }, v: { ...p.v, ...Object.fromEntries(fx.sliders.map((d) => [d.key, dv[d.key]])) } }))
+  }
+  const resetColor = () => {
+    const dv = defaultValues()
+    edit((p) => ({ ...p, v: { ...p.v, ...Object.fromEntries(COLOR_SLIDERS.map((d) => [d.key, dv[d.key]])) } }))
+  }
   const o = s.osd
   const out = src ? outputSize(src.w, src.h, s.exp.res) : null
   const kbps = BITRATE_STOPS[s.exp.bitrateIdx]
@@ -54,12 +126,55 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
           ))}
         </div>
         <p className="mt-2 text-[10px] leading-4 text-faint">Presets also set export resolution, frame rate and bitrate.</p>
+
+        <div className="mt-3 border-t border-line pt-2">
+          <div className="text-[10px] uppercase tracking-[0.08em] text-dim">My presets</div>
+          {saved.length === 0 && <p className="mt-1 text-[10px] leading-4 text-faint">None yet. Save the current settings below.</p>}
+          <ul className="mt-1 flex flex-col gap-1">
+            {saved.map((sp) => (
+              <li key={sp.id} className="flex gap-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setS((prev) => fromSaved(prev, sp))
+                    setActivePreset(sp.id)
+                  }}
+                  className={'h-8 min-w-0 flex-1 truncate border border-l-2 px-2 text-left text-[11px] ' + (activePreset === sp.id ? 'border-line border-l-amber bg-raised text-amber' : 'border-line border-l-line hover:bg-raised')}
+                >
+                  {sp.name}
+                </button>
+                <button type="button" onClick={() => removeSaved(sp.id)} aria-label={`Delete preset ${sp.name}`} title="Delete" className="h-8 w-8 shrink-0 border border-line text-dim hover:border-faint hover:text-ink">×</button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2 flex gap-1">
+            <input
+              className="field min-w-0 flex-1"
+              aria-label="Name for the new preset"
+              placeholder="Preset name"
+              maxLength={28}
+              value={saveName}
+              onChange={(e) => setSaveName(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && savePreset()}
+            />
+            <Btn onClick={savePreset}>Save</Btn>
+          </div>
+          {saveNote && <p className="mt-1 text-[10px] leading-4 text-dim" role="status">{saveNote}</p>}
+        </div>
+        <div className="mt-3 border-t border-line pt-2">
+          <Btn onClick={resetAll} className="w-full" title="Turn all effects off and restore every slider to its default">Reset all settings</Btn>
+        </div>
       </Section>
 
       <Section title="Analog & Tape">
         {EFFECTS.map((fx) => (
           <div key={fx.id} className="mb-2 border border-line bg-bg px-2 pb-1 pt-1 last:mb-0">
-            <Toggle bold on={s.enabled[fx.id]} label={fx.label} onChange={(v) => edit((p) => ({ ...p, enabled: { ...p.enabled, [fx.id]: v } }))} />
+            <div className="flex items-center gap-1">
+              <div className="min-w-0 flex-1">
+                <Toggle bold on={s.enabled[fx.id]} label={fx.label} onChange={(v) => edit((p) => ({ ...p, enabled: { ...p.enabled, [fx.id]: v } }))} />
+              </div>
+              <button type="button" onClick={() => resetEffect(fx.id)} className="h-6 shrink-0 px-1.5 text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber" aria-label={`Reset ${fx.label}`} title="Turn off and reset this group's sliders">Reset</button>
+            </div>
             <div className={s.enabled[fx.id] ? '' : 'opacity-40'}>
               {fx.sliders.map((d) => (
                 <Slider key={d.key} def={d} value={s.v[d.key]} onChange={(v) => setV(d.key, v, fx.id)} />
@@ -70,6 +185,9 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
       </Section>
 
       <Section title="Color & Tone">
+        <div className="flex justify-end">
+          <button type="button" onClick={resetColor} className="h-5 px-1.5 text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber" aria-label="Reset color and tone">Reset</button>
+        </div>
         {COLOR_SLIDERS.map((d) => (
           <Slider key={d.key} def={d} value={s.v[d.key]} onChange={(v) => setV(d.key, v)} />
         ))}

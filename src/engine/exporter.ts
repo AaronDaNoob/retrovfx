@@ -72,12 +72,21 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
 
   const t0 = performance.now()
   rec.start(500)
-  await video.play()
+  try {
+    await video.play()
+  } catch (e) {
+    // playback was refused (autoplay policy, decode error): don't leave the recorder running
+    video.loop = wasLoop
+    if (rec.state !== 'inactive') rec.stop()
+    await stopped
+    stream.getTracks().forEach((t) => t.stop())
+    throw new Error('Playback could not start for export: ' + (e instanceof Error ? e.message : String(e)))
+  }
 
   const duration = video.duration
   await new Promise<void>((resolve) => {
     const tick = () => {
-      const fraction = Math.min(1, video.currentTime / duration)
+      const fraction = isFinite(duration) && duration > 0 ? Math.min(1, video.currentTime / duration) : 0
       const elapsed = (performance.now() - t0) / 1000
       onProgress({ fraction, elapsed, eta: fraction > 0.02 ? (elapsed / fraction) * (1 - fraction) : NaN })
       if (video.ended || signal.aborted) return resolve()
