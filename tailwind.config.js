@@ -12,7 +12,7 @@ export default {
         ink: '#E8E8E8',
         dim: '#8A8A8A',
         faint: '#5A5A5A',
-        amber: '#2DD4BF',
+        amber: '#FF6B5F',
       },
       fontFamily: {
         display: ['VT323', 'ui-monospace', 'Menlo', 'Consolas', 'monospace'],
