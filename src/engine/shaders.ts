@@ -28,6 +28,7 @@ uniform float uHal, uHalR;
 uniform float uGrain, uCGrain, uFlick, uVig;
 uniform float uBlock, uPoster, uDropout, uTear, uFreeze;
 uniform float uAscii, uAsciiSize, uAsciiShape, uAsciiPattern, uAsciiColor, uAsciiMix, uDither;
+uniform float uGlitch, uGlitchBands, uGlitchRGB, uGlitchRepeat, uGlitchNoise;
 uniform float uOsdOn;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
@@ -222,6 +223,18 @@ void main() {
   if (uFreeze > 0.0) {
     float freezeBand = smoothstep(0.02, 0.0, abs(fract(vUv.y * 9.0 + uTime * 0.18) - 0.5));
     c = mix(c, vec3(dot(c, LUMA)), freezeBand * uFreeze * 0.35);
+  }
+
+  if (uGlitch > 0.0) {
+    float lineId = floor(vUv.y * 180.0);
+    float burst = step(0.72, hash(vec2(lineId, floor(uTime * 12.0)))) * uGlitchBands;
+    float shift = (hash(vec2(lineId, floor(uTime * 18.0))) - 0.5) * uGlitchRGB * uGlitch * 0.12;
+    vec3 shifted = vec3(S(suv + vec2(shift, 0.0)).r, c.g, S(suv - vec2(shift, 0.0)).b);
+    c = mix(c, shifted, uGlitch * uGlitchRGB);
+    c = mix(c, vec3(hash(vec2(floor(vUv.x * 220.0), lineId + floor(uTime * 20.0)))), burst * uGlitch * 0.65);
+    float echo = step(0.8, hash(vec2(floor(vUv.x * 90.0), floor(uTime * 5.0)))) * uGlitchRepeat * uGlitch;
+    c = mix(c, c.bgr, echo);
+    c += (hash(gl_FragCoord.xy * 0.7 + floor(uTime * 30.0)) - 0.5) * uGlitchNoise * uGlitch * 0.28;
   }
 
   if (uAscii > 0.0) {

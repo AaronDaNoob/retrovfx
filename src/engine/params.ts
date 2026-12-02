@@ -1,6 +1,6 @@
 // Single source of truth for every effect, slider, default and setting shape.
 
-export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii'
+export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch'
 
 export interface SliderDef {
   key: string
@@ -86,6 +86,17 @@ export const EFFECTS: EffectDef[] = [
       { key: 'asciiColor', label: 'Color wheel', min: 0, max: 360, step: 1, def: 0 },
       { key: 'asciiMix', label: 'Original ↔ ASCII', min: 0, max: 1, step: 0.01, def: 1 },
       { key: 'dither', label: 'Dither', min: 0, max: 1, step: 0.01, def: 0.3 },
+    ],
+  },
+  {
+    id: 'glitch',
+    label: 'Glitch / Signal Breakup',
+    sliders: [
+      { key: 'glitch', label: 'Glitch Mix', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'glitchBands', label: 'Broken Bands', min: 0, max: 1, step: 0.01, def: 0.3 },
+      { key: 'glitchRGB', label: 'RGB Offset', min: 0, max: 1, step: 0.01, def: 0.25 },
+      { key: 'glitchRepeat', label: 'Frame Echo', min: 0, max: 1, step: 0.01, def: 0.15 },
+      { key: 'glitchNoise', label: 'Digital Noise', min: 0, max: 1, step: 0.01, def: 0.2 },
     ],
   },
 ]
@@ -179,7 +190,7 @@ export function defaultValues(): Record<string, number> {
 
 export function defaultSettings(): Settings {
   return {
-    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false },
+    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false },
     v: defaultValues(),
     osd: { ...DEFAULT_OSD },
     exp: { ...DEFAULT_EXPORT },

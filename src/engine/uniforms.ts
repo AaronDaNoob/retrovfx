@@ -30,6 +30,7 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
      uGrain: g('grain', 'grain'), uCGrain: g('grain', 'cgrain'), uFlick: g('grain', 'flick'), uVig: g('grain', 'vig'),
      uBlock: g('degradation', 'block'), uPoster: g('degradation', 'poster'), uDropout: g('degradation', 'dropout'), uTear: g('degradation', 'tear'), uFreeze: g('degradation', 'freeze'),
      uAscii: g('ascii', 'ascii'), uAsciiSize: g('ascii', 'asciiSize'), uAsciiShape: g('ascii', 'asciiShape'), uAsciiPattern: g('ascii', 'asciiPattern'), uAsciiColor: g('ascii', 'asciiColor'), uAsciiMix: g('ascii', 'asciiMix'), uDither: g('ascii', 'dither'),
+     uGlitch: g('glitch', 'glitch'), uGlitchBands: g('glitch', 'glitchBands'), uGlitchRGB: g('glitch', 'glitchRGB'), uGlitchRepeat: g('glitch', 'glitchRepeat'), uGlitchNoise: g('glitch', 'glitchNoise'),
      uOsdOn: f.osdOn ? 1 : 0,
   }
 }

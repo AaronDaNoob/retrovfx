@@ -158,6 +158,7 @@ select.field {
 .inspector-shell { min-height: 0; }
 
 .site-header { height: 78px; }
+.editor-metrics { margin-left: 4px; }
 .lab-header .visitor-metrics { margin-left: 0; gap: 8px; }
 .lab-header .visitor-count { font-size: 9px; padding-left: 8px; }
 .visitor-metrics { display: inline-flex; gap: 12px; margin-left: auto; flex: 0 0 auto; }

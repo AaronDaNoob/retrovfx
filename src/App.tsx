@@ -424,10 +424,10 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         <span className="hidden border-l border-line pl-4 text-[10px] uppercase tracking-[0.16em] text-dim md:inline">Labs / Edit</span>
         <div className="flex-1" />
         <span className="lab-status hidden items-center gap-2 text-[10px] text-dim lg:flex"><i className="status-dot" /> {hasVideo ? 'SIGNAL LOCKED' : 'AWAITING MEDIA'} <b className="font-normal text-faint">·</b> {activeEffectCount} FX ACTIVE</span>
-        <VisitorCount />
         <Btn onClick={() => fileRef.current?.click()} disabled={exporting} className="lab-action lab-import-action">{hasVideo ? 'Replace media' : 'Import media'}</Btn>
         {hasVideo && <Btn onClick={removeMedia} disabled={exporting} title="Remove the loaded video" className="lab-action lab-remove-action">Remove</Btn>}
         <Btn primary onClick={startExport} disabled={!hasVideo || exporting} className="lab-action">Export</Btn>
+        <div className="editor-metrics"><VisitorCount /></div>
       </header>
 
       <div className="lab-workspace flex min-h-0 flex-1 flex-col lg:flex-row">
