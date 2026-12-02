@@ -1,4 +1,4 @@
-# RETROCAM FX
+# RetroVFX
 
 Client-side retro video lab: VHS, Hi8, MiniDV, CRT, Super 8 and 2005-webcam looks, previewed live with WebGL2 shaders and exported with your original audio. Nothing is uploaded anywhere. There is no backend.
 

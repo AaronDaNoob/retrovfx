@@ -146,7 +146,7 @@ export const DEFAULT_EXPORT: ExportSettings = {
   bitrateIdx: 8,
   fps: 30,
   format: 'mp4',
-  name: 'retrocam-export',
+  name: 'retrovfx-export',
 }
 
 // ---------------------------------------------------------------- settings

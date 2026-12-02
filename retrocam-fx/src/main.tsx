@@ -22,7 +22,7 @@ function Root() {
     return () => window.removeEventListener('hashchange', on)
   }, [])
   useEffect(() => {
-    document.title = route.page === 'lab' ? 'Lab · RETROCAM FX' : 'RETROCAM FX — analog video lab'
+    document.title = route.page === 'lab' ? 'Lab · RetroVFX' : 'RetroVFX — analog video lab'
     window.scrollTo(0, 0)
   }, [route.page])
 

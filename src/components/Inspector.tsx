@@ -12,7 +12,7 @@ interface SavedPreset {
   name: string
   s: Settings
 }
-const STORE_KEY = 'retrocam.presets.v1'
+const STORE_KEY = 'retrovfx.presets.v1'
 function loadSaved(): SavedPreset[] {
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY) ?? '[]')
@@ -82,11 +82,11 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
     setSaved(next)
   }
   const exportPreset = (sp: SavedPreset) => {
-    const blob = new Blob([JSON.stringify({ format: 'retrocam-preset', version: 1, name: sp.name, settings: sp.s }, null, 2)], { type: 'application/json' })
+    const blob = new Blob([JSON.stringify({ format: 'retrovfx-preset', version: 1, name: sp.name, settings: sp.s }, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `${sp.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'retrocam-preset'}.retrocam.json`
+    a.download = `${sp.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'retrovfx-preset'}.retrovfx.json`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -95,9 +95,9 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
     void file.text().then((text) => {
       try {
         const parsed = JSON.parse(text) as { format?: string; name?: string; settings?: Settings }
-        if (parsed.format !== 'retrocam-preset' || !parsed.settings?.v || !parsed.settings.enabled) throw new Error('Invalid preset file')
+        if (parsed.format !== 'retrovfx-preset' || !parsed.settings?.v || !parsed.settings.enabled) throw new Error('Invalid preset file')
         const base = defaultSettings()
-        const imported: SavedPreset = { id: 'u' + Date.now(), name: (parsed.name || file.name.replace(/\.retrocam\.json$/i, '')).slice(0, 28), s: { ...base, ...parsed.settings, enabled: { ...base.enabled, ...parsed.settings.enabled }, v: { ...base.v, ...parsed.settings.v }, osd: { ...base.osd, ...parsed.settings.osd }, exp: { ...base.exp, ...parsed.settings.exp } } }
+        const imported: SavedPreset = { id: 'u' + Date.now(), name: (parsed.name || file.name.replace(/\.retrovfx\.json$/i, '')).slice(0, 28), s: { ...base, ...parsed.settings, enabled: { ...base.enabled, ...parsed.settings.enabled }, v: { ...base.v, ...parsed.settings.v }, osd: { ...base.osd, ...parsed.settings.osd }, exp: { ...base.exp, ...parsed.settings.exp } } }
         const next = [...saved.filter((x) => x.name !== imported.name), imported]
         if (!persist(next)) throw new Error('Browser storage is unavailable or full')
         setSaved(next)
@@ -105,7 +105,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
         setActivePreset(imported.id)
         setSaveNote(`Imported "${imported.name}".`)
       } catch {
-        setSaveNote('That file is not a valid RETROCAM preset.')
+        setSaveNote('That file is not a valid RetroVFX preset.')
       } finally {
         if (importRef.current) importRef.current.value = ''
       }
@@ -188,7 +188,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
             ))}
           </ul>
           <div className="mt-2 flex gap-1">
-            <input ref={importRef} type="file" accept=".json,.retrocam.json,application/json" className="hidden" onChange={(e) => importPreset(e.target.files?.[0])} />
+            <input ref={importRef} type="file" accept=".json,.retrovfx.json,application/json" className="hidden" onChange={(e) => importPreset(e.target.files?.[0])} />
             <input
               className="field min-w-0 flex-1"
               aria-label="Name for the new preset"

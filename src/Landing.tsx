@@ -194,7 +194,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
       <header className="sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur-sm">
         <div className="mx-auto flex h-12 max-w-[1200px] items-center gap-4 px-4">
           <div className="flex items-center gap-2">
-            <span className="site-wordmark whitespace-nowrap">RETROCAM FX</span>
+            <span className="site-wordmark whitespace-nowrap">RetroVFX</span>
           </div>
           <nav className="ml-4 hidden items-center gap-5 text-[12px] text-dim md:flex" aria-label="Sections">
             {[['effects', 'Looks'], ['how', 'How it works'], ['formats', 'Formats'], ['faq', 'FAQ']].map(([id, label]) => (
@@ -217,7 +217,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
               <p className="tnum text-[11px] uppercase tracking-[0.18em] text-amber">Analog video lab · runs in your browser</p>
               <h1 className="display mt-3 text-[56px] leading-[0.95] sm:text-[72px]">Make clean video look like it was shot on tape.</h1>
               <p className="mt-5 max-w-[460px] text-[14px] leading-6 text-dim">
-                RETROCAM FX applies VHS, Hi8, MiniDV, CRT, Super 8 and 2005-webcam looks to your clips with a real-time WebGL2 shader, then exports the result with your original audio. Nothing is uploaded.
+                RetroVFX applies VHS, Hi8, MiniDV, CRT, Super 8 and 2005-webcam looks to your clips with a real-time WebGL2 shader, then exports the result with your original audio. Nothing is uploaded.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <button type="button" onClick={() => onOpenLab(heroPreset)} className="inline-flex h-10 items-center border border-amber bg-amber px-5 text-[12px] font-bold uppercase tracking-[0.08em] text-bg hover:brightness-110">
@@ -345,7 +345,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
 
       <footer className="bg-panel">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-[11px] text-dim">
-          <span className="font-bold tracking-[0.14em] text-ink">RETROCAM FX</span>
+          <span className="font-bold tracking-[0.14em] text-ink">RetroVFX</span>
           <button type="button" onClick={() => go('effects')} className="hover:text-ink">Looks</button>
           <button type="button" onClick={() => go('how')} className="hover:text-ink">How it works</button>
           <button type="button" onClick={() => go('formats')} className="hover:text-ink">Formats</button>

@@ -1,8 +1,8 @@
-# RETROCAM FX
+# RetroVFX
 
 [Live Demo](https://retrovfx.vercel.app) · [GitHub Repository](https://github.com/AaronDaNoob/retrovfx)
 
-RETROCAM FX is a browser-based analog video lab for turning modern clips into VHS, Hi8, MiniDV, CRT, Super 8, night-vision, broadcast, instant-film, and early-webcam footage.
+RetroVFX is a browser-based analog video lab for turning modern clips into VHS, Hi8, MiniDV, CRT, Super 8, night-vision, broadcast, instant-film, and early-webcam footage.
 
 It is built as a focused creative tool rather than a generic media uploader: choose a look, inspect the signal, tune the image, save the setup, and export the result. The interface is intentionally compact and instrument-like, with the preview kept at the center of the workflow.
 
@@ -10,7 +10,7 @@ The application runs entirely in the browser. Video files are processed locally 
 
 ## Product character
 
-RETROCAM FX uses a dark broadcast-room palette, compact technical readouts, restrained motion, and a signal-oriented editing workspace. The visual language is based on analog monitoring equipment and post-production tools rather than a general-purpose dashboard. There are no accounts, upload queues, cloud render jobs, or decorative controls that do not affect the image.
+RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrained motion, and a signal-oriented editing workspace. The visual language is based on analog monitoring equipment and post-production tools rather than a general-purpose dashboard. There are no accounts, upload queues, cloud render jobs, or decorative controls that do not affect the image.
 
 ## Features
 
@@ -47,7 +47,7 @@ RETROCAM FX uses a dark broadcast-room palette, compact technical readouts, rest
 - Save custom settings with a name
 - Saved presets persist in browser storage between sessions
 - Load and delete saved presets from the inspector
-- Export presets as portable `.retrocam.json` files
+- Export presets as portable `.retrovfx.json` files
 - Import preset files on another browser or device
 - Preset files include effect toggles, slider values, OSD configuration, and export settings
 - Built-in presets remain separate from user-created presets
@@ -117,7 +117,7 @@ npm run preview
 3. Adjust effect groups and individual sliders in the inspector.
 4. Configure the camcorder OSD if the selected look needs a date, time, REC indicator, or battery display.
 5. Save the current setup with a custom preset name if you want to reuse it later.
-6. Export the preset as a `.retrocam.json` file when you want to back it up or move it to another browser.
+6. Export the preset as a `.retrovfx.json` file when you want to back it up or move it to another browser.
 7. Choose output resolution, bitrate, frame rate, container, and filename.
 8. Start the export and keep the browser tab in the foreground until processing finishes.
 
@@ -125,7 +125,7 @@ Double-click any slider to restore its default value. Changing a slider automati
 
 ## Preset files
 
-Preset files are JSON documents with a `.retrocam.json` extension. They contain no video and no personal data; they only store the selected processing settings.
+Preset files are JSON documents with a `.retrovfx.json` extension. They contain no video and no personal data; they only store the selected processing settings.
 
 A preset can be moved between browsers or devices using the Export and Import controls in the Presets section. Existing preset names are replaced when importing or saving a preset with the same name.
 
@@ -148,7 +148,7 @@ The exporter checks runtime codec support:
 ffmpeg -i input.webm -c copy output.webm
 ```
 
-RETROCAM FX does not use `ffmpeg.wasm`. Browser-native MediaRecorder keeps the application lightweight, offline-friendly, and free from a large encoder download.
+RetroVFX does not use `ffmpeg.wasm`. Browser-native MediaRecorder keeps the application lightweight, offline-friendly, and free from a large encoder download.
 
 ## Architecture
 
@@ -193,7 +193,7 @@ Production deployment: https://retrovfx.vercel.app
 
 ## Privacy
 
-All source video processing happens locally in the browser. Source files are opened with local object URLs and are not sent to a server by RETROCAM FX. Saved presets remain in browser storage unless explicitly exported by the user.
+All source video processing happens locally in the browser. Source files are opened with local object URLs and are not sent to a server by RetroVFX. Saved presets remain in browser storage unless explicitly exported by the user.
 
 ## Project scripts
 

@@ -379,7 +379,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         canvas, video, audio: rig, fps: st.exp.fps, bitrateKbps: kbps, format: st.exp.format, signal: ac.signal,
         onProgress: (p) => setExportUi({ status: 'running', p, info }),
       })
-      const filename = `${st.exp.name || 'retrocam-export'}.${res.ext}`
+      const filename = `${st.exp.name || 'retrovfx-export'}.${res.ext}`
       downloadBlob(res.blob, filename)
       setExportUi({ status: 'done', filename, size: res.blob.size, blob: res.blob })
     } catch (e) {
@@ -418,7 +418,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       {/* ------------------------------------------------ top bar */}
       <header className="lab-header flex shrink-0 items-center gap-2 border-b border-line bg-panel px-3 sm:gap-4">
         <button type="button" onClick={onHome} disabled={exporting} className="lab-brand flex items-center gap-2 disabled:opacity-50" aria-label="Back to home page" title="Back to home">
-          <span className="lab-wordmark hidden whitespace-nowrap sm:inline">RETROCAM FX</span>
+          <span className="lab-wordmark hidden whitespace-nowrap sm:inline">RetroVFX</span>
         </button>
         <span className="hidden border-l border-line pl-4 text-[10px] uppercase tracking-[0.16em] text-dim md:inline">Labs / Edit</span>
         <div className="flex-1" />

@@ -418,7 +418,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line bg-panel px-3 sm:gap-3">
         <button type="button" onClick={onHome} disabled={exporting} className="flex items-center gap-2 disabled:opacity-50" aria-label="Back to home page" title="Back to home">
           <span className="block h-3 w-3 bg-amber" aria-hidden />
-          <span className="hidden whitespace-nowrap text-[12px] font-bold tracking-[0.14em] sm:inline">RETROCAM FX</span>
+          <span className="hidden whitespace-nowrap text-[12px] font-bold tracking-[0.14em] sm:inline">RetroVFX</span>
         </button>
         <div className="mx-1 hidden h-5 w-px bg-line sm:block" />
         <Btn onClick={() => fileRef.current?.click()} disabled={exporting}>{hasVideo ? 'Replace' : 'Import'}</Btn>
