@@ -125,6 +125,9 @@ input[type='range'].rng:hover::-moz-range-thumb {
   font-size: 11px;
   min-width: 0;
 }
+.color-wheel-control { display: flex; align-items: center; gap: 7px; }
+.color-wheel-control input[type='color'] { width: 30px; height: 22px; padding: 2px; border: 1px solid var(--border-strong); border-radius: 50%; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); cursor: pointer; }
+.color-wheel-value { min-width: 34px; color: var(--muted); font-size: 10px; text-align: right; }
 .field:focus {
   outline: 1px solid var(--amber);
   outline-offset: -1px;
