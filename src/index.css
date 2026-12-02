@@ -144,8 +144,8 @@ select.field {
 /* ---- shared polish ---- */
 .display { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; letter-spacing: -0.045em; }
 
-.lab-header { height: 68px; background: linear-gradient(180deg, #151817 0%, var(--surface-1) 100%); }
-.lab-header .lab-action { height: 36px; font-size: 12px; padding-inline: 15px; }
+.lab-header { height: 58px; background: linear-gradient(180deg, #151817 0%, var(--surface-1) 100%); }
+.lab-header .lab-action { height: 32px; font-size: 11px; padding-inline: 13px; }
 .lab-action { min-width: 104px; }
 .lab-import-action { min-width: 112px; }
 .lab-remove-action { min-width: 68px; }
@@ -205,8 +205,8 @@ select.field {
   .site-header .site-wordmark { font-size: 16px; }
   .site-header nav { gap: 20px; font-size: 13px; }
   .site-header > div > button { min-height: 38px; padding-inline: 16px; font-size: 11px; }
-  .lab-header { height: 62px; }
-  .lab-header .lab-action { min-width: 0; height: 34px; font-size: 11px; padding-inline: 12px; }
+  .lab-header { height: 54px; }
+  .lab-header .lab-action { min-width: 0; height: 30px; font-size: 10px; padding-inline: 10px; }
   .lab-header .lab-remove-action { display: none; }
 }
 
