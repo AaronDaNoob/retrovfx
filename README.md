@@ -2,9 +2,15 @@
 
 [Live Demo](https://retrovfx.vercel.app) · [GitHub Repository](https://github.com/AaronDaNoob/retrovfx)
 
-RETROCAM FX is a client-side retro video processing studio for turning modern clips into VHS, Hi8, MiniDV, CRT, Super 8, night-vision, broadcast, instant-film, and early-webcam footage.
+RETROCAM FX is a browser-based analog video lab for turning modern clips into VHS, Hi8, MiniDV, CRT, Super 8, night-vision, broadcast, instant-film, and early-webcam footage.
+
+It is built as a focused creative tool rather than a generic media uploader: choose a look, inspect the signal, tune the image, save the setup, and export the result. The interface is intentionally compact and instrument-like, with the preview kept at the center of the workflow.
 
 The application runs entirely in the browser. Video files are processed locally with WebGL2, audio is routed locally with the Web Audio API, and exports are created with the browser's MediaRecorder API. No source media is uploaded and no backend or account is required.
+
+## Product character
+
+RETROCAM FX uses a dark broadcast-room palette, compact technical readouts, restrained motion, and a signal-oriented editing workspace. The visual language is based on analog monitoring equipment and post-production tools rather than a general-purpose dashboard. There are no accounts, upload queues, cloud render jobs, or decorative controls that do not affect the image.
 
 ## Features
 
