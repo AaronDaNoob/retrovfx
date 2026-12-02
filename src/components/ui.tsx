@@ -44,31 +44,21 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
   )
 }
 
-function hueToHex(hue: number) {
-  const h = ((hue % 360) + 360) % 360 / 60
-  const x = 1 - Math.abs((h % 2) - 1)
-  const rgb = h < 1 ? [1, h, 0] : h < 2 ? [x, 1, 0] : h < 3 ? [0, 1, h - 2] : h < 4 ? [0, x, 1] : h < 5 ? [h - 4, 0, 1] : [1, 0, x]
-  return '#' + rgb.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('')
-}
-
-function hexToHue(hex: string) {
-  const match = hex.match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i)
-  if (!match) return 0
-  const rgb = match.slice(1).map((v) => parseInt(v, 16) / 255)
-  const [r, g, b] = rgb
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const d = max - min
-  if (!d) return 0
-  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
-  return Math.round(((h * 60) + 360) % 360)
-}
-
 export function ColorWheel({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const hue = ((value % 360) + 360) % 360
   return (
     <div className="color-wheel-control">
-      <input type="color" value={hueToHex(value)} onChange={(e) => onChange(hexToHue(e.target.value))} aria-label="ASCII color wheel" />
-      <span className="tnum color-wheel-value">{Math.round(((value % 360) + 360) % 360)}°</span>
+      <input
+        type="range"
+        className="hue-wheel rng"
+        min={0}
+        max={360}
+        step={1}
+        value={hue}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-label="ASCII color hue"
+      />
+      <span className="tnum color-wheel-value">{Math.round(hue)}°</span>
     </div>
   )
 }

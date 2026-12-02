@@ -126,7 +126,12 @@ input[type='range'].rng:hover::-moz-range-thumb {
   min-width: 0;
 }
 .color-wheel-control { display: flex; align-items: center; gap: 7px; }
-.color-wheel-control input[type='color'] { width: 30px; height: 22px; padding: 2px; border: 1px solid var(--border-strong); border-radius: 50%; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); cursor: pointer; }
+.color-wheel-control { min-width: 150px; }
+.hue-wheel { --p: 0% !important; height: 18px !important; }
+.hue-wheel::-webkit-slider-runnable-track { height: 10px !important; border: 1px solid var(--border-strong); border-radius: 999px; background: linear-gradient(90deg, #ef3340, #ff9f1c, #f5e642, #35d07f, #20c9e8, #4169e1, #a855f7, #ef3340) !important; }
+.hue-wheel::-moz-range-track { height: 10px !important; border: 1px solid var(--border-strong); border-radius: 999px; background: linear-gradient(90deg, #ef3340, #ff9f1c, #f5e642, #35d07f, #20c9e8, #4169e1, #a855f7, #ef3340) !important; }
+.hue-wheel::-webkit-slider-thumb { width: 14px !important; height: 14px !important; margin-top: -3px !important; border: 2px solid var(--text) !important; border-radius: 50% !important; background: var(--text) !important; }
+.hue-wheel::-moz-range-thumb { width: 12px !important; height: 12px !important; border: 2px solid var(--text) !important; border-radius: 50% !important; background: var(--text) !important; }
 .color-wheel-value { min-width: 34px; color: var(--muted); font-size: 10px; text-align: right; }
 .field:focus {
   outline: 1px solid var(--amber);
