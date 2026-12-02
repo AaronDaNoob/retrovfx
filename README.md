@@ -17,8 +17,12 @@ RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrai
 ### Video processing
 
 - Real-time WebGL2 shader preview
-- VHS, Hi8, MiniDV, CRT, Super 8, night vision, PAL broadcast, instant film, and 2005 webcam looks
+- Single-pass processing pipeline designed for live preview and real-time export
+- VHS, Hi8, MiniDV, CRT, Super 8, night vision, PAL broadcast, instant film, ASCII terminal, and early smartphone looks
 - Built-in presets with independent effect controls
+- Digital degradation tools for macroblocking, posterization, pixel dropout, signal tearing, and frozen scan bands
+- ASCII character rendering with adjustable character scale, tint, and dithering
+- Camera-inspired looks covering rental VHS, compact cameras, early smartphones, iPhone-era video, first-generation DSLR video, security cameras, and MiniDV
 - Chromatic aberration and RGB channel shifting
 - Chroma bleed and color smearing
 - VHS line jitter, tracking errors, static snow, and head-switching artifacts
@@ -43,6 +47,8 @@ RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrai
 - Clock that can follow playback
 
 ### Preset management
+
+The collection includes practical camera-era references and deliberately broken signal treatments, including Pirated VCD Rip, Broken DV Transfer, Datamosh Lite, ASCII Terminal, Early Smartphone 2008, iPhone 4 Video, First-Gen DSLR Video, Security Camera 2003, and 2004 Compact Camera.
 
 - Save custom settings with a name
 - Saved presets persist in browser storage between sessions
