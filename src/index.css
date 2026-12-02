@@ -4,7 +4,12 @@
 
 :root {
   color-scheme: dark;
-  --amber: #e0a526;
+  --amber: #f0b429;
+  --amber-soft: rgba(240, 180, 41, 0.14);
+  --bg: #08090a;
+  --panel: #101214;
+  --panel-raised: #17191c;
+  --line: #292d31;
 }
 
 html,
@@ -12,8 +17,8 @@ body,
 #root {
   height: 100%;
   margin: 0;
-  background: #0d0d0d;
-  color: #e8e8e8;
+  background: var(--bg);
+  color: #edf0f2;
   overflow: hidden;
 }
 
@@ -21,6 +26,7 @@ body {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
   font-size: 12px;
   -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(circle at 58% 35%, rgba(54, 62, 70, 0.12), transparent 42%), linear-gradient(145deg, #08090a 0%, #0c0e10 100%);
 }
 
 * {
