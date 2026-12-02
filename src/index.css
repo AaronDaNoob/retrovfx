@@ -149,6 +149,7 @@ select.field {
 .lab-wordmark, .site-wordmark { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
 .site-wordmark { font-size: 13px; }
 .status-dot { width: 6px; height: 6px; display: inline-block; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(139, 169, 135, 0.1); }
+.lab-status { font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
 .lab-sidebar { background: #0f1110; }
 .sidebar-heading { display: flex; justify-content: space-between; padding: 12px 14px 7px; color: var(--muted); font: 10px 'IBM Plex Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; }
 .media-import { display: flex; align-items: center; gap: 10px; margin: 0 12px 8px; padding: 10px; border: 1px dashed var(--border-strong); background: transparent; text-align: left; }
