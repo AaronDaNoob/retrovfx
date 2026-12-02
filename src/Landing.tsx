@@ -194,8 +194,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
       <header className="sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur-sm">
         <div className="mx-auto flex h-12 max-w-[1200px] items-center gap-4 px-4">
           <div className="flex items-center gap-2">
-            <span className="block h-3 w-3 bg-amber" aria-hidden />
-            <span className="whitespace-nowrap text-[12px] font-bold tracking-[0.14em]">RETROCAM FX</span>
+            <span className="site-wordmark whitespace-nowrap">RETROCAM FX</span>
           </div>
           <nav className="ml-4 hidden items-center gap-5 text-[12px] text-dim md:flex" aria-label="Sections">
             {[['effects', 'Looks'], ['how', 'How it works'], ['formats', 'Formats'], ['faq', 'FAQ']].map(([id, label]) => (

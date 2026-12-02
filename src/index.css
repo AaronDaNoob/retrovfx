@@ -146,7 +146,8 @@ select.field {
 .nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 1px; background: transparent; }
 .nav-link:hover::after, .nav-labs::after { background: var(--amber); }
 .lab-brand { letter-spacing: 0.08em; }
-.brand-mark { width: 12px; height: 12px; display: block; background: var(--amber); box-shadow: 3px 3px 0 rgba(216, 163, 58, 0.2); }
+.lab-wordmark, .site-wordmark { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; }
+.site-wordmark { font-size: 13px; }
 .status-dot { width: 6px; height: 6px; display: inline-block; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(139, 169, 135, 0.1); }
 .lab-sidebar { background: #0f1110; }
 .sidebar-heading { display: flex; justify-content: space-between; padding: 12px 14px 7px; color: var(--muted); font: 10px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; }
