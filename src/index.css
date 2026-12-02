@@ -134,7 +134,7 @@ select.field {
 }
 
 .tnum {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -150,12 +150,12 @@ select.field {
 .site-wordmark { font-size: 13px; }
 .status-dot { width: 6px; height: 6px; display: inline-block; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(139, 169, 135, 0.1); }
 .lab-sidebar { background: #0f1110; }
-.sidebar-heading { display: flex; justify-content: space-between; padding: 12px 14px 7px; color: var(--muted); font: 10px 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+.sidebar-heading { display: flex; justify-content: space-between; padding: 12px 14px 7px; color: var(--muted); font: 10px 'IBM Plex Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; }
 .media-import { display: flex; align-items: center; gap: 10px; margin: 0 12px 8px; padding: 10px; border: 1px dashed var(--border-strong); background: transparent; text-align: left; }
 .media-import:hover { border-color: var(--amber); background: var(--amber-soft); }
 .media-import b, .media-import small { display: block; }
 .media-import b { font-size: 11px; font-weight: 600; }
-.media-import small { margin-top: 3px; color: var(--faint); font: 9px 'JetBrains Mono', monospace; }
+.media-import small { margin-top: 3px; color: var(--faint); font: 9px 'IBM Plex Mono', monospace; }
 .import-glyph { color: var(--amber); font-size: 22px; font-weight: 300; line-height: 1; }
 .effect-library, .quick-presets { overflow-y: auto; padding: 0 8px; }
 .effect-library-item, .quick-preset { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 6px; color: var(--muted); text-align: left; font-size: 11px; }
