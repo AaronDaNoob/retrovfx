@@ -1,42 +1,202 @@
 # RETROCAM FX
 
-Client-side retro video lab: VHS, Hi8, MiniDV, CRT, Super 8 and 2005-webcam looks, previewed live with WebGL2 shaders and exported with your original audio. Nothing is uploaded anywhere. There is no backend.
+[Live Demo](https://retrovfx.vercel.app) · [GitHub Repository](https://github.com/AaronDaNoob/retrovfx)
 
-## Install and run
+RETROCAM FX is a client-side retro video processing studio for turning modern clips into VHS, Hi8, MiniDV, CRT, Super 8, night-vision, broadcast, instant-film, and early-webcam footage.
+
+The application runs entirely in the browser. Video files are processed locally with WebGL2, audio is routed locally with the Web Audio API, and exports are created with the browser's MediaRecorder API. No source media is uploaded and no backend or account is required.
+
+## Features
+
+### Video processing
+
+- Real-time WebGL2 shader preview
+- VHS, Hi8, MiniDV, CRT, Super 8, night vision, PAL broadcast, instant film, and 2005 webcam looks
+- Built-in presets with independent effect controls
+- Chromatic aberration and RGB channel shifting
+- Chroma bleed and color smearing
+- VHS line jitter, tracking errors, static snow, and head-switching artifacts
+- CRT scanlines, curvature, phosphor mask, and vignette
+- Halation and bloom with adjustable radius
+- Luma grain, chroma grain, and flicker
+- Brightness, contrast, saturation, temperature, blur, and sharpening controls
+- Live split-screen A/B comparison
+- Preview zoom and output-resolution preview
+
+### Camcorder overlays
+
+- VCR-style bitmap OSD rendered directly into the video pipeline
+- PLAY, REC, PAUSE, and STOP transport indicators
+- Custom camera label
+- Date and time stamps
+- Configurable date formats
+- Battery indicator with selectable charge level
+- Tape counter
+- White, amber, and phosphor-green overlay colors
+- Small, medium, and large overlay sizes
+- Clock that can follow playback
+
+### Preset management
+
+- Save custom settings with a name
+- Saved presets persist in browser storage between sessions
+- Load and delete saved presets from the inspector
+- Export presets as portable `.retrocam.json` files
+- Import preset files on another browser or device
+- Preset files include effect toggles, slider values, OSD configuration, and export settings
+- Built-in presets remain separate from user-created presets
+
+### Import and export
+
+- Drag-and-drop video loading
+- Local file picker with support for `.mp4`, `.mov`, `.webm`, `.m4v`, and `.mkv`
+- Built-in sample clip for testing without importing a file
+- Original audio included in exports when browser audio routing is available
+- MP4 recording when supported by the browser
+- Automatic WebM fallback when MP4 is unavailable
+- Output resolution options from source size down to 144p
+- Configurable frame rate from 15 to 60 fps
+- Configurable video bitrate from 150 kbps to 8 Mbps
+- Export filename control
+- Real-time export progress and estimated remaining time
+- Export cancellation
+- Automatic download and download-again action
+- Portrait, landscape, and square video support
+
+## Quick start
+
+### Requirements
+
+- Node.js 18 or newer
+- WebGL2-capable browser
+- MediaRecorder-capable browser for exports
+- Chromium-based browser recommended for the most consistent MP4 and WebM output
+
+Firefox and Safari can preview the effects, but codec availability and MediaRecorder behavior vary by browser.
+
+### Install
 
 ```bash
+git clone https://github.com/AaronDaNoob/retrovfx.git
+cd retrovfx
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-check + production build into dist/
-npm run preview    # serve the production build
 ```
 
-Requires Node 18+ and a Chromium-based browser (Chrome, Edge, Brave) for best results. Firefox and Safari preview fine, but MediaRecorder output differs there.
+### Run locally
 
-## How it works
+```bash
+npm run dev
+```
 
-| Piece | File |
+Open `http://localhost:5173` in your browser.
+
+### Build for production
+
+```bash
+npm run build
+```
+
+This runs the TypeScript check and creates the production bundle in `dist/`.
+
+### Preview the production build
+
+```bash
+npm run preview
+```
+
+## Usage
+
+1. Open the application and select a built-in preset or start with the clean profile.
+2. Import a video by dropping it into the window, choosing a file, or loading the sample clip.
+3. Adjust effect groups and individual sliders in the inspector.
+4. Configure the camcorder OSD if the selected look needs a date, time, REC indicator, or battery display.
+5. Save the current setup with a custom preset name if you want to reuse it later.
+6. Export the preset as a `.retrocam.json` file when you want to back it up or move it to another browser.
+7. Choose output resolution, bitrate, frame rate, container, and filename.
+8. Start the export and keep the browser tab in the foreground until processing finishes.
+
+Double-click any slider to restore its default value. Changing a slider automatically enables its effect group.
+
+## Preset files
+
+Preset files are JSON documents with a `.retrocam.json` extension. They contain no video and no personal data; they only store the selected processing settings.
+
+A preset can be moved between browsers or devices using the Export and Import controls in the Presets section. Existing preset names are replaced when importing or saving a preset with the same name.
+
+User presets are also stored locally in the browser under the application's local storage. Clearing site data removes those browser-stored presets, but exported preset files remain available as backups.
+
+## Export behavior
+
+Exports run at 1x playback speed. The processed canvas is captured with `HTMLCanvasElement.captureStream()`, while the original audio is routed through an `AudioContext` into a `MediaStreamDestination`. Both tracks are passed to `MediaRecorder`, keeping audio and video on the same recording clock.
+
+A 30-second clip generally takes about 30 seconds to export. Background browser tabs may be throttled, so keep the application visible during export.
+
+The exporter checks runtime codec support:
+
+- MP4 is selected when a compatible H.264/AAC MediaRecorder configuration is available.
+- WebM is selected as a fallback when MP4 is unavailable.
+- The interface reports when the requested container is unsupported.
+- Some WebM players and editing applications require a remux to add a duration header:
+
+```bash
+ffmpeg -i input.webm -c copy output.webm
+```
+
+RETROCAM FX does not use `ffmpeg.wasm`. Browser-native MediaRecorder keeps the application lightweight, offline-friendly, and free from a large encoder download.
+
+## Architecture
+
+| Area | Location | Responsibility |
+|---|---|---|
+| Routing and entry point | `src/main.tsx` | Landing page and lab navigation |
+| Landing page | `src/Landing.tsx` | Product overview, live shader preview, look gallery, and FAQ |
+| Lab application | `src/App.tsx` | Video loading, playback, rendering, zoom, comparison, and export workflow |
+| Inspector | `src/components/Inspector.tsx` | Presets, saved preset files, effect controls, OSD, and export settings |
+| Shared controls | `src/components/ui.tsx` | Buttons, sections, toggles, rows, and sliders |
+| Parameters | `src/engine/params.ts` | Setting types, slider definitions, defaults, resolutions, and bitrate options |
+| Built-in presets | `src/engine/presets.ts` | Preset definitions and preset application |
+| Uniform builder | `src/engine/uniforms.ts` | Converts application settings into shader uniforms |
+| WebGL renderer | `src/engine/renderer.ts` | WebGL2 context, texture uploads, sizing, and drawing |
+| Fragment shader | `src/engine/shaders.ts` | Retro video processing pipeline |
+| OSD renderer | `src/engine/osd.ts` | Bitmap VCR font and camcorder overlay rendering |
+| Audio engine | `src/engine/audio.ts` | Preview monitoring and export audio routing |
+| Export engine | `src/engine/exporter.ts` | MediaRecorder setup, progress, cancellation, and downloads |
+
+## Rendering pipeline
+
+The renderer processes each video frame with a WebGL2 fragment shader:
+
+1. Upload the source video texture.
+2. Apply coordinate distortion and CRT curvature.
+3. Add tape jitter, tracking bands, snow, and head-switching artifacts.
+4. Apply chromatic aberration and chroma bleed.
+5. Apply blur, sharpening, halation, and color grading.
+6. Composite the camcorder OSD.
+7. Add scanlines, phosphor mask, grain, flicker, and vignette.
+8. Render to the preview canvas or capture the canvas for export.
+
+## Deployment
+
+The project is configured for Vercel as a standard Vite application. No environment variables are required.
+
+```bash
+npm exec --yes vercel -- deploy --prod
+```
+
+Production deployment: https://retrovfx.vercel.app
+
+## Privacy
+
+All source video processing happens locally in the browser. Source files are opened with local object URLs and are not sent to a server by RETROCAM FX. Saved presets remain in browser storage unless explicitly exported by the user.
+
+## Project scripts
+
+| Command | Description |
 |---|---|
-| Single-pass WebGL2 fragment shader (curvature → tape distortion → CA / chroma bleed → blur/sharpen → halation → grade → OSD → scanlines/mask → snow/grain/vignette) | `src/engine/shaders.ts` |
-| GL setup, video + OSD textures | `src/engine/renderer.ts` |
-| Every slider, default, and preset | `src/engine/params.ts`, `src/engine/presets.ts` |
-| 5×7 bitmap VCR font and OSD layout | `src/engine/osd.ts` |
-| Audio graph (preview mute is separate from export audio) | `src/engine/audio.ts` |
-| Real-time export | `src/engine/exporter.ts` |
-| UI | `src/App.tsx`, `src/components/` |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Type-check and create the production build |
+| `npm run preview` | Serve the production build locally |
 
-Each effect group has an on/off switch. Moving any of its sliders turns it on. Double-click any slider to reset it.
+## License
 
-## Export
-
-Export plays the clip once at 1× speed. The processed canvas is captured with `captureStream()`, the original audio is routed through `AudioContext` into a `MediaStreamDestination`, and `MediaRecorder` encodes both at the bitrate you choose (150 kbps to 8 Mbps). Audio and picture come from the same clock, so they cannot drift. Resolution (480p to 144p, by short side so portrait and square clips work) is applied at render time, so the compression artifacts are baked in.
-
-- A 30 s clip takes about 30 s to export. Keep the tab in the foreground, because browsers throttle hidden tabs.
-- MP4 is used when the browser can record it (Chrome 126+). Otherwise the app falls back to WebM and says so.
-- I did not use ffmpeg.wasm. It needs a ~30 MB core download and cross-origin isolation headers, and it cannot encode faster than real time in a browser anyway. MediaRecorder works offline with no special hosting.
-- MediaRecorder WebM files have no duration header. Players handle this, but some editors want a remux (`ffmpeg -i in.webm -c copy out.webm`).
-
-## Notes
-
-- The sample clip (`public/sample.webm`) is generated, 8 s with audio. Replace it with any small clip you like.
-- Preview resolution follows the Export resolution setting, so what you see is what you export.
+No license has been specified for this repository yet.
