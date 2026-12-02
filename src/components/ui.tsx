@@ -44,6 +44,15 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
   )
 }
 
+export function ColorWheel({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return (
+    <div className="color-wheel-control">
+      <input type="color" value={`hsl(${value} 82% 52%)`} onChange={(e) => { const match = e.target.value.match(/^#(..)(..)(..)$/); if (!match) return; const r = parseInt(match[1], 16) / 255; const g = parseInt(match[2], 16) / 255; const b = parseInt(match[3], 16) / 255; const max = Math.max(r, g, b); const min = Math.min(r, g, b); const d = max - min; let h = 0; if (d) h = max === r ? 60 * (((g - b) / d) % 6) : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); onChange(Math.round((h + 360) % 360)) }} aria-label="ASCII color wheel" />
+      <span className="tnum color-wheel-value">{Math.round(value)}°</span>
+    </div>
+  )
+}
+
 export function Toggle({ on, onChange, label, bold = false }: { on: boolean; onChange: (v: boolean) => void; label: string; bold?: boolean }) {
   return (
     <button

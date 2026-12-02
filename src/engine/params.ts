@@ -83,7 +83,7 @@ export const EFFECTS: EffectDef[] = [
       { key: 'asciiSize', label: 'Character Size', min: 2, max: 16, step: 1, def: 5 },
       { key: 'asciiShape', label: 'Shape / Dot ↔ Glyph', min: 0, max: 1, step: 0.01, def: 1 },
       { key: 'asciiPattern', label: 'Pattern / Static ↔ Scan', min: 0, max: 1, step: 0.01, def: 0.5 },
-      { key: 'asciiColor', label: 'Color / Red ↔ Green', min: 0, max: 1, step: 0.01, def: 0.55 },
+      { key: 'asciiColor', label: 'Color wheel', min: 0, max: 360, step: 1, def: 0 },
       { key: 'asciiMix', label: 'Original ↔ ASCII', min: 0, max: 1, step: 0.01, def: 1 },
       { key: 'dither', label: 'Dither', min: 0, max: 1, step: 0.01, def: 0.3 },
     ],

@@ -4,7 +4,7 @@ import {
   BITRATE_STOPS, COLOR_SLIDERS, EFFECTS, FPS_OPTIONS, defaultSettings, defaultValues, outputSize, type EffectId, type ExportSettings, type OsdSettings, type ResOption, type Settings,
 } from '../engine/params'
 import { pickMime } from '../engine/exporter'
-import { Btn, Row, Section, Slider, Toggle } from './ui'
+import { Btn, ColorWheel, Row, Section, Slider, Toggle } from './ui'
 
 // ---- user presets, stored only in this browser
 interface SavedPreset {
@@ -221,7 +221,9 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
               <button type="button" onClick={() => resetEffect(fx.id)} className="h-6 shrink-0 px-1.5 text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber" aria-label={`Reset ${fx.label}`} title="Turn off and reset this group's sliders">Reset</button>
             </div>
             <div className={s.enabled[fx.id] ? '' : 'opacity-40'}>
-              {fx.sliders.map((d) => (
+              {fx.sliders.map((d) => d.key === 'asciiColor' ? (
+                <div key={d.key} className="py-1"><div className="flex h-4 items-baseline justify-between"><span className="text-[11px] text-ink">{d.label}</span><ColorWheel value={s.v[d.key]} onChange={(v) => setV(d.key, v, fx.id)} /></div></div>
+              ) : (
                 <Slider key={d.key} def={d} value={s.v[d.key]} onChange={(v) => setV(d.key, v, fx.id)} />
               ))}
             </div>
