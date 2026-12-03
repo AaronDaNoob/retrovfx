@@ -21,19 +21,17 @@ export function Section({ title, defaultOpen = true, children }: { title: string
 
 export function Slider({ def, value, onChange, format }: { def: SliderDef; value: number; onChange: (v: number) => void; format?: (v: number) => string }) {
   const dp = decimals(def.step)
-  const hue = def.key === 'asciiColor'
-  const shown = format ? format(value) : hue ? `${Math.round(value)}°` : value.toFixed(dp)
   const pct = ((value - def.min) / (def.max - def.min)) * 100
   const changed = Math.abs(value - def.def) > 1e-9
   return (
     <div className="py-1" onDoubleClick={() => onChange(def.def)} title="Double-click to reset">
-      <div className="flex min-h-[16px] items-baseline justify-between gap-2">
-        <span className={'min-w-0 flex-1 text-[11px] leading-4 ' + (changed ? 'text-ink' : 'text-dim')}>{def.label}</span>
-        <span className="tnum w-[72px] shrink-0 text-right text-[11px] text-ink">{shown}</span>
+      <div className="flex h-4 items-baseline justify-between gap-2">
+        <span className={'min-w-0 flex-1 truncate whitespace-nowrap text-[11px] ' + (changed ? 'text-ink' : 'text-dim')}>{def.label}</span>
+        <span className="tnum w-[72px] shrink-0 text-right text-[11px] text-ink">{format ? format(value) : value.toFixed(dp)}</span>
       </div>
       <input
         type="range"
-        className={'rng w-full' + (hue ? ' hue-wheel' : '')}
+        className="rng w-full"
         min={def.min}
         max={def.max}
         step={def.step}
@@ -46,6 +44,25 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
   )
 }
 
+export function ColorWheel({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const hue = ((value % 360) + 360) % 360
+  return (
+    <div className="color-wheel-control">
+      <input
+        type="range"
+        className="hue-wheel rng"
+        min={0}
+        max={360}
+        step={1}
+        value={hue}
+        onChange={(e) => onChange(Number(e.target.value))}
+        aria-label="ASCII color hue"
+      />
+      <span className="tnum color-wheel-value">{Math.round(hue)}°</span>
+    </div>
+  )
+}
+
 export function Toggle({ on, onChange, label, bold = false }: { on: boolean; onChange: (v: boolean) => void; label: string; bold?: boolean }) {
   return (
     <button
@@ -53,12 +70,12 @@ export function Toggle({ on, onChange, label, bold = false }: { on: boolean; onC
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className="flex min-h-[24px] w-full items-center gap-2 py-0.5 text-left"
+      className="flex h-6 w-full items-center gap-2 text-left"
     >
       <span className={'flex h-3 w-3 shrink-0 items-center justify-center border ' + (on ? 'border-amber bg-amber' : 'border-faint bg-transparent')}>
         {on && <span className="h-1 w-1 bg-bg" />}
       </span>
-      <span className={'min-w-0 flex-1 text-[11px] leading-4 ' + (bold ? 'font-semibold uppercase tracking-[0.04em] ' : '') + (on ? 'text-ink' : 'text-dim')}>{label}</span>
+        <span className={'min-w-0 flex-1 truncate whitespace-nowrap text-[11px] ' + (bold ? 'font-semibold uppercase tracking-[0.04em] ' : '') + (on ? 'text-ink' : 'text-dim')}>{label}</span>
     </button>
   )
 }
@@ -66,7 +83,7 @@ export function Toggle({ on, onChange, label, bold = false }: { on: boolean; onC
 export function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-[28px] items-center justify-between gap-2 py-0.5">
-      <span className="shrink-0 text-[11px] text-dim">{label}</span>
+      <span className="shrink-0 whitespace-nowrap text-[11px] text-dim">{label}</span>
       <div className="flex min-w-0 flex-1 justify-end">{children}</div>
     </div>
   )
@@ -90,20 +107,6 @@ export function Btn({ children, onClick, primary = false, disabled = false, acti
   return (
     <button type="button" title={title} aria-pressed={active} disabled={disabled} onClick={onClick} className={base + tone + ' ' + className}>
       {children}
-    </button>
-  )
-}
-
-export function ResetBtn({ onClick, label, title }: { onClick: () => void; label: string; title?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      title={title ?? label}
-      className="h-6 shrink-0 px-1.5 text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber"
-    >
-      Reset
     </button>
   )
 }

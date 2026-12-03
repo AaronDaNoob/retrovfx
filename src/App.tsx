@@ -419,7 +419,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       {/* ------------------------------------------------ top bar */}
       <header className="lab-header flex shrink-0 items-center gap-2 border-b border-line bg-panel px-3 sm:gap-4">
         <button type="button" onClick={onHome} disabled={exporting} className="lab-brand flex items-center gap-2 disabled:opacity-50" aria-label="Back to home page" title="Back to home">
-          <span className="lab-wordmark whitespace-nowrap">RetroVFX</span>
+          <span className="lab-wordmark hidden whitespace-nowrap sm:inline">RetroVFX</span>
         </button>
         <span className="hidden border-l border-line pl-4 text-[10px] uppercase tracking-[0.16em] text-dim md:inline">Labs / Edit</span>
         <div className="editor-metrics"><VisitorCount /></div>
@@ -433,14 +433,14 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       <div className="lab-workspace flex min-h-0 flex-1 flex-col lg:flex-row">
         <aside className="lab-sidebar hidden w-[228px] shrink-0 border-r border-line bg-panel lg:flex lg:flex-col">
           <div className="sidebar-heading"><span>Workspace</span><span className="tnum text-faint">01</span></div>
-          <button type="button" onClick={() => fileRef.current?.click()} disabled={exporting} className="media-import"><span className="import-glyph">+</span><span><b>{hasVideo ? 'Replace media' : 'Import media'}</b><small>MP4 · MOV · WEBM</small></span></button>
+          <button type="button" onClick={() => fileRef.current?.click()} disabled={exporting} className="media-import"><span className="import-glyph">+</span><span><b>Import media</b><small>MP4 · MOV · WEBM</small></span></button>
           <div className="sidebar-heading mt-2"><span>Effect library</span><span className="tnum text-faint">{EFFECTS.length}</span></div>
           <div className="effect-library slim-scroll">
-            {EFFECTS.map((fx) => <button key={fx.id} type="button" role="switch" aria-checked={s.enabled[fx.id]} onClick={() => { setActivePreset(null); setS((p) => ({ ...p, enabled: { ...p.enabled, [fx.id]: !p.enabled[fx.id] } })) }} className={'effect-library-item ' + (s.enabled[fx.id] ? 'is-active' : '')} title="Toggle effect"><span className="effect-swatch" /><span>{fx.label.split(' / ')[0].replace(' & ', ' + ')}</span><span className="tnum ml-auto text-faint">{s.enabled[fx.id] ? 'ON' : '—'}</span></button>)}
+            {EFFECTS.map((fx) => <div key={fx.id} className={'effect-library-item ' + (s.enabled[fx.id] ? 'is-active' : '')}><span className="effect-swatch" /><span>{fx.label.split(' / ')[0].replace(' & ', ' + ')}</span><span className="tnum ml-auto text-faint">{s.enabled[fx.id] ? 'ON' : '—'}</span></div>)}
           </div>
-          <div className="sidebar-heading mt-2"><span>Quick presets</span><span className="tnum text-faint">{PRESETS.length}</span></div>
+          <div className="sidebar-heading mt-auto"><span>Quick presets</span></div>
           <div className="quick-presets slim-scroll">
-            {PRESETS.map((p) => <button key={p.id} type="button" onClick={() => { setS((prev) => applyPreset(prev, p)); setActivePreset(p.id) }} className={'quick-preset ' + (activePreset === p.id ? 'is-selected' : '')}><span className="preset-index tnum">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span><span>{p.label}</span></button>)}
+            {PRESETS.slice(0, 6).map((p) => <button key={p.id} type="button" onClick={() => { setS((prev) => applyPreset(prev, p)); setActivePreset(p.id) }} className={'quick-preset ' + (activePreset === p.id ? 'is-selected' : '')}><span className="preset-index tnum">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span><span>{p.label}</span></button>)}
           </div>
           <div className="sidebar-foot tnum">LOCAL PROCESSING<br /><span>NO MEDIA UPLOADS</span></div>
         </aside>
@@ -451,7 +451,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
             <span className="tnum text-[10px] uppercase tracking-[0.14em] text-dim">Preview / <b className="font-normal text-ink">{hasVideo ? fileName || 'Untitled clip' : 'No media loaded'}</b></span>
             <span className="tnum text-[10px] text-faint">{out ? `${out.w} × ${out.h}` : '—'} <span className="mx-2 text-line">|</span> {zoom === 'fit' ? 'FIT' : `${zoom}×`} <span className="mx-2 text-line">|</span> {fps ?? '--'} FPS</span>
           </div>
-          <div ref={stageRef} className="relative h-[40vh] min-h-0 bg-[var(--surface-0)] lg:h-auto lg:flex-1">
+          <div ref={stageRef} className="relative h-[40vh] min-h-0 bg-[#090909] lg:h-auto lg:flex-1">
             <div className="slim-scroll absolute inset-0 flex overflow-auto">
               <div className="relative m-auto shrink-0" style={{ width: hasVideo ? shownW : 0, height: hasVideo ? shownH : 0, visibility: hasVideo ? 'visible' : 'hidden' }}>
                 <canvas
@@ -609,7 +609,7 @@ function Transport(props: {
       <span className="tnum hidden w-[64px] shrink-0 text-[12px] text-dim sm:inline">{fmtTime(t.dur)}</span>
       <Btn active={props.loop} onClick={props.onLoop} disabled={dis} title="Loop playback" className="w-[52px]">Loop</Btn>
       <Btn active={props.split} onClick={props.onSplit} disabled={dis} title="Before / after split" className="w-[88px]">Split A|B</Btn>
-      <div className="btn-group flex" role="group" aria-label="Zoom">
+      <div className="flex" role="group" aria-label="Zoom">
         {(['fit', 1, 2] as const).map((z) => (
           <Btn key={String(z)} active={props.zoom === z} onClick={() => props.onZoom(z)} disabled={dis} title={z === 'fit' ? 'Fit to window' : `${z * 100}% of output pixels`} className="px-2">
             {z === 'fit' ? 'Fit' : z * 100 + '%'}

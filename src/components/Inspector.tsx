@@ -4,7 +4,7 @@ import {
   BITRATE_STOPS, COLOR_SLIDERS, EFFECTS, FPS_OPTIONS, defaultSettings, defaultValues, outputSize, type EffectId, type ExportSettings, type OsdSettings, type ResOption, type Settings,
 } from '../engine/params'
 import { pickMime } from '../engine/exporter'
-import { Btn, ResetBtn, Row, Section, Slider, Toggle } from './ui'
+import { Btn, ColorWheel, Row, Section, Slider, Toggle } from './ui'
 
 // ---- user presets, stored only in this browser
 interface SavedPreset {
@@ -87,10 +87,8 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
     const a = document.createElement('a')
     a.href = url
     a.download = `${sp.name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'retrovfx-preset'}.retrovfx.json`
-    document.body.appendChild(a)
     a.click()
-    a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    URL.revokeObjectURL(url)
   }
   const importPreset = (file: File | undefined) => {
     if (!file) return
@@ -141,7 +139,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
       <div className="inspector-summary border-b border-line px-3 py-3">
         <div className="tnum text-[10px] uppercase tracking-[0.14em] text-dim">Properties</div>
         <div className="mt-1 flex items-end justify-between gap-3">
-          <strong className="min-w-0 break-words text-[13px] font-semibold text-ink">{activePreset ? (PRESETS.find((p) => p.id === activePreset)?.label || saved.find((p) => p.id === activePreset)?.name || 'Custom setup') : 'Custom setup'}</strong>
+          <strong className="min-w-0 truncate text-[13px] font-semibold text-ink">{activePreset ? (PRESETS.find((p) => p.id === activePreset)?.label || saved.find((p) => p.id === activePreset)?.name || 'Custom setup') : 'Custom setup'}</strong>
           <span className="tnum shrink-0 text-[10px] text-faint">{Object.values(s.enabled).filter(Boolean).length} FX</span>
         </div>
         <div className="mt-2 flex gap-3 tnum text-[10px] text-faint"><span>{out ? `${out.w}×${out.h}` : 'NO OUTPUT'}</span><span>{s.exp.format.toUpperCase()}</span></div>
@@ -180,7 +178,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
                     setS((prev) => fromSaved(prev, sp))
                     setActivePreset(sp.id)
                   }}
-                  className={'min-h-8 min-w-0 flex-1 break-words border border-l-2 px-2 py-1 text-left text-[11px] ' + (activePreset === sp.id ? 'border-line border-l-amber bg-raised text-amber' : 'border-line border-l-line hover:bg-raised')}
+                  className={'h-8 min-w-0 flex-1 truncate border border-l-2 px-2 text-left text-[11px] ' + (activePreset === sp.id ? 'border-line border-l-amber bg-raised text-amber' : 'border-line border-l-line hover:bg-raised')}
                 >
                   {sp.name}
                 </button>
@@ -220,10 +218,12 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
               <div className="min-w-0 flex-1">
                 <Toggle bold on={s.enabled[fx.id]} label={fx.label} onChange={(v) => edit((p) => ({ ...p, enabled: { ...p.enabled, [fx.id]: v } }))} />
               </div>
-              <ResetBtn onClick={() => resetEffect(fx.id)} label={`Reset ${fx.label}`} title="Turn off and reset this group's sliders" />
+              <button type="button" onClick={() => resetEffect(fx.id)} className="h-6 shrink-0 px-1.5 text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber" aria-label={`Reset ${fx.label}`} title="Turn off and reset this group's sliders">Reset</button>
             </div>
             <div className={s.enabled[fx.id] ? '' : 'opacity-40'}>
-              {fx.sliders.map((d) => (
+              {fx.sliders.map((d) => d.key === 'asciiColor' ? (
+                <div key={d.key} className="py-1"><div className="flex h-4 items-baseline justify-between"><span className="text-[11px] text-ink">{d.label}</span><ColorWheel value={s.v[d.key]} onChange={(v) => setV(d.key, v, fx.id)} /></div></div>
+              ) : (
                 <Slider key={d.key} def={d} value={s.v[d.key]} onChange={(v) => setV(d.key, v, fx.id)} />
               ))}
             </div>
@@ -233,7 +233,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
 
       <Section title="Image / Color & Tone">
         <div className="flex justify-end">
-          <ResetBtn onClick={resetColor} label="Reset color and tone" />
+          <button type="button" onClick={resetColor} className="h-5 px-1.5 text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber" aria-label="Reset color and tone">Reset</button>
         </div>
         {COLOR_SLIDERS.map((d) => (
           <Slider key={d.key} def={d} value={s.v[d.key]} onChange={(v) => setV(d.key, v)} />

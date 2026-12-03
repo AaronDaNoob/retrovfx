@@ -1,9 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { OsdPainter } from './engine/osd'
-import { defaultSettings, type Settings } from './engine/params'
-import { PRESETS, applyPreset } from './engine/presets'
-import { Renderer } from './engine/renderer'
-import { buildUniforms } from './engine/uniforms'
 
 const SUPABASE_URL = 'https://bhjmpdzuhlzacrnebbwr.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_YP6a0URy0mEM5Mo9GPEC8g_D0lA3LF-'
@@ -46,6 +41,11 @@ export function VisitorCount() {
   }, [])
   return <span className="visitor-metrics"><span className="tnum visitor-count" title="Unique browser sessions">VISITS {count}</span><span className="tnum visitor-count" title="Visitors active in the last five minutes">ONLINE {active}</span></span>
 }
+import { OsdPainter } from './engine/osd'
+import { defaultSettings, type Settings } from './engine/params'
+import { PRESETS, applyPreset } from './engine/presets'
+import { Renderer } from './engine/renderer'
+import { buildUniforms } from './engine/uniforms'
 
 const SAMPLE = import.meta.env.BASE_URL + 'sample.webm'
 
@@ -210,7 +210,7 @@ function useThumbs(): Record<string, string> {
 
 // -------------------------------------------------------------------- page
 const FAQ: { q: string; a: string }[] = [
-  { q: 'Is my video uploaded anywhere?', a: 'No. Your video is opened with a local object URL, processed on your GPU in the browser, and exported in the browser. The only network traffic is the small anonymous visit counter in the page header.' },
+  { q: 'Is my video uploaded anywhere?', a: 'No. There is no backend. The file is opened with a local object URL, processed on your GPU in the browser, and exported in the browser.' },
   { q: 'Why does export take as long as the clip?', a: 'Export records the processed canvas and your original audio in real time with MediaRecorder. A 30 second clip takes about 30 seconds. Keep the tab in the foreground, because browsers throttle hidden tabs.' },
   { q: 'Which output formats do I get?', a: 'MP4 when your browser can record it (Chrome 126 and newer), otherwise WebM. The lab tells you which one will be used before you export.' },
   { q: 'Which input files work?', a: 'Anything your browser can decode. That is usually H.264 MP4, MOV from phones, and WebM. If a file cannot be decoded the lab says so instead of loading it.' },
@@ -233,7 +233,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
     <div className="min-h-full bg-bg text-ink fade-in">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-amber focus:px-3 focus:py-2 focus:text-bg">Skip to content</a>
 
-      <header className="site-header sticky top-0 z-40 border-b border-line bg-panel">
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur-sm">
         <div className="mx-auto flex h-full max-w-[1200px] items-center gap-6 px-5">
           <div className="flex items-center gap-2">
             <span className="site-wordmark whitespace-nowrap">RetroVFX</span>
@@ -257,7 +257,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
           <div className="mx-auto grid max-w-[1200px] items-center gap-8 px-4 py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:py-16">
             <div>
               <p className="tnum text-[11px] uppercase tracking-[0.18em] text-amber">Analog video lab · runs in your browser</p>
-              <h1 className="display mt-3 text-[44px] leading-[0.95] sm:text-[72px]">Make clean video look like it was shot on tape.</h1>
+              <h1 className="display mt-3 text-[56px] leading-[0.95] sm:text-[72px]">Make clean video look like it was shot on tape.</h1>
               <p className="mt-5 max-w-[460px] text-[14px] leading-6 text-dim">
                 RetroVFX applies VHS, Hi8, MiniDV, CRT, Super 8 and 2005-webcam looks to your clips with a real-time WebGL2 shader, then exports the result with your original audio. Nothing is uploaded.
               </p>
@@ -291,7 +291,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         </section>
 
         {/* looks */}
-        <section id="effects" className="scroll-mt-20 border-b border-line">
+        <section id="effects" className="scroll-mt-14 border-b border-line">
           <div className="mx-auto max-w-[1200px] px-4 py-14">
             <SectionHead kicker="01" title="Looks" sub="Each is a preset that sets every slider, the overlay and the export settings. Open one in the lab and adjust it." />
             <ul className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
@@ -319,7 +319,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         </section>
 
         {/* how */}
-        <section id="how" className="scroll-mt-20 border-b border-line">
+        <section id="how" className="scroll-mt-14 border-b border-line">
           <div className="mx-auto max-w-[1200px] px-4 py-14">
             <SectionHead kicker="02" title="How it works" />
             <ol className="mt-8 grid gap-8 md:grid-cols-3">
@@ -339,7 +339,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         </section>
 
         {/* formats */}
-        <section id="formats" className="scroll-mt-20 border-b border-line">
+        <section id="formats" className="scroll-mt-14 border-b border-line">
           <div className="mx-auto max-w-[1200px] px-4 py-14">
             <SectionHead kicker="03" title="Formats and limits" sub="What the app actually does, nothing more." />
             <dl className="tnum mt-8 grid border border-line text-[12px] md:grid-cols-2">
@@ -351,7 +351,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
                 ['Frame rate', '15, 24, 30 or 60 fps'],
                 ['Audio', 'Original audio is carried over; muting the preview does not mute the export'],
                 ['Export speed', 'Real time (1×)'],
-                ['Privacy', 'Video processed locally and never uploaded'],
+                ['Privacy', 'Processed locally; no uploads'],
               ].map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[110px_1fr] gap-3 border-b border-line p-3 md:odd:border-r">
                   <dt className="text-dim">{k}</dt>
@@ -363,7 +363,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         </section>
 
         {/* faq */}
-        <section id="faq" className="scroll-mt-20 border-b border-line">
+        <section id="faq" className="scroll-mt-14 border-b border-line">
           <div className="mx-auto max-w-[800px] px-4 py-14">
             <SectionHead kicker="04" title="FAQ" />
             <div className="mt-8 border-t border-line">
@@ -393,7 +393,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
           <button type="button" onClick={() => go('formats')} className="hover:text-ink">Formats</button>
           <button type="button" onClick={() => go('faq')} className="hover:text-ink">FAQ</button>
           <button type="button" onClick={() => onOpenLab()} className="hover:text-ink">Lab</button>
-          <span className="tnum ml-auto text-faint">Your video never leaves your device.</span>
+          <span className="tnum ml-auto text-faint">Client-side only. No uploads.</span>
           <VisitorCount />
         </div>
       </footer>
