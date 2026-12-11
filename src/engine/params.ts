@@ -1,6 +1,6 @@
 // Single source of truth for every effect, slider, default and setting shape.
 
-export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch'
+export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch' | 'psychedelic'
 
 export interface SliderDef {
   key: string
@@ -99,6 +99,17 @@ export const EFFECTS: EffectDef[] = [
       { key: 'glitchNoise', label: 'Digital Noise', min: 0, max: 1, step: 0.01, def: 0.2 },
     ],
   },
+  {
+    id: 'psychedelic',
+    label: 'Psychedelic / Hallucination',
+    sliders: [
+      { key: 'psy', label: 'Hallucination Mix', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'psyWave', label: 'Wave Distortion', min: 0, max: 1, step: 0.01, def: 0.35 },
+      { key: 'psyZoom', label: 'Tunnel Zoom', min: 0, max: 1, step: 0.01, def: 0.25 },
+      { key: 'psyPrism', label: 'Prism Split', min: 0, max: 1, step: 0.01, def: 0.3 },
+      { key: 'psyCycle', label: 'Hue Cycling', min: 0, max: 1, step: 0.01, def: 0.45 },
+    ],
+  },
 ]
 
 export const COLOR_SLIDERS: SliderDef[] = [
@@ -190,7 +201,7 @@ export function defaultValues(): Record<string, number> {
 
 export function defaultSettings(): Settings {
   return {
-    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false },
+    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false, psychedelic: false },
     v: defaultValues(),
     osd: { ...DEFAULT_OSD },
     exp: { ...DEFAULT_EXPORT },

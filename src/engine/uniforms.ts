@@ -31,6 +31,7 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
      uBlock: g('degradation', 'block'), uPoster: g('degradation', 'poster'), uDropout: g('degradation', 'dropout'), uTear: g('degradation', 'tear'), uFreeze: g('degradation', 'freeze'),
      uAscii: g('ascii', 'ascii'), uAsciiSize: g('ascii', 'asciiSize'), uAsciiShape: g('ascii', 'asciiShape'), uAsciiPattern: g('ascii', 'asciiPattern'), uAsciiColor: g('ascii', 'asciiColor'), uAsciiMix: g('ascii', 'asciiMix'), uDither: g('ascii', 'dither'),
      uGlitch: g('glitch', 'glitch'), uGlitchBands: g('glitch', 'glitchBands'), uGlitchRGB: g('glitch', 'glitchRGB'), uGlitchRepeat: g('glitch', 'glitchRepeat'), uGlitchNoise: g('glitch', 'glitchNoise'),
+     uPsy: g('psychedelic', 'psy'), uPsyWave: g('psychedelic', 'psyWave'), uPsyZoom: g('psychedelic', 'psyZoom'), uPsyPrism: g('psychedelic', 'psyPrism'), uPsyCycle: g('psychedelic', 'psyCycle'),
      uOsdOn: f.osdOn ? 1 : 0,
   }
 }
