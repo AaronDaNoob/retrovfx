@@ -35,9 +35,19 @@ export function VisitorCount() {
       setCount(total.toLocaleString())
       setActive(live.toLocaleString())
     }
-    void touch().catch(() => undefined)
-    const interval = window.setInterval(() => void touch().catch(() => undefined), 60_000)
-    return () => window.clearInterval(interval)
+    const refresh = () => void touch().catch(() => undefined)
+    refresh()
+    const interval = window.setInterval(refresh, 15_000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('online', refresh)
+    return () => {
+      window.clearInterval(interval)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('online', refresh)
+    }
   }, [])
   return <span className="visitor-metrics"><span className="tnum visitor-count" title="Unique browser sessions">VISITS {count}</span><span className="tnum visitor-count" title="Visitors active in the last five minutes">ONLINE {active}</span></span>
 }
