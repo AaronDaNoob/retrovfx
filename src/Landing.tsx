@@ -8,8 +8,8 @@ export function VisitorCount() {
   const [active, setActive] = useState<string>('—')
   useEffect(() => {
     const storageKey = 'retrovfx-visitor-id'
-    const visitorId = sessionStorage.getItem(storageKey) ?? crypto.randomUUID()
-    sessionStorage.setItem(storageKey, visitorId)
+    const visitorId = localStorage.getItem(storageKey) ?? crypto.randomUUID()
+    localStorage.setItem(storageKey, visitorId)
     const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' }
     const readCount = async (query: string, table = 'site_visits') => {
       const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=id${query}`, { headers: { ...headers, Prefer: 'count=exact' } })
@@ -22,10 +22,10 @@ export function VisitorCount() {
       const now = new Date().toISOString()
       const write = await fetch(`${SUPABASE_URL}/rest/v1/site_visits?on_conflict=visitor_id`, { method: 'POST', headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ visitor_id: visitorId, last_seen: now }) })
       if (!write.ok) throw new Error('Visitor heartbeat unavailable')
-      if (!sessionStorage.getItem('retrovfx-visit-recorded')) {
+      if (!localStorage.getItem('retrovfx-visit-recorded')) {
         const event = await fetch(`${SUPABASE_URL}/rest/v1/visit_events`, { method: 'POST', headers: { ...headers, Prefer: 'return=minimal' }, body: JSON.stringify({ visitor_id: visitorId, visited_at: now }) })
         if (!event.ok) throw new Error('Visit event unavailable')
-        sessionStorage.setItem('retrovfx-visit-recorded', '1')
+        localStorage.setItem('retrovfx-visit-recorded', '1')
       }
       const cutoff = new Date(Date.now() - 5 * 60_000).toISOString()
       const [total, live] = await Promise.all([
