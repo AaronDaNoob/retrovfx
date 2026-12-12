@@ -8,8 +8,11 @@ export function VisitorCount() {
   const [active, setActive] = useState<string>('—')
   useEffect(() => {
     const storageKey = 'retrovfx-visitor-id'
-    const visitorId = localStorage.getItem(storageKey) ?? crypto.randomUUID()
-    localStorage.setItem(storageKey, visitorId)
+    let visitorId = localStorage.getItem(storageKey)
+    if (!visitorId) {
+      visitorId = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+      localStorage.setItem(storageKey, visitorId)
+    }
     const headers = { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' }
     const readCount = async (query: string, table = 'site_visits') => {
       const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=id${query}`, { headers: { ...headers, Prefer: 'count=exact' } })
@@ -35,7 +38,10 @@ export function VisitorCount() {
       setCount(total.toLocaleString())
       setActive(live.toLocaleString())
     }
-    const refresh = () => void touch().catch(() => undefined)
+    const refresh = () => void touch().catch(() => {
+      setCount('—')
+      setActive('—')
+    })
     refresh()
     const interval = window.setInterval(refresh, 15_000)
     const onVisible = () => {

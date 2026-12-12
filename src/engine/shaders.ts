@@ -231,9 +231,10 @@ void main() {
     float radius = length(pc);
     float angle = atan(pc.y, pc.x);
     float wave = sin(angle * 7.0 + radius * 34.0 - uTime * 2.2) * uPsyWave * 0.08;
-    vec2 warped = vUv + normalize(pc + vec2(0.0001)) * wave;
+    vec2 direction = length(pc) > 0.0001 ? normalize(pc) : vec2(0.0);
+    vec2 warped = vUv + direction * wave;
     float zoom = 1.0 + sin(uTime * 0.7) * uPsyZoom * 0.12;
-    warped = (warped - 0.5) * zoom + 0.5;
+    warped = clamp((warped - 0.5) * zoom + 0.5, 0.001, 0.999);
     float prism = uPsyPrism * 0.02;
     vec3 psychedelic = vec3(S(warped + vec2(prism, 0.0)).r, S(warped).g, S(warped - vec2(prism, 0.0)).b);
     float hueShift = uPsyCycle * (0.5 + 0.5 * sin(uTime * 0.8 + radius * 12.0));
