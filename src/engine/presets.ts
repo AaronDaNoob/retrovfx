@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'microfilm-mono',
+    label: 'Microfilm Mono',
+    note: 'High-contrast archive scan with coarse grain, dropout and edge falloff',
+    on: ['degradation', 'grain', 'crt'],
+    v: { block: 0.12, poster: 0.72, dropout: 0.3, tear: 0.05, freeze: 0.08, grain: 0.78, cgrain: 0, flick: 0.22, vig: 0.64, scan: 0.14, lines: 180, curve: 0.05, mask: 0, bright: -0.02, contrast: 1.38, sat: 0.02, temp: -0.08, sharp: -0.18 },
+    osd: { on: false },
+    exp: { res: '360', bitrateIdx: 3, fps: 24 },
+  },
+  {
     id: 'newsreel-16mm',
     label: 'Newsreel 16mm',
     note: 'Documentary film contrast, gate weave and silver gelatin grain',
