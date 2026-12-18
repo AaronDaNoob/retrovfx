@@ -8,9 +8,9 @@ It is built as a focused creative tool rather than a generic media uploader: cho
 
 The application runs entirely in the browser. Video files are processed locally with WebGL2, audio is routed locally with the Web Audio API, and exports are created with the browser's MediaRecorder API. No source media is uploaded and no backend or account is required.
 
-## A Signal Chain You Can Feel
+## How It Is Meant to Be Used
 
-RetroVFX is meant to be explored like an instrument: start with a preset, push one parameter until the image breaks, then save the combination that feels right. Every control is there to shape the signal, not decorate the interface.
+Start with a preset, adjust the controls until the image feels right, then save or export the result. The controls are there to change the video signal, so the preview stays at the center of the workflow.
 
 ## Product character
 
