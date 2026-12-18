@@ -8,6 +8,10 @@ It is built as a focused creative tool rather than a generic media uploader: cho
 
 The application runs entirely in the browser. Video files are processed locally with WebGL2, audio is routed locally with the Web Audio API, and exports are created with the browser's MediaRecorder API. No source media is uploaded and no backend or account is required.
 
+## A Signal Chain You Can Feel
+
+RetroVFX is meant to be explored like an instrument: start with a preset, push one parameter until the image breaks, then save the combination that feels right. Every control is there to shape the signal, not decorate the interface.
+
 ## Product character
 
 RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrained motion, and a signal-oriented editing workspace. The landing navigation is deliberately spacious and editorial, while the Labs navigation is denser and optimized for editing. The visual language is based on analog monitoring equipment and post-production tools rather than a general-purpose dashboard. There are no accounts, upload queues, cloud render jobs, or decorative controls that do not affect the image.
