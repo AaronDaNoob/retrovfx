@@ -567,6 +567,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 30 },
   },
   {
+    id: 'cyber-glitch-mk3',
+    label: 'Cyber Glitch MK3',
+    note: 'Extreme chaotic signal tear, RGB channel separation and data corruption',
+    on: ['glitch', 'aberration', 'degradation', 'crt', 'grain'],
+    v: { glitch: 0.98, glitchBands: 0.95, glitchRGB: 0.98, glitchRepeat: 0.88, glitchNoise: 0.92, ca: 0.92, bleed: 0.65, block: 0.55, poster: 0.48, dropout: 0.68, tear: 0.94, freeze: 0.62, scan: 0.52, lines: 480, curve: 0.35, mask: 0.58, grain: 0.45, cgrain: 0.72, flick: 0.22, vig: 0.45, bright: 0.04, contrast: 1.38, sat: 1.68, temp: -0.15, sharp: 0.12 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 30 },
+  },
+  {
     id: 'holographic-transmission',
     label: 'Holographic Transmission',
     note: 'Interference lines, holographic cyan tint and data signal breakup',
