@@ -26,9 +26,9 @@
 
 ## Later
 
-- [ ] Add optional audio-reactive effects
-- [ ] Support portable project save and restore
-- [ ] Explore WebCodecs for more consistent export performance
+- [x] Add optional audio-reactive effects
+- [x] Support portable project save and restore
+- [x] Explore WebCodecs for more consistent export performance
 
 ## Guiding principle
 
