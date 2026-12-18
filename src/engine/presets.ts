@@ -363,6 +363,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '360', bitrateIdx: 4, fps: 24 },
   },
   {
+    id: 'acid-glitch',
+    label: 'Acid Glitch',
+    note: 'Intense chemical color cycling with tearing scan lines and chromatic shift',
+    on: ['psychedelic', 'glitch', 'aberration', 'grain'],
+    v: { psy: 0.9, psyWave: 0.8, psyZoom: 0.5, psyPrism: 0.9, psyCycle: 1.0, glitch: 0.8, glitchBands: 0.7, glitchRGB: 0.9, glitchRepeat: 0.5, glitchNoise: 0.6, ca: 0.8, bleed: 0.5, grain: 0.5, cgrain: 0.6, flick: 0.25, vig: 0.3, bright: 0.04, contrast: 1.25, sat: 1.9, temp: 0.0, sharp: -0.2 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 5, fps: 30 },
+  },
+  {
     id: 'cyberpunk-glitch-mk2',
     label: 'Cyberpunk Glitch MK2',
     note: 'Aggressive channel tearing, digital static and neon phosphor glow',
