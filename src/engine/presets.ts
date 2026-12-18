@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'chromatic-eclipse',
+    label: 'Chromatic Eclipse',
+    note: 'Solarized black levels, spectral fringes and pulsing broadcast bloom',
+    on: ['aberration', 'glitch', 'crt', 'halation', 'grain'],
+    v: { ca: 0.92, bleed: 0.36, glitch: 0.5, glitchBands: 0.38, glitchRGB: 0.92, glitchRepeat: 0.28, glitchNoise: 0.22, scan: 0.42, lines: 420, curve: 0.28, mask: 0.56, hal: 0.64, halr: 0.62, grain: 0.3, cgrain: 0.72, flick: 0.18, vig: 0.5, bright: -0.03, contrast: 1.32, sat: 1.42, temp: -0.06, sharp: 0.12 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 30 },
+  },
+  {
     id: 'aurora-surveillance',
     label: 'Aurora Surveillance',
     note: 'Cold monochrome security feed with cyan bloom and rolling interference',
