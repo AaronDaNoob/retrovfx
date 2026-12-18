@@ -612,6 +612,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 8, fps: 60 },
   },
   {
+    id: 'cyberpunk-glitch-mk8',
+    label: 'Cyberpunk Glitch MK8',
+    note: 'Absolute peak quantum distortion matrix and hyperspace signal collapse',
+    on: ['glitch', 'psychedelic', 'aberration', 'degradation', 'crt', 'halation', 'grain'],
+    v: { glitch: 1, glitchBands: 1, glitchRGB: 1, glitchRepeat: 1, glitchNoise: 1, psy: 1, psyWave: 1, psyZoom: 0.85, psyPrism: 1, psyCycle: 1, ca: 1, bleed: 1, block: 1, poster: 1, dropout: 1, tear: 1, freeze: 1, scan: 0.92, lines: 720, curve: 0.65, mask: 0.9, hal: 1, halr: 1, grain: 0.85, cgrain: 1, flick: 0.4, vig: 0.75, bright: 0.1, contrast: 1.75, sat: 2, temp: 0, sharp: 0.5 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 8, fps: 60 },
+  },
+  {
     id: 'holographic-transmission',
     label: 'Holographic Transmission',
     note: 'Interference lines, holographic cyan tint and data signal breakup',

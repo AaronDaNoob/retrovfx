@@ -21,7 +21,7 @@
 
 - [ ] Add multi-clip sequencing with a simple timeline
 - [ ] Support custom LUT files and reusable preset packs
-- [ ] Add frame-grab export for still images
+- [x] Add frame-grab export for still images
 - [ ] Expand shader tests and visual regression coverage
 
 ## Later
