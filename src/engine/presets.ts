@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'blue-hour-hi8',
+    label: 'Blue Hour Hi8',
+    note: 'Cool dusk camcorder color, lifted blacks and gentle chroma smear',
+    on: ['aberration', 'tape', 'halation', 'grain'],
+    v: { ca: 0.28, bleed: 0.5, jitter: 0.22, bands: 0.1, snow: 0.1, head: 0.28, hal: 0.36, halr: 0.52, grain: 0.36, cgrain: 0.3, flick: 0.02, vig: 0.3, bright: 0.04, contrast: 0.96, sat: 1.08, temp: -0.48, sharp: -0.22 },
+    osd: { on: true, mode: 'rec', showMode: true, showBattery: true, battery: 2, showDate: true, showTime: true, color: 'white' },
+    exp: { res: '480', bitrateIdx: 5, fps: 30 },
+  },
+  {
     id: 'microfilm-mono',
     label: 'Microfilm Mono',
     note: 'High-contrast archive scan with coarse grain, dropout and edge falloff',
