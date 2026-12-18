@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'solarized-camcorder',
+    label: 'Solarized Camcorder',
+    note: 'Bleached daylight, warm shoulder rolloff and unstable handheld tracking',
+    on: ['aberration', 'tape', 'halation', 'grain'],
+    v: { ca: 0.24, bleed: 0.38, jitter: 0.32, bands: 0.12, snow: 0.08, head: 0.2, hal: 0.52, halr: 0.7, grain: 0.3, cgrain: 0.22, flick: 0.04, vig: 0.2, bright: 0.1, contrast: 0.88, sat: 0.92, temp: 0.38, sharp: -0.3 },
+    osd: { on: true, mode: 'rec', showMode: true, showBattery: true, battery: 3, showDate: true, showTime: true, color: 'white' },
+    exp: { res: '480', bitrateIdx: 5, fps: 30 },
+  },
+  {
     id: 'quadraphonic-vhs',
     label: 'Quadraphonic VHS',
     note: 'Four-way signal echo with rolling color separation and tape flutter',
