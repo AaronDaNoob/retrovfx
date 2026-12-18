@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'amber-arcade',
+    label: 'Amber Arcade',
+    note: 'Warm phosphor glow, tight scanlines and playful RGB ghosting',
+    on: ['crt', 'aberration', 'halation', 'glitch', 'grain'],
+    v: { ca: 0.48, bleed: 0.2, scan: 0.52, lines: 480, curve: 0.38, mask: 0.68, hal: 0.72, halr: 0.58, glitch: 0.28, glitchBands: 0.18, glitchRGB: 0.55, glitchRepeat: 0.34, glitchNoise: 0.14, grain: 0.18, cgrain: 0.3, flick: 0.06, vig: 0.38, bright: 0.04, contrast: 1.18, sat: 1.28, temp: 0.46, sharp: 0.06 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 60 },
+  },
+  {
     id: 'midnight-broadcast',
     label: 'Midnight Broadcast',
     note: 'Deep blue studio shadows, restrained chroma bleed and rolling sync noise',
