@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'analog-glitch-core',
+    label: 'Analog Glitch Core',
+    note: 'Raw sync failure with violent signal tears, block smear and static',
+    on: ['degradation', 'glitch', 'tape', 'aberration', 'grain'],
+    v: { block: 0.68, poster: 0.44, dropout: 0.58, tear: 0.88, freeze: 0.48, glitch: 0.88, glitchBands: 0.92, glitchRGB: 0.76, glitchRepeat: 0.62, glitchNoise: 0.78, jitter: 0.66, bands: 0.72, snow: 0.64, head: 0.68, ca: 0.62, bleed: 0.54, grain: 0.52, cgrain: 0.48, flick: 0.22, vig: 0.32, bright: -0.04, contrast: 1.22, sat: 1.15, temp: 0.05, sharp: -0.36 },
+    osd: { on: false },
+    exp: { res: '360', bitrateIdx: 4, fps: 30 },
+  },
+  {
     id: 'deep-space-crt',
     label: 'Deep Space CRT',
     note: 'Subdued phosphor grid, deep curvature shadows and ethereal halation',
