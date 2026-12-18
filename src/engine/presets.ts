@@ -585,6 +585,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 6, fps: 30 },
   },
   {
+    id: 'cyberpunk-glitch-mk5',
+    label: 'Cyberpunk Glitch MK5',
+    note: 'Maximum intensity datamosh fracture, chromatic echo and feedback storm',
+    on: ['glitch', 'psychedelic', 'aberration', 'degradation', 'crt', 'halation'],
+    v: { glitch: 0.99, glitchBands: 0.99, glitchRGB: 0.99, glitchRepeat: 0.95, glitchNoise: 0.98, psy: 0.88, psyWave: 0.65, psyZoom: 0.42, psyPrism: 0.95, psyCycle: 0.92, ca: 0.98, bleed: 0.82, block: 0.88, poster: 0.75, dropout: 0.92, tear: 0.99, freeze: 0.85, scan: 0.62, lines: 600, curve: 0.42, mask: 0.65, hal: 0.88, halr: 0.92, bright: 0.08, contrast: 1.48, sat: 1.88, temp: -0.05, sharp: 0.22 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 30 },
+  },
+  {
     id: 'holographic-transmission',
     label: 'Holographic Transmission',
     note: 'Interference lines, holographic cyan tint and data signal breakup',
