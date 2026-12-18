@@ -54,7 +54,7 @@ RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrai
 
 ### Preset management
 
-The collection includes practical camera-era references and deliberately broken signal treatments, including Pirated VCD Rip, Broken DV Transfer, Datamosh Lite, ASCII Terminal, Early Smartphone 2008, iPhone 4 Video, First-Gen DSLR Video, Security Camera 2003, 2004 Compact Camera, and Thermal Ghost (infrared false color with blooming silhouettes and unstable scanout).
+The collection includes practical camera-era references and deliberately broken signal treatments, including Pirated VCD Rip, Broken DV Transfer, Datamosh Lite, ASCII Terminal, Early Smartphone 2008, iPhone 4 Video, First-Gen DSLR Video, Security Camera 2003, 2004 Compact Camera, Thermal Ghost, Cyberpunk VHS, 1970s Super-8, Neo-Tokyo CRT, Broadcast NTSC, Lo-Fi VCR Tracking Tear, and Vaporwave Purple Haze.
 
 - Save custom settings with a name
 - Saved presets persist in browser storage between sessions
