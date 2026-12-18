@@ -566,6 +566,15 @@ export const PRESETS: Preset[] = [
     osd: { on: false },
     exp: { res: '480', bitrateIdx: 5, fps: 30 },
   },
+  {
+    id: 'holographic-transmission',
+    label: 'Holographic Transmission',
+    note: 'Interference lines, holographic cyan tint and data signal breakup',
+    on: ['crt', 'glitch', 'aberration', 'degradation', 'grain'],
+    v: { scan: 0.62, lines: 320, curve: 0.15, mask: 0.28, glitch: 0.68, glitchBands: 0.75, glitchRGB: 0.88, glitchRepeat: 0.45, glitchNoise: 0.62, ca: 0.72, bleed: 0.55, block: 0.25, poster: 0.32, dropout: 0.42, tear: 0.58, freeze: 0.18, grain: 0.48, cgrain: 0.22, flick: 0.25, vig: 0.38, bright: 0.06, contrast: 1.25, sat: 1.22, temp: -0.75, sharp: 0.15 },
+    osd: { on: true, mode: 'auto', showMode: true, showDate: true, showTime: true, color: 'green', size: 1 },
+    exp: { res: '480', bitrateIdx: 5, fps: 30 },
+  },
 ]
 
 export function applyPreset(prev: Settings, p: Preset): Settings {
