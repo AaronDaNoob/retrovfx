@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'cyberpunk-glitch-mk2',
+    label: 'Cyberpunk Glitch MK2',
+    note: 'Aggressive channel tearing, digital static and neon phosphor glow',
+    on: ['glitch', 'aberration', 'crt', 'degradation', 'grain'],
+    v: { glitch: 0.92, glitchBands: 0.88, glitchRGB: 0.95, glitchRepeat: 0.72, glitchNoise: 0.82, ca: 0.82, bleed: 0.45, scan: 0.48, lines: 440, curve: 0.32, mask: 0.52, block: 0.38, poster: 0.42, dropout: 0.52, tear: 0.82, freeze: 0.35, grain: 0.38, cgrain: 0.62, flick: 0.15, vig: 0.42, bright: 0.02, contrast: 1.32, sat: 1.55, temp: -0.22, sharp: 0.05 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 30 },
+  },
+  {
     id: 'analog-dreamscape',
     label: 'Analog Dreamscape',
     note: 'Soft focus halation, warm hue drift, gentle scanlines and organic grain',
