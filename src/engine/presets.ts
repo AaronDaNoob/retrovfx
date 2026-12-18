@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'static-ritual',
+    label: 'Static Ritual',
+    note: 'Monochrome occult broadcast with severe dropout, snow and pulse noise',
+    on: ['tape', 'degradation', 'glitch', 'crt', 'grain'],
+    v: { jitter: 0.62, bands: 0.7, snow: 0.82, head: 0.72, block: 0.34, poster: 0.56, dropout: 0.78, tear: 0.66, freeze: 0.3, glitch: 0.62, glitchBands: 0.84, glitchRGB: 0.08, glitchRepeat: 0.18, glitchNoise: 0.76, scan: 0.38, lines: 240, curve: 0.16, mask: 0, grain: 0.72, cgrain: 0, flick: 0.24, vig: 0.56, bright: -0.02, contrast: 1.24, sat: 0.04, temp: -0.04, sharp: -0.32 },
+    osd: { on: true, mode: 'pause', showMode: true, showBattery: false, showDate: false, showTime: false, color: 'white' },
+    exp: { res: '360', bitrateIdx: 2, fps: 24 },
+  },
+  {
     id: 'coral-cassette',
     label: 'Coral Cassette',
     note: 'Faded pink magnetic tape with pastel bloom and soft chroma drift',
