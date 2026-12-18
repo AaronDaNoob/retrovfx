@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'aurora-surveillance',
+    label: 'Aurora Surveillance',
+    note: 'Cold monochrome security feed with cyan bloom and rolling interference',
+    on: ['crt', 'tape', 'degradation', 'halation', 'grain'],
+    v: { scan: 0.46, lines: 300, curve: 0.14, mask: 0.08, jitter: 0.22, bands: 0.18, snow: 0.44, head: 0.12, block: 0.24, poster: 0.38, dropout: 0.18, tear: 0.16, freeze: 0.1, hal: 0.46, halr: 0.64, grain: 0.52, cgrain: 0.18, flick: 0.14, vig: 0.54, bright: 0.02, contrast: 1.16, sat: 0.18, temp: -0.52, sharp: -0.24 },
+    osd: { on: true, mode: 'auto', showMode: false, showBattery: false, showDate: true, showTime: true, color: 'green', size: 1 },
+    exp: { res: '360', bitrateIdx: 2, fps: 15 },
+  },
+  {
     id: 'thermal-ghost',
     label: 'Thermal Ghost',
     note: 'Infrared false color, blooming silhouettes and unstable scanout',
