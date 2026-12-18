@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'chrome-dream',
+    label: 'Chrome Dream',
+    note: 'Polished silver highlights, cool prism split and slow digital shimmer',
+    on: ['psychedelic', 'aberration', 'halation', 'crt'],
+    v: { psy: 0.66, psyWave: 0.18, psyZoom: 0.28, psyPrism: 0.8, psyCycle: 0.52, ca: 0.54, bleed: 0.16, hal: 0.38, halr: 0.48, scan: 0.2, lines: 360, curve: 0.3, mask: 0.42, bright: 0.06, contrast: 1.22, sat: 1.28, temp: -0.18, sharp: 0.18 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 30 },
+  },
+  {
     id: 'static-ritual',
     label: 'Static Ritual',
     note: 'Monochrome occult broadcast with severe dropout, snow and pulse noise',
