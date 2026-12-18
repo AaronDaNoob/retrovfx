@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'quadraphonic-vhs',
+    label: 'Quadraphonic VHS',
+    note: 'Four-way signal echo with rolling color separation and tape flutter',
+    on: ['glitch', 'tape', 'aberration', 'degradation'],
+    v: { glitch: 0.74, glitchBands: 0.58, glitchRGB: 0.82, glitchRepeat: 0.9, glitchNoise: 0.34, jitter: 0.5, bands: 0.42, snow: 0.22, head: 0.52, ca: 0.72, bleed: 0.5, block: 0.22, poster: 0.08, dropout: 0.16, tear: 0.4, freeze: 0.2, bright: 0, contrast: 1.08, sat: 1.28, temp: 0.06, sharp: -0.28 },
+    osd: { on: true, mode: 'play', showMode: true, showDate: false, showTime: false, color: 'amber' },
+    exp: { res: '480', bitrateIdx: 4, fps: 30 },
+  },
+  {
     id: 'blue-hour-hi8',
     label: 'Blue Hour Hi8',
     note: 'Cool dusk camcorder color, lifted blacks and gentle chroma smear',
