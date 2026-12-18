@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'cyber-surveillance-99',
+    label: 'Cyber Surveillance 99',
+    note: 'Green phosphor scanlines, compressed codec blocks and security overlay',
+    on: ['crt', 'degradation', 'tape', 'grain'],
+    v: { scan: 0.58, lines: 400, curve: 0.22, mask: 0.35, block: 0.42, poster: 0.28, dropout: 0.35, tear: 0.12, freeze: 0.22, jitter: 0.16, bands: 0.12, snow: 0.25, head: 0.08, grain: 0.42, cgrain: 0.1, flick: 0.08, vig: 0.48, bright: 0.02, contrast: 1.25, sat: 0.12, temp: -0.65, sharp: 0.14 },
+    osd: { on: true, mode: 'rec', showMode: true, showBattery: false, showDate: true, showTime: true, color: 'green', size: 1 },
+    exp: { res: '360', bitrateIdx: 3, fps: 20 },
+  },
+  {
     id: 'analog-glitch-core',
     label: 'Analog Glitch Core',
     note: 'Raw sync failure with violent signal tears, block smear and static',
