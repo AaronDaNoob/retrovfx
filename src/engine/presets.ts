@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'analog-dreamscape',
+    label: 'Analog Dreamscape',
+    note: 'Soft focus halation, warm hue drift, gentle scanlines and organic grain',
+    on: ['halation', 'crt', 'tape', 'grain', 'aberration'],
+    v: { hal: 0.85, halr: 0.92, scan: 0.22, lines: 288, curve: 0.12, mask: 0.1, jitter: 0.15, bands: 0.05, snow: 0.08, head: 0.12, grain: 0.42, cgrain: 0.32, flick: 0.08, vig: 0.45, ca: 0.22, bleed: 0.35, bright: 0.05, contrast: 1.02, sat: 1.18, temp: 0.38, sharp: -0.45 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 24 },
+  },
+  {
     id: 'cyber-glitch-artifact',
     label: 'Cyber Glitch Artifact',
     note: 'Extreme macroblock corruption, frame freeze echoes and digital noise',
