@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'midnight-broadcast',
+    label: 'Midnight Broadcast',
+    note: 'Deep blue studio shadows, restrained chroma bleed and rolling sync noise',
+    on: ['aberration', 'tape', 'crt', 'halation', 'grain'],
+    v: { ca: 0.3, bleed: 0.48, jitter: 0.18, bands: 0.28, snow: 0.18, head: 0.24, scan: 0.4, lines: 288, curve: 0.2, mask: 0.22, hal: 0.3, halr: 0.45, grain: 0.34, cgrain: 0.26, flick: 0.1, vig: 0.42, bright: -0.05, contrast: 1.18, sat: 0.82, temp: -0.4, sharp: -0.18 },
+    osd: { on: true, mode: 'auto', showMode: true, showDate: false, showTime: true, color: 'white' },
+    exp: { res: '480', bitrateIdx: 5, fps: 30 },
+  },
+  {
     id: 'chromatic-eclipse',
     label: 'Chromatic Eclipse',
     note: 'Solarized black levels, spectral fringes and pulsing broadcast bloom',
