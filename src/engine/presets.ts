@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'cyber-glitch-artifact',
+    label: 'Cyber Glitch Artifact',
+    note: 'Extreme macroblock corruption, frame freeze echoes and digital noise',
+    on: ['degradation', 'glitch', 'aberration', 'grain'],
+    v: { block: 0.92, poster: 0.65, dropout: 0.75, tear: 0.85, freeze: 0.82, glitch: 0.95, glitchBands: 0.95, glitchRGB: 0.92, glitchRepeat: 0.88, glitchNoise: 0.85, ca: 0.75, bleed: 0.45, grain: 0.45, cgrain: 0.65, flick: 0.18, vig: 0.25, bright: 0.02, contrast: 1.28, sat: 1.45, temp: -0.15, sharp: 0.08 },
+    osd: { on: false },
+    exp: { res: '360', bitrateIdx: 3, fps: 24 },
+  },
+  {
     id: 'haunted-vhs-88',
     label: 'Haunted VHS 1988',
     note: 'Ghostly video feedback, decayed tracking bands and cold analog static',
