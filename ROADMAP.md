@@ -14,7 +14,7 @@
 
 - [x] Add film, broadcast, webcam, and handheld-camera presets
 - [x] Implement CapCut-style clip splitting and basic timeline track playback
-- [ ] Add keyframable parameter automation curves for shader uniforms
+- [x] Add keyframable parameter automation curves for shader uniforms
 - [ ] Support custom LUT files and reusable preset export packs
 
 ## Next
