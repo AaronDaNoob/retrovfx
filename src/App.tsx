@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Inspector from './components/Inspector'
-import { Timeline, type TimelineClip } from './components/Timeline'
+import { Timeline } from './components/Timeline'
 import { Btn } from './components/ui'
 import { AudioRig } from './engine/audio'
 import { downloadBlob, runExport, type ExportProgress } from './engine/exporter'
