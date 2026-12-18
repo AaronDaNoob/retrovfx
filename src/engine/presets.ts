@@ -603,6 +603,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 8, fps: 60 },
   },
   {
+    id: 'cyberpunk-glitch-mk7',
+    label: 'Cyberpunk Glitch MK7',
+    note: 'Absolute peak retro-digital corruption matrix and overdrive visual storm',
+    on: ['glitch', 'psychedelic', 'aberration', 'degradation', 'crt', 'halation', 'grain'],
+    v: { glitch: 1, glitchBands: 1, glitchRGB: 1, glitchRepeat: 1, glitchNoise: 1, psy: 1, psyWave: 0.9, psyZoom: 0.7, psyPrism: 1, psyCycle: 1, ca: 1, bleed: 1, block: 1, poster: 0.95, dropout: 1, tear: 1, freeze: 0.98, scan: 0.85, lines: 720, curve: 0.55, mask: 0.82, hal: 1, halr: 1, grain: 0.75, cgrain: 0.95, flick: 0.35, vig: 0.65, bright: 0.08, contrast: 1.65, sat: 2, temp: 0, sharp: 0.4 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 8, fps: 60 },
+  },
+  {
     id: 'holographic-transmission',
     label: 'Holographic Transmission',
     note: 'Interference lines, holographic cyan tint and data signal breakup',
