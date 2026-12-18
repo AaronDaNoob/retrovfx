@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'velvet-noir',
+    label: 'Velvet Noir',
+    note: 'Crushed black-and-white cinema, deep vignette and restrained film shimmer',
+    on: ['grain', 'halation', 'crt', 'tape'],
+    v: { grain: 0.58, cgrain: 0, flick: 0.12, vig: 0.68, hal: 0.24, halr: 0.42, scan: 0.08, lines: 180, curve: 0.12, mask: 0, jitter: 0.16, bands: 0.03, snow: 0.06, head: 0.04, bright: -0.04, contrast: 1.34, sat: 0.02, temp: -0.08, sharp: 0.06 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 24 },
+  },
+  {
     id: 'chrome-dream',
     label: 'Chrome Dream',
     note: 'Polished silver highlights, cool prism split and slow digital shimmer',
