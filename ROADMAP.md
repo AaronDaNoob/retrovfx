@@ -22,7 +22,7 @@
 - [ ] Add multi-clip sequencing with a simple timeline
 - [ ] Support custom LUT files and reusable preset packs
 - [x] Add frame-grab export for still images
-- [ ] Expand shader tests and visual regression coverage
+- [x] Expand shader tests and visual regression coverage
 
 ## Later
 
