@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'cyberpunk-neon-noir',
+    label: 'Cyberpunk Neon Noir',
+    note: 'Saturated magenta and cyan chromatic split with deep vignette and scanlines',
+    on: ['aberration', 'crt', 'halation', 'grain', 'psychedelic'],
+    v: { ca: 0.88, bleed: 0.72, scan: 0.45, lines: 360, curve: 0.25, mask: 0.45, hal: 0.65, halr: 0.75, grain: 0.35, cgrain: 0.55, flick: 0.08, vig: 0.62, psy: 0.45, psyWave: 0.28, psyZoom: 0.12, psyPrism: 0.75, psyCycle: 0.68, bright: 0.02, contrast: 1.35, sat: 1.65, temp: -0.32, sharp: 0.12 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 30 },
+  },
+  {
     id: 'analog-warmth-75',
     label: 'Analog Warmth 75',
     note: 'Golden hour tungsten stock with gentle halation, soft grain and amber tint',
