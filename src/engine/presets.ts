@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'prism-spectacle',
+    label: 'Prism Spectacle',
+    note: 'Extreme chromatic refraction, prismatic separation and vibrant bloom',
+    on: ['aberration', 'psychedelic', 'halation', 'grain'],
+    v: { ca: 0.95, bleed: 0.85, psy: 0.82, psyWave: 0.45, psyZoom: 0.32, psyPrism: 0.92, psyCycle: 0.84, hal: 0.72, halr: 0.85, grain: 0.32, cgrain: 0.62, flick: 0.08, vig: 0.35, bright: 0.04, contrast: 1.22, sat: 1.75, temp: 0.12, sharp: 0.1 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 7, fps: 30 },
+  },
+  {
     id: 'velvet-noir',
     label: 'Velvet Noir',
     note: 'Crushed black-and-white cinema, deep vignette and restrained film shimmer',
