@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'coral-cassette',
+    label: 'Coral Cassette',
+    note: 'Faded pink magnetic tape with pastel bloom and soft chroma drift',
+    on: ['aberration', 'tape', 'halation', 'grain', 'crt'],
+    v: { ca: 0.38, bleed: 0.68, jitter: 0.36, bands: 0.24, snow: 0.18, head: 0.38, scan: 0.12, lines: 180, curve: 0.04, mask: 0, hal: 0.58, halr: 0.78, grain: 0.46, cgrain: 0.34, flick: 0.08, vig: 0.34, bright: 0.05, contrast: 0.94, sat: 1.08, temp: 0.22, sharp: -0.38 },
+    osd: { on: true, mode: 'play', showMode: true, showBattery: false, showDate: true, showTime: false, color: 'white' },
+    exp: { res: '480', bitrateIdx: 4, fps: 30 },
+  },
+  {
     id: 'solarized-camcorder',
     label: 'Solarized Camcorder',
     note: 'Bleached daylight, warm shoulder rolloff and unstable handheld tracking',
