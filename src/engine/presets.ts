@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'rainy-vhs-night',
+    label: 'Rainy VHS Night',
+    note: 'Wet neon reflections, smeared tracking and soft nocturnal bloom',
+    on: ['tape', 'aberration', 'halation', 'grain', 'crt'],
+    v: { ca: 0.52, bleed: 0.72, jitter: 0.42, bands: 0.38, snow: 0.24, head: 0.5, scan: 0.18, lines: 240, curve: 0.1, mask: 0.06, hal: 0.68, halr: 0.88, grain: 0.38, cgrain: 0.44, flick: 0.12, vig: 0.46, bright: -0.01, contrast: 1.08, sat: 1.34, temp: -0.08, sharp: -0.4 },
+    osd: { on: true, mode: 'play', showMode: true, showDate: false, showTime: true, color: 'green' },
+    exp: { res: '480', bitrateIdx: 5, fps: 24 },
+  },
+  {
     id: 'amber-arcade',
     label: 'Amber Arcade',
     note: 'Warm phosphor glow, tight scanlines and playful RGB ghosting',
