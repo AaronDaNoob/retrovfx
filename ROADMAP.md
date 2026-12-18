@@ -14,14 +14,13 @@
 
 - [x] Add film, broadcast, webcam, and handheld-camera presets
 - [x] Implement CapCut-style clip splitting and basic timeline track playback
-- [x] Add keyframable parameter automation curves for shader uniforms
-- [x] Support custom LUT files and reusable preset export packs
+- [x] Support reusable preset export packs (.retrovfx.json)
+- [x] Add frame-grab export for still images (PNG snapshots)
 
 ## Next
 
 - [ ] Add multi-clip sequencing with a simple timeline
-- [ ] Support custom LUT files and reusable preset packs
-- [x] Add frame-grab export for still images
+- [ ] Support custom 3D LUT files (.cube)
 - [x] Expand shader tests and visual regression coverage
 
 ## Later
