@@ -66,6 +66,7 @@ The collection includes practical camera-era references and deliberately broken 
 
 ### Import and export
 
+- Instant high-resolution PNG frame snapshot capture
 - Drag-and-drop video loading
 - Local file picker with support for `.mp4`, `.mov`, `.webm`, `.m4v`, and `.mkv`
 - Built-in sample clip for testing without importing a file

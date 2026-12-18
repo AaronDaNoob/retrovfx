@@ -359,6 +359,20 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
   const shownH = zoom === 'fit' || !out ? fitH : out.h * zoom
 
   // ------------------------------------------------------------ export
+  const captureSnapshot = useCallback(() => {
+    const canvas = canvasRef.current
+    if (!canvas || !hasVideo) return
+    canvas.toBlob((blob) => {
+      if (!blob) return
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${s.exp.name || 'retrovfx-snapshot'}-${Math.round(videoRef.current?.currentTime || 0)}s.png`
+      a.click()
+      URL.revokeObjectURL(url)
+    }, 'image/png')
+  }, [hasVideo, s.exp.name])
+
   const startExport = async () => {
     const video = videoRef.current!
     const canvas = canvasRef.current!
@@ -428,6 +442,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         <span className="lab-status hidden items-center gap-2 text-[10px] text-dim lg:flex"><i className="status-dot" /> {hasVideo ? 'SIGNAL LOCKED' : 'AWAITING MEDIA'} <b className="font-normal text-faint">·</b> {activeEffectCount} FX ACTIVE</span>
         <Btn onClick={() => fileRef.current?.click()} disabled={exporting} className="lab-action lab-import-action">{hasVideo ? 'Replace media' : 'Import media'}</Btn>
         {hasVideo && <Btn onClick={removeMedia} disabled={exporting} title="Remove the loaded video" className="lab-action lab-remove-action">Remove</Btn>}
+        {hasVideo && <Btn onClick={captureSnapshot} disabled={exporting} title="Capture current frame as PNG snapshot" className="lab-action">Snapshot</Btn>}
         <Btn primary onClick={startExport} disabled={!hasVideo || exporting} className="lab-action">Export</Btn>
       </header>
 
