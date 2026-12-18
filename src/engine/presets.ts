@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'deep-space-crt',
+    label: 'Deep Space CRT',
+    note: 'Subdued phosphor grid, deep curvature shadows and ethereal halation',
+    on: ['crt', 'halation', 'aberration', 'grain'],
+    v: { scan: 0.64, lines: 600, curve: 0.68, mask: 0.76, hal: 0.78, halr: 0.88, ca: 0.2, bleed: 0.15, grain: 0.22, cgrain: 0.12, flick: 0.04, vig: 0.72, bright: -0.06, contrast: 1.28, sat: 1.12, temp: -0.15, sharp: 0.08 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 7, fps: 30 },
+  },
+  {
     id: 'prism-spectacle',
     label: 'Prism Spectacle',
     note: 'Extreme chromatic refraction, prismatic separation and vibrant bloom',
