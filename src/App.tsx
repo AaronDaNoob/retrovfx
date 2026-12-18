@@ -455,7 +455,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
             {EFFECTS.map((fx) => <div key={fx.id} className={'effect-library-item ' + (s.enabled[fx.id] ? 'is-active' : '')}><span className="effect-swatch" /><span>{fx.label.split(' / ')[0].replace(' & ', ' + ')}</span><span className="tnum ml-auto text-faint">{s.enabled[fx.id] ? 'ON' : '—'}</span></div>)}
           </div>
           <div className="sidebar-heading mt-auto"><span>Presets ({PRESETS.length})</span></div>
-          <div className="quick-presets slim-scroll max-h-[260px]">
+          <div className="quick-presets slim-scroll max-h-[600px] overflow-y-auto">
             {PRESETS.map((p) => <button key={p.id} type="button" onClick={() => { setS((prev) => applyPreset(prev, p)); setActivePreset(p.id) }} className={'quick-preset ' + (activePreset === p.id ? 'is-selected' : '')}><span className="preset-index tnum">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span><span>{p.label}</span></button>)}
           </div>
           <div className="sidebar-foot tnum">LOCAL PROCESSING<br /><span>NO MEDIA UPLOADS</span></div>
