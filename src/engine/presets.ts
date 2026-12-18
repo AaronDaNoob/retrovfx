@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'newsreel-16mm',
+    label: 'Newsreel 16mm',
+    note: 'Documentary film contrast, gate weave and silver gelatin grain',
+    on: ['tape', 'halation', 'grain', 'crt'],
+    v: { jitter: 0.34, bands: 0.02, snow: 0.04, head: 0, scan: 0.04, lines: 180, curve: 0, mask: 0, hal: 0.32, halr: 0.62, grain: 0.88, cgrain: 0.08, flick: 0.36, vig: 0.52, bright: -0.01, contrast: 1.2, sat: 0.18, temp: 0.12, sharp: -0.28 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 5, fps: 24 },
+  },
+  {
     id: 'rainy-vhs-night',
     label: 'Rainy VHS Night',
     note: 'Wet neon reflections, smeared tracking and soft nocturnal bloom',
