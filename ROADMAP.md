@@ -12,7 +12,7 @@
 
 ## Now
 
-- [ ] Add film, broadcast, webcam, and handheld-camera presets
+- [x] Add film, broadcast, webcam, and handheld-camera presets
 - [ ] Improve mobile controls and low-end preview performance
 - [ ] Add per-effect reset buttons and clearer parameter groups
 - [ ] Improve export progress, cancellation, and codec feedback

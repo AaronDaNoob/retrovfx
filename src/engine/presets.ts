@@ -576,6 +576,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 6, fps: 30 },
   },
   {
+    id: 'cyberpunk-glitch-mk4',
+    label: 'Cyberpunk Glitch MK4',
+    note: 'Extreme digital fracture, erratic block tearing and high-contrast glow',
+    on: ['glitch', 'aberration', 'degradation', 'crt', 'halation'],
+    v: { glitch: 0.99, glitchBands: 0.98, glitchRGB: 0.99, glitchRepeat: 0.92, glitchNoise: 0.95, ca: 0.95, bleed: 0.72, block: 0.78, poster: 0.62, dropout: 0.82, tear: 0.98, freeze: 0.78, scan: 0.58, lines: 540, curve: 0.38, mask: 0.62, hal: 0.78, halr: 0.85, bright: 0.05, contrast: 1.42, sat: 1.78, temp: -0.1, sharp: 0.18 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 30 },
+  },
+  {
     id: 'holographic-transmission',
     label: 'Holographic Transmission',
     note: 'Interference lines, holographic cyan tint and data signal breakup',
