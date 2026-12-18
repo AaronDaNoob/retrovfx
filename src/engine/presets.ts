@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'haunted-vhs-88',
+    label: 'Haunted VHS 1988',
+    note: 'Ghostly video feedback, decayed tracking bands and cold analog static',
+    on: ['tape', 'glitch', 'aberration', 'crt', 'grain'],
+    v: { jitter: 0.78, bands: 0.82, snow: 0.72, head: 0.85, glitch: 0.75, glitchBands: 0.78, glitchRGB: 0.65, glitchRepeat: 0.82, glitchNoise: 0.68, ca: 0.68, bleed: 0.75, scan: 0.32, lines: 240, curve: 0.18, mask: 0, grain: 0.65, cgrain: 0.58, flick: 0.2, vig: 0.55, bright: -0.06, contrast: 1.15, sat: 0.65, temp: -0.28, sharp: -0.48 },
+    osd: { on: true, mode: 'auto', showMode: true, showDate: true, showTime: true, color: 'white' },
+    exp: { res: '360', bitrateIdx: 3, fps: 24 },
+  },
+  {
     id: 'cyberpunk-neon-noir',
     label: 'Cyberpunk Neon Noir',
     note: 'Saturated magenta and cyan chromatic split with deep vignette and scanlines',
