@@ -336,6 +336,15 @@ export const PRESETS: Preset[] = [
     exp: { res: '480', bitrateIdx: 5, fps: 24 },
   },
   {
+    id: 'analog-warmth-75',
+    label: 'Analog Warmth 75',
+    note: 'Golden hour tungsten stock with gentle halation, soft grain and amber tint',
+    on: ['aberration', 'halation', 'grain', 'crt'],
+    v: { ca: 0.16, bleed: 0.28, hal: 0.48, halr: 0.65, grain: 0.32, cgrain: 0.18, flick: 0.04, vig: 0.28, scan: 0.1, lines: 240, curve: 0.06, mask: 0, bright: 0.03, contrast: 1.05, sat: 1.12, temp: 0.52, sharp: -0.15 },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 6, fps: 24 },
+  },
+  {
     id: 'cyber-surveillance-99',
     label: 'Cyber Surveillance 99',
     note: 'Green phosphor scanlines, compressed codec blocks and security overlay',
