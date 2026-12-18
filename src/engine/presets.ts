@@ -281,6 +281,21 @@ export const PRESETS: Preset[] = [
     osd: { on: false },
     exp: { res: '480', bitrateIdx: 4, fps: 30 },
   },
+  {
+    id: 'thermal-ghost',
+    label: 'Thermal Ghost',
+    note: 'Infrared false color, blooming silhouettes and unstable scanout',
+    on: ['psychedelic', 'crt', 'degradation', 'grain'],
+    v: {
+      psy: 0.72, psyWave: 0.2, psyZoom: 0.08, psyPrism: 0.62, psyCycle: 0.88,
+      scan: 0.36, lines: 300, curve: 0.12, mask: 0.18,
+      block: 0.24, poster: 0.58, dropout: 0.14, tear: 0.22, freeze: 0.16,
+      grain: 0.34, cgrain: 0.5, flick: 0.2, vig: 0.36,
+      bright: 0.06, contrast: 1.2, sat: 1.55, temp: -0.35, sharp: -0.12,
+    },
+    osd: { on: false },
+    exp: { res: '480', bitrateIdx: 5, fps: 30 },
+  },
 ]
 
 export function applyPreset(prev: Settings, p: Preset): Settings {
