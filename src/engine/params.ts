@@ -24,6 +24,7 @@ export const EFFECTS: EffectDef[] = [
     sliders: [
       { key: 'ca', label: 'RGB Shift', min: 0, max: 1, step: 0.01, def: 0.35 },
       { key: 'bleed', label: 'Chroma Bleed', min: 0, max: 1, step: 0.01, def: 0.4 },
+      { key: 'radialCA', label: 'Radial Corner CA', min: 0, max: 1, step: 0.01, def: 0.2 },
     ],
   },
   {
@@ -34,6 +35,7 @@ export const EFFECTS: EffectDef[] = [
       { key: 'bands', label: 'Tracking Error', min: 0, max: 1, step: 0.01, def: 0.3 },
       { key: 'snow', label: 'Static Snow', min: 0, max: 1, step: 0.01, def: 0.3 },
       { key: 'head', label: 'Head Switching', min: 0, max: 1, step: 0.01, def: 0.5 },
+      { key: 'tapeStatic', label: 'Analog Burst Static', min: 0, max: 1, step: 0.01, def: 0.15 },
     ],
   },
   {
@@ -44,6 +46,7 @@ export const EFFECTS: EffectDef[] = [
       { key: 'lines', label: 'Scanline Density', min: 60, max: 720, step: 10, def: 240 },
       { key: 'curve', label: 'Curvature', min: 0, max: 1, step: 0.01, def: 0.3 },
       { key: 'mask', label: 'Phosphor Mask', min: 0, max: 1, step: 0.01, def: 0.0 },
+      { key: 'barrelDist', label: 'Barrel Distortion', min: 0, max: 1, step: 0.01, def: 0.25 },
     ],
   },
   {
