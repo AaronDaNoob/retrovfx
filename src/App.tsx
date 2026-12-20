@@ -54,6 +54,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
   const rendererRef = useRef<Renderer | null>(null)
   const [lutInfo, setLutInfo] = useState<string | null>(null)
   const [clips, setClips] = useState<TimelineClip[]>([])
+  const clipsRef = useRef(clips)
+  clipsRef.current = clips
 
   const loadLutFile = async (file: File) => {
     try {
@@ -124,7 +126,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
 
       const now = (performance.now() - t0) / 1000
       osd.resize(w / h)
-      const osdOn = st.osd.on && osd.paint(st.osd, { currentTime: video.currentTime, playing: !video.paused && !video.ended, now })
+      const clps = clipsRef.current
+      const osdOn = (st.osd.on || clps.some((c) => c.type === 'text')) && osd.paint(st.osd, { currentTime: video.currentTime, playing: !video.paused && !video.ended, now }, clps)
       if (osdOn) renderer.uploadOsd(osd.canvas)
 
       const sp = splitRef.current
@@ -574,7 +577,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           />
 
           {/* ------------------------------------------------ timeline / editing suite */}
-          <Timeline clips={clips} onAddClip={(clip) => setClips([...clips, clip])} />
+          <Timeline clips={clips} onAddClip={(clip) => setClips([...clips, clip])} onDeleteClip={(id) => setClips(clips.filter((c) => c.id !== id))} />
         </main>
 
         {/* ------------------------------------------------ inspector */}

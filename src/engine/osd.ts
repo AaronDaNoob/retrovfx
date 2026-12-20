@@ -117,72 +117,91 @@ export class OsdPainter {
   }
 
   /** Paints the overlay. Returns false when nothing is drawn. */
-  paint(o: OsdSettings, st: OsdState): boolean {
+  paint(o: OsdSettings, st: OsdState, clips?: { start: number; duration: number; type: string; content?: string; name: string }[]): boolean {
     const ctx = this.ctx
     const W = this.canvas.width
     const H = this.canvas.height
     ctx.clearRect(0, 0, W, H)
-    if (!o.on) return false
+    let drawn = false
 
-    const px = o.size
-    const m = Math.round(Math.min(W, H) * 0.055)
-    const lineH = 9 * px
-    const color = COLORS[o.color]
-    const blink = Math.floor(st.now * 1.2) % 2 === 0
+    if (o.on) {
+      const px = o.size
+      const m = Math.round(Math.min(W, H) * 0.055)
+      const lineH = 9 * px
+      const color = COLORS[o.color]
+      const blink = Math.floor(st.now * 1.2) % 2 === 0
 
-    // ---- top-left: mode + label
-    let y = m
-    if (o.showMode) {
-      let mode = o.mode
-      if (mode === 'auto') mode = st.playing ? 'play' : 'pause'
-      if (mode === 'rec') {
-        if (blink) this.text('*', m, y, px, '#ff2a2a')
-        this.text(' REC', m, y, px, color)
-        // keep dot position stable when blinking
-      } else if (mode === 'play') this.text('PLAY >', m, y, px, color)
-      else if (mode === 'pause') this.text('PAUSE =', m, y, px, color)
-      else this.text('STOP', m, y, px, color)
-      y += lineH
-    }
-    if (o.label.trim()) this.text(o.label.trim().slice(0, 18), m, y, px, color)
+      // ---- top-left: mode + label
+      let y = m
+      if (o.showMode) {
+        let mode = o.mode
+        if (mode === 'auto') mode = st.playing ? 'play' : 'pause'
+        if (mode === 'rec') {
+          if (blink) this.text('*', m, y, px, '#ff2a2a')
+          this.text(' REC', m, y, px, color)
+          // keep dot position stable when blinking
+        } else if (mode === 'play') this.text('PLAY >', m, y, px, color)
+        else if (mode === 'pause') this.text('PAUSE =', m, y, px, color)
+        else this.text('STOP', m, y, px, color)
+        y += lineH
+      }
+      if (o.label.trim()) this.text(o.label.trim().slice(0, 18), m, y, px, color)
 
-    // ---- top-right: battery
-    if (o.showBattery) {
-      const bw = 16 * px
-      this.battery(W - m - bw, m, px, o.battery, color, o.battery === 0 && blink)
+      // ---- top-right: battery
+      if (o.showBattery) {
+        const bw = 16 * px
+        this.battery(W - m - bw, m, px, o.battery, color, o.battery === 0 && blink)
+      }
+
+      // ---- bottom-left: date + time
+      const lines: string[] = []
+      if (o.showTime) {
+        const [hh, mm, ss] = o.time.split(':').map((n) => parseInt(n, 10) || 0)
+        let total = hh * 3600 + mm * 60 + ss + (o.runClock ? Math.floor(st.currentTime) : 0)
+        total = ((total % 86400) + 86400) % 86400
+        const h24 = Math.floor(total / 3600)
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12
+        const p2 = (n: number) => String(n).padStart(2, '0')
+        lines.push(`${p2(h12)}:${p2(Math.floor((total % 3600) / 60))}:${p2(total % 60)} ${h24 < 12 ? 'AM' : 'PM'}`)
+      }
+      if (o.showDate) {
+        const [yy, mo, dd] = o.date.split('-').map((n) => parseInt(n, 10))
+        const p2 = (n: number) => String(n || 0).padStart(2, '0')
+        if (o.dateFmt === 'mon') lines.unshift(`${MONTHS[(mo || 1) - 1] ?? 'JAN'} ${p2(dd)} ${yy || 1999}`)
+        else if (o.dateFmt === 'us') lines.unshift(`${p2(mo)}/${p2(dd)}/${yy || 1999}`)
+        else lines.unshift(`${yy || 1999}.${p2(mo)}.${p2(dd)}`)
+      }
+      let by = H - m - (lines.length * lineH - 2 * px)
+      for (const l of lines) {
+        this.text(l, m, by, px, color)
+        by += lineH
+      }
+
+      // ---- bottom-right: tape counter
+      if (o.showCounter) {
+        const t = Math.floor(st.currentTime)
+        const p2 = (n: number) => String(n).padStart(2, '0')
+        const s = `${Math.floor(t / 3600)}:${p2(Math.floor((t % 3600) / 60))}:${p2(t % 60)}`
+        this.text(s, W - m - this.width(s, px), H - m - 7 * px, px, color)
+      }
+      drawn = true
     }
 
-    // ---- bottom-left: date + time
-    const lines: string[] = []
-    if (o.showTime) {
-      const [hh, mm, ss] = o.time.split(':').map((n) => parseInt(n, 10) || 0)
-      let total = hh * 3600 + mm * 60 + ss + (o.runClock ? Math.floor(st.currentTime) : 0)
-      total = ((total % 86400) + 86400) % 86400
-      const h24 = Math.floor(total / 3600)
-      const h12 = h24 % 12 === 0 ? 12 : h24 % 12
-      const p2 = (n: number) => String(n).padStart(2, '0')
-      lines.push(`${p2(h12)}:${p2(Math.floor((total % 3600) / 60))}:${p2(total % 60)} ${h24 < 12 ? 'AM' : 'PM'}`)
+    if (clips && clips.length > 0) {
+      const activeTextClips = clips.filter((c) => c.type === 'text' && st.currentTime >= c.start && st.currentTime <= c.start + c.duration)
+      if (activeTextClips.length > 0) {
+        drawn = true
+        let ty = Math.round(H * 0.38)
+        for (const clip of activeTextClips) {
+          const txt = clip.content || clip.name
+          const px = 2
+          const tw = this.width(txt, px)
+          const tx = Math.round((W - tw) / 2)
+          this.text(txt, tx, ty, px, '#f2f2f2', true)
+          ty += 14 * px
+        }
+      }
     }
-    if (o.showDate) {
-      const [yy, mo, dd] = o.date.split('-').map((n) => parseInt(n, 10))
-      const p2 = (n: number) => String(n || 0).padStart(2, '0')
-      if (o.dateFmt === 'mon') lines.unshift(`${MONTHS[(mo || 1) - 1] ?? 'JAN'} ${p2(dd)} ${yy || 1999}`)
-      else if (o.dateFmt === 'us') lines.unshift(`${p2(mo)}/${p2(dd)}/${yy || 1999}`)
-      else lines.unshift(`${yy || 1999}.${p2(mo)}.${p2(dd)}`)
-    }
-    let by = H - m - (lines.length * lineH - 2 * px)
-    for (const l of lines) {
-      this.text(l, m, by, px, color)
-      by += lineH
-    }
-
-    // ---- bottom-right: tape counter
-    if (o.showCounter) {
-      const t = Math.floor(st.currentTime)
-      const p2 = (n: number) => String(n).padStart(2, '0')
-      const s = `${Math.floor(t / 3600)}:${p2(Math.floor((t % 3600) / 60))}:${p2(t % 60)}`
-      this.text(s, W - m - this.width(s, px), H - m - 7 * px, px, color)
-    }
-    return true
+    return drawn
   }
 }
