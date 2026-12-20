@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Inspector from './components/Inspector'
-import { Timeline } from './components/Timeline'
+import { Timeline, type TimelineClip } from './components/Timeline'
 import { Btn } from './components/ui'
 import { AudioRig } from './engine/audio'
 import { downloadBlob, runExport, type ExportProgress } from './engine/exporter'
@@ -53,6 +53,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
   const [muted, setMuted] = useState(false)
   const rendererRef = useRef<Renderer | null>(null)
   const [lutInfo, setLutInfo] = useState<string | null>(null)
+  const [clips, setClips] = useState<TimelineClip[]>([])
 
   const loadLutFile = async (file: File) => {
     try {
@@ -573,7 +574,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           />
 
           {/* ------------------------------------------------ timeline / editing suite */}
-          <Timeline clips={[]} onAddClip={() => {}} />
+          <Timeline clips={clips} onAddClip={(clip) => setClips([...clips, clip])} />
         </main>
 
         {/* ------------------------------------------------ inspector */}

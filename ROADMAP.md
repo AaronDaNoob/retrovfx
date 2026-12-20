@@ -19,7 +19,7 @@
 
 ## Next
 
-- [ ] Add multi-clip sequencing with a simple timeline
+- [x] Add multi-clip sequencing with a simple timeline
 - [x] Support custom 3D LUT files (.cube)
 - [x] Expand shader tests and visual regression coverage
 

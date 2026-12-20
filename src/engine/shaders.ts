@@ -31,7 +31,7 @@ uniform float uBlock, uPoster, uDropout, uTear, uFreeze;
 uniform float uAscii, uAsciiSize, uAsciiShape, uAsciiPattern, uAsciiColor, uAsciiMix, uDither;
 uniform float uGlitch, uGlitchBands, uGlitchRGB, uGlitchRepeat, uGlitchNoise;
 uniform float uPsy, uPsyWave, uPsyZoom, uPsyPrism, uPsyCycle;
-uniform float uLutEnabled, uLutMix;
+uniform float uLutEnabled, uLutMix, uLutSize;
 uniform float uOsdOn;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
@@ -154,6 +154,13 @@ void main() {
   c = mix(vec3(dot(c, LUMA)), c, uSat);
   c *= vec3(1.0 + uTemp * 0.14, 1.0 + uTemp * 0.02, 1.0 - uTemp * 0.14);
 
+  if (uLutEnabled > 0.5 && uLutMix > 0.0) {
+    vec3 clampedC = clamp(c, 0.0, 1.0);
+    vec3 uvw = clampedC * ((uLutSize - 1.0) / uLutSize) + (0.5 / uLutSize);
+    vec3 lutColor = texture(uLutTex, uvw).rgb;
+    c = mix(c, lutColor, uLutMix);
+  }
+
   // ---------------------------------------------------------- OSD (rides on the tape wobble)
   if (uOsdOn > 0.5) {
     vec4 o = texture(uOsd, suv);
@@ -274,11 +281,6 @@ void main() {
     vec3 terminal = hue < 1.0 ? vec3(chroma, xh, 0.0) : hue < 2.0 ? vec3(xh, chroma, 0.0) : hue < 3.0 ? vec3(0.0, chroma, xh) : hue < 4.0 ? vec3(0.0, xh, chroma) : hue < 5.0 ? vec3(xh, 0.0, chroma) : vec3(chroma, 0.0, xh);
     vec3 asciiColor = terminal * (0.35 + lum * 1.5) * ink;
     c = mix(c, asciiColor, uAscii * uAsciiMix);
-  }
-
-  if (uLutEnabled > 0.5 && uLutMix > 0.0) {
-    vec3 lutColor = texture(uLutTex, clamp(c, 0.0, 1.0)).rgb;
-    c = mix(c, lutColor, uLutMix);
   }
 
   c *= edge;

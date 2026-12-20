@@ -32,7 +32,7 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
      uAscii: g('ascii', 'ascii'), uAsciiSize: g('ascii', 'asciiSize'), uAsciiShape: g('ascii', 'asciiShape'), uAsciiPattern: g('ascii', 'asciiPattern'), uAsciiColor: g('ascii', 'asciiColor'), uAsciiMix: g('ascii', 'asciiMix'), uDither: g('ascii', 'dither'),
      uGlitch: g('glitch', 'glitch'), uGlitchBands: g('glitch', 'glitchBands'), uGlitchRGB: g('glitch', 'glitchRGB'), uGlitchRepeat: g('glitch', 'glitchRepeat'), uGlitchNoise: g('glitch', 'glitchNoise'),
      uPsy: g('psychedelic', 'psy'), uPsyWave: g('psychedelic', 'psyWave'), uPsyZoom: g('psychedelic', 'psyZoom'), uPsyPrism: g('psychedelic', 'psyPrism'), uPsyCycle: g('psychedelic', 'psyCycle'),
-     uLutEnabled: en.lut ? 1 : 0, uLutMix: g('lut', 'lutMix'),
+     uLutEnabled: en.lut ? 1 : 0, uLutMix: g('lut', 'lutMix'), uLutSize: v.lutSize || 32,
      uOsdOn: f.osdOn ? 1 : 0,
   }
 }

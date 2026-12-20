@@ -42,15 +42,13 @@ export function parseCubeLut(text: string): CubeLut {
   }
 
   const expectedCount = size * size * size * 3
-  if (rgbValues.length < expectedCount) {
-    while (rgbValues.length < expectedCount) {
-      rgbValues.push(0)
-    }
+  if (rgbValues.length !== expectedCount) {
+    throw new Error(`Invalid .cube LUT file: expected ${expectedCount} values for size ${size}, got ${rgbValues.length}`)
   }
 
   return {
     size,
-    data: new Uint8Array(rgbValues.slice(0, expectedCount)),
+    data: new Uint8Array(rgbValues),
     title,
   }
 }

@@ -60,6 +60,7 @@ export class Renderer {
 
   uploadLut(size: number, data: Uint8Array) {
     const gl = this.gl
+    gl.activeTexture(gl.TEXTURE2)
     if (!this.lutTex) {
       this.lutTex = gl.createTexture()!
       gl.bindTexture(gl.TEXTURE_3D, this.lutTex)
@@ -84,8 +85,14 @@ export class Renderer {
       gl.UNSIGNED_BYTE,
       data
     )
-    gl.activeTexture(gl.TEXTURE2)
-    gl.bindTexture(gl.TEXTURE_3D, this.lutTex)
+  }
+
+  clearLut() {
+    const gl = this.gl
+    if (this.lutTex) {
+      gl.deleteTexture(this.lutTex)
+      this.lutTex = null
+    }
   }
 
   private makeTexture(filter: number) {
