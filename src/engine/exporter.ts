@@ -6,6 +6,10 @@ const CANDIDATES: Record<ExportFormat, string[]> = {
   webm: ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'],
 }
 
+export function isWebCodecsSupported(): boolean {
+  return typeof window !== 'undefined' && typeof window.VideoEncoder !== 'undefined'
+}
+
 export function pickMime(fmt: ExportFormat): string | null {
   if (typeof MediaRecorder === 'undefined') return null
   return CANDIDATES[fmt].find((m) => MediaRecorder.isTypeSupported(m)) ?? null
