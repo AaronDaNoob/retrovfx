@@ -18,7 +18,16 @@ RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrai
 
 ## Features
 
-### Video processing
+### Custom 3D LUT Support (.cube)
+- Import standard `.cube` 3D lookup table files (supports 17³, 32³, 64³, etc.)
+- GPU-accelerated WebGL2 3D texture sampling with half-texel offset accuracy (GPU Gems 2 Ch.24)
+- Adjustable LUT intensity mix and preset integration
+
+### Multi-Clip Timeline Sequencing
+- CapCut-style timeline track management
+- Clip splitting, trimming, and duration controls
+- Text and title overlay generator
+- Transition presets and speed ramping controls
 
 - Real-time WebGL2 shader preview
 - Single-pass processing pipeline designed for live preview and real-time export
@@ -171,9 +180,11 @@ RetroVFX does not use `ffmpeg.wasm`. Browser-native MediaRecorder keeps the appl
 | Landing page | `src/Landing.tsx` | Product overview, live shader preview, look gallery, and FAQ |
 | Lab application | `src/App.tsx` | Video loading, playback, rendering, zoom, comparison, and export workflow |
 | Inspector | `src/components/Inspector.tsx` | Presets, saved preset files, effect controls, OSD, and export settings |
+| Timeline & Editing | `src/components/Timeline.tsx` | Multi-track timeline sequencing, titles, and transitions |
 | Shared controls | `src/components/ui.tsx` | Buttons, sections, toggles, rows, and sliders |
 | Parameters | `src/engine/params.ts` | Setting types, slider definitions, defaults, resolutions, and bitrate options |
 | Built-in presets | `src/engine/presets.ts` | Preset definitions and preset application |
+| 3D LUT parser | `src/engine/lut.ts` | Cube `.cube` file parser and data validation |
 | Uniform builder | `src/engine/uniforms.ts` | Converts application settings into shader uniforms |
 | WebGL renderer | `src/engine/renderer.ts` | WebGL2 context, texture uploads, sizing, and drawing |
 | Fragment shader | `src/engine/shaders.ts` | Retro video processing pipeline |
