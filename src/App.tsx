@@ -7,6 +7,7 @@ import { downloadBlob, runExport, type ExportProgress } from './engine/exporter'
 import { OsdPainter } from './engine/osd'
 import { BITRATE_STOPS, defaultSettings, fmtTime, outputSize, EFFECTS, type Settings } from './engine/params'
 import { PRESETS, applyPreset } from './engine/presets'
+import { parseCubeLut } from './engine/lut'
 import { Renderer } from './engine/renderer'
 import { buildUniforms } from './engine/uniforms'
 import { VisitorCount } from './Landing'
@@ -50,6 +51,26 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
   const [loop, setLoop] = useState(true)
   const [volume, setVolume] = useState(1)
   const [muted, setMuted] = useState(false)
+  const rendererRef = useRef<Renderer | null>(null)
+  const [lutInfo, setLutInfo] = useState<string | null>(null)
+
+  const loadLutFile = async (file: File) => {
+    try {
+      const text = await file.text()
+      const lut = parseCubeLut(text)
+      if (rendererRef.current) {
+        rendererRef.current.uploadLut(lut.size, lut.data)
+      }
+      setS((prev) => ({
+        ...prev,
+        enabled: { ...prev.enabled, lut: true },
+        v: { ...prev.v, lutMix: 1 }
+      }))
+      setLutInfo(`${file.name} (${lut.size}³ LUT)`)
+    } catch {
+      setLutInfo('Failed to parse .cube file')
+    }
+  }
   const [split, setSplit] = useState({ on: false, pos: 0.5 })
   const splitRef = useRef(split)
   splitRef.current = split
@@ -74,6 +95,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     let renderer: Renderer
     try {
       renderer = new Renderer(canvas)
+      rendererRef.current = renderer
     } catch (e) {
       setGlError(e instanceof Error ? e.message : String(e))
       return
@@ -109,7 +131,10 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       renderer.render(u)
     }
     raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      rendererRef.current = null
+    }
   }, [])
 
   // ------------------------------------------------------------ video events
@@ -553,7 +578,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
 
         {/* ------------------------------------------------ inspector */}
         <aside className="min-h-0 w-full flex-1 border-t border-line bg-panel lg:h-full lg:w-[320px] lg:flex-none lg:shrink-0 lg:border-l lg:border-t-0">
-          <Inspector s={s} setS={setS} activePreset={activePreset} setActivePreset={setActivePreset} src={src} duration={duration} />
+          <Inspector s={s} setS={setS} activePreset={activePreset} setActivePreset={setActivePreset} src={src} duration={duration} onLoadLut={loadLutFile} lutInfo={lutInfo} />
         </aside>
       </div>
 

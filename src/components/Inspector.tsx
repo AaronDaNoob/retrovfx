@@ -48,9 +48,11 @@ interface Props {
   setActivePreset: (id: string | null) => void
   src: { w: number; h: number } | null
   duration: number
+  onLoadLut?: (file: File) => void
+  lutInfo?: string | null
 }
 
-export default function Inspector({ s, setS, activePreset, setActivePreset, src, duration }: Props) {
+export default function Inspector({ s, setS, activePreset, setActivePreset, src, duration, onLoadLut, lutInfo }: Props) {
   const edit = (fn: (p: Settings) => Settings) => {
     setActivePreset(null)
     setS(fn)
@@ -63,6 +65,7 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
   const [saveName, setSaveName] = useState('')
   const [saveNote, setSaveNote] = useState<string | null>(null)
   const importRef = useRef<HTMLInputElement>(null)
+  const lutInputRef = useRef<HTMLInputElement>(null)
   const savePreset = () => {
     const name = saveName.trim().slice(0, 28)
     if (!name) {
@@ -205,6 +208,14 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
             <Btn onClick={() => importRef.current?.click()} className="flex-1">Import file</Btn>
           </div>
           {saveNote && <p className="mt-1 text-[10px] leading-4 text-dim" role="status">{saveNote}</p>}
+        </div>
+        <div className="mt-3 border-t border-line pt-2">
+          <div className="text-[10px] uppercase tracking-[0.08em] text-dim">Custom 3D LUT (.cube)</div>
+          <input ref={lutInputRef} type="file" accept=".cube,text/plain" className="hidden" onChange={(e) => onLoadLut && e.target.files?.[0] && onLoadLut(e.target.files[0])} />
+          <div className="mt-1 flex gap-1">
+            <Btn onClick={() => lutInputRef.current?.click()} className="flex-1">Load .cube file</Btn>
+          </div>
+          {lutInfo && <p className="mt-1 text-[10px] leading-4 text-amber truncate" title={lutInfo}>{lutInfo}</p>}
         </div>
         <div className="mt-3 border-t border-line pt-2">
           <Btn onClick={resetAll} className="w-full" title="Turn all effects off and restore every slider to its default">Reset all settings</Btn>

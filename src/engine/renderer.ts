@@ -9,6 +9,7 @@ export class Renderer {
   private locs = new Map<string, WebGLUniformLocation | null>()
   private vidTex: WebGLTexture
   private osdTex: WebGLTexture
+  private lutTex: WebGLTexture | null = null
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas
@@ -54,6 +55,37 @@ export class Renderer {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
     gl.uniform1i(this.loc('uVid'), 0)
     gl.uniform1i(this.loc('uOsd'), 1)
+    gl.uniform1i(this.loc('uLutTex'), 2)
+  }
+
+  uploadLut(size: number, data: Uint8Array) {
+    const gl = this.gl
+    if (!this.lutTex) {
+      this.lutTex = gl.createTexture()!
+      gl.bindTexture(gl.TEXTURE_3D, this.lutTex)
+      gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE)
+    } else {
+      gl.bindTexture(gl.TEXTURE_3D, this.lutTex)
+    }
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+    gl.texImage3D(
+      gl.TEXTURE_3D,
+      0,
+      gl.RGB8,
+      size,
+      size,
+      size,
+      0,
+      gl.RGB,
+      gl.UNSIGNED_BYTE,
+      data
+    )
+    gl.activeTexture(gl.TEXTURE2)
+    gl.bindTexture(gl.TEXTURE_3D, this.lutTex)
   }
 
   private makeTexture(filter: number) {

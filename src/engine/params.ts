@@ -1,6 +1,6 @@
 // Single source of truth for every effect, slider, default and setting shape.
 
-export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch' | 'psychedelic'
+export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch' | 'psychedelic' | 'lut'
 
 export interface SliderDef {
   key: string
@@ -110,6 +110,13 @@ export const EFFECTS: EffectDef[] = [
       { key: 'psyCycle', label: 'Hue Cycling', min: 0, max: 1, step: 0.01, def: 0.45 },
     ],
   },
+  {
+    id: 'lut',
+    label: '3D LUT Color Grading',
+    sliders: [
+      { key: 'lutMix', label: 'LUT Intensity', min: 0, max: 1, step: 0.01, def: 1 },
+    ],
+  },
 ]
 
 export const COLOR_SLIDERS: SliderDef[] = [
@@ -201,7 +208,7 @@ export function defaultValues(): Record<string, number> {
 
 export function defaultSettings(): Settings {
   return {
-    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false, psychedelic: false },
+    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false, psychedelic: false, lut: false },
     v: defaultValues(),
     osd: { ...DEFAULT_OSD },
     exp: { ...DEFAULT_EXPORT },

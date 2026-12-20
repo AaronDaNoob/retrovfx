@@ -14,6 +14,7 @@ out vec4 outColor;
 
 uniform sampler2D uVid;
 uniform sampler2D uOsd;
+uniform sampler3D uLutTex;
 uniform vec2  uRes;       // output canvas size (px)
 uniform vec2  uSrcTexel;  // 1 / source video size
 uniform float uScale;     // source px per output px (>=1 means downscaling)
@@ -30,6 +31,7 @@ uniform float uBlock, uPoster, uDropout, uTear, uFreeze;
 uniform float uAscii, uAsciiSize, uAsciiShape, uAsciiPattern, uAsciiColor, uAsciiMix, uDither;
 uniform float uGlitch, uGlitchBands, uGlitchRGB, uGlitchRepeat, uGlitchNoise;
 uniform float uPsy, uPsyWave, uPsyZoom, uPsyPrism, uPsyCycle;
+uniform float uLutEnabled, uLutMix;
 uniform float uOsdOn;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
@@ -272,6 +274,11 @@ void main() {
     vec3 terminal = hue < 1.0 ? vec3(chroma, xh, 0.0) : hue < 2.0 ? vec3(xh, chroma, 0.0) : hue < 3.0 ? vec3(0.0, chroma, xh) : hue < 4.0 ? vec3(0.0, xh, chroma) : hue < 5.0 ? vec3(xh, 0.0, chroma) : vec3(chroma, 0.0, xh);
     vec3 asciiColor = terminal * (0.35 + lum * 1.5) * ink;
     c = mix(c, asciiColor, uAscii * uAsciiMix);
+  }
+
+  if (uLutEnabled > 0.5 && uLutMix > 0.0) {
+    vec3 lutColor = texture(uLutTex, clamp(c, 0.0, 1.0)).rgb;
+    c = mix(c, lutColor, uLutMix);
   }
 
   c *= edge;
