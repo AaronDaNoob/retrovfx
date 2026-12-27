@@ -1,74 +1,389 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
+import {
+  calculatePlaybackRate,
+  interpolateKeyframes,
+  type Keyframe,
+  type KeyframeTarget,
+  type SpeedMode,
+  type TimelineClip,
+  type TransitionType,
+} from '../engine/timelineEngine'
 
-export interface Keyframe {
-  id: string
-  time: number
-  value: number
-}
+export type { Keyframe, KeyframeTarget, SpeedMode, TimelineClip, TransitionType }
 
-export interface TimelineClip {
-  id: string
-  name: string
-  start: number
-  duration: number
-  type: 'video' | 'audio' | 'text'
-  content?: string
-  track: number // 0: Video, 1: Audio, 2: Text
-  keyframes?: Keyframe[]
-}
+const KEYFRAME_TARGETS: { id: KeyframeTarget; label: string }[] = [
+  { id: 'glitch', label: 'Glitch Intensity' },
+  { id: 'sat', label: 'Saturation' },
+  { id: 'bright', label: 'Brightness' },
+  { id: 'contrast', label: 'Contrast' },
+  { id: 'ca', label: 'RGB Shift (CA)' },
+  { id: 'scan', label: 'Scanlines' },
+]
+
+const TRANSITIONS: { id: TransitionType; label: string; note: string }[] = [
+  { id: 'none', label: 'NONE', note: 'Hard cut' },
+  { id: 'dissolve', label: 'DISSOLVE', note: 'Cross fade' },
+  { id: 'wipe', label: 'WIPE', note: 'Tape tear wipe' },
+  { id: 'glitch', label: 'GLITCH', note: 'RGB signal cut' },
+  { id: 'bloom', label: 'BLOOM', note: 'CRT flash' },
+]
+
+const SPEEDS: { id: SpeedMode; label: string; note: string }[] = [
+  { id: '0.25x', label: '0.25x', note: 'Slow-Mo' },
+  { id: '1.0x', label: '1.0x', note: 'Realtime' },
+  { id: '4.0x', label: '4.0x', note: 'Fast Fwd' },
+  { id: 'ramp', label: 'RAMP', note: '0.5x ↔ 2.5x' },
+]
 
 export const Timeline: React.FC<{
   clips: TimelineClip[]
+  currentTime?: number
+  duration?: number
+  playing?: boolean
+  onTogglePlay?: () => void
+  onSeek?: (time: number) => void
   onAddClip: (clip: TimelineClip) => void
+  onUpdateClip: (id: string, updates: Partial<TimelineClip>) => void
   onDeleteClip?: (id: string) => void
-}> = ({ clips, onAddClip, onDeleteClip }) => {
+  onSplitClip?: (id: string, splitTime: number) => void
+}> = ({
+  clips,
+  currentTime = 0,
+  duration = 0,
+  playing = false,
+  onTogglePlay,
+  onSeek,
+  onAddClip,
+  onUpdateClip,
+  onDeleteClip,
+  onSplitClip,
+}) => {
   const [activeTab, setActiveTab] = useState<'timeline' | 'text' | 'keyframes' | 'transitions' | 'speed'>('timeline')
   const [selectedClipId, setSelectedClipId] = useState<string | null>(null)
+  const [customTitle, setCustomTitle] = useState('RETROVFX LAB')
+  const [kfTime, setKfTime] = useState<number>(0)
+  const [kfValue, setKfValue] = useState<number>(0.85)
 
-  const selectedClip = clips.find((c) => c.id === selectedClipId)
+  useEffect(() => {
+    if (selectedClipId && !clips.some((c) => c.id === selectedClipId)) {
+      setSelectedClipId(clips[0]?.id ?? null)
+    } else if (!selectedClipId && clips.length > 0) {
+      setSelectedClipId(clips[0].id)
+    }
+  }, [clips, selectedClipId])
+
+  const selectedClip = clips.find((c) => c.id === selectedClipId) ?? null
+  const timelineSpan = Math.max(
+    duration || 0,
+    ...clips.map((c) => c.start + c.duration),
+    10,
+  )
+
+  useEffect(() => {
+    if (!selectedClip) return
+    const local = Math.max(0, Math.min(selectedClip.duration, currentTime - selectedClip.start))
+    setKfTime(Number(local.toFixed(2)))
+  }, [selectedClip?.id])
+
+  const nextTrackStart = (track: number) => {
+    const sameTrack = clips.filter((c) => c.track === track)
+    if (sameTrack.length === 0) return 0
+    return Number(Math.max(...sameTrack.map((c) => c.start + c.duration)).toFixed(2))
+  }
+
+  const createClip = (partial: Omit<TimelineClip, 'id'>) => {
+    const id = `${partial.type}-${Date.now()}-${Math.floor(Math.random() * 1000)}`
+    const clip: TimelineClip = { id, ...partial }
+    onAddClip(clip)
+    setSelectedClipId(id)
+    return clip
+  }
+
+  const ensureTargetVideoClip = (): TimelineClip => {
+    if (selectedClip && selectedClip.type !== 'text') return selectedClip
+    const existingVideo = clips.find((c) => c.type === 'video')
+    if (existingVideo) {
+      setSelectedClipId(existingVideo.id)
+      return existingVideo
+    }
+    const span = duration > 0 ? Number(duration.toFixed(2)) : 8
+    return createClip({
+      name: 'Main Video',
+      start: 0,
+      duration: span,
+      type: 'video',
+      track: 0,
+      keyframes: [],
+      keyframeTarget: 'glitch',
+      transition: 'none',
+      speedMode: '1.0x',
+    })
+  }
+
+  const addKeyframe = (timeOverride?: number, valueOverride?: number) => {
+    const target = ensureTargetVideoClip()
+    const t = Math.max(0, Math.min(target.duration, timeOverride ?? kfTime))
+    const val = Math.max(0, Math.min(1, valueOverride ?? kfValue))
+    const newKf: Keyframe = {
+      id: `kf-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      time: Number(t.toFixed(2)),
+      value: Number(val.toFixed(2)),
+    }
+    const existing = (target.keyframes ?? []).filter((k) => Math.abs(k.time - newKf.time) > 0.05)
+    onUpdateClip(target.id, {
+      keyframes: [...existing, newKf].sort((a, b) => a.time - b.time),
+      keyframeTarget: target.keyframeTarget ?? 'glitch',
+    })
+  }
+
+  const applyEnvelopePreset = () => {
+    const target = ensureTargetVideoClip()
+    const mid = Number((target.duration / 2).toFixed(2))
+    onUpdateClip(target.id, {
+      keyframeTarget: target.keyframeTarget ?? 'glitch',
+      keyframes: [
+        { id: `kf-0-${Date.now()}`, time: 0, value: 0 },
+        { id: `kf-1-${Date.now()}`, time: mid, value: 1 },
+        { id: `kf-2-${Date.now()}`, time: target.duration, value: 0 },
+      ],
+    })
+  }
+
+  const handleTrackRulerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!onSeek) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)))
+    onSeek(ratio * (duration > 0 ? duration : timelineSpan))
+  }
+
+  const playheadPct = Math.max(0, Math.min(100, (currentTime / timelineSpan) * 100))
+  const canSplitSelected =
+    !!selectedClip &&
+    !!onSplitClip &&
+    currentTime > selectedClip.start + 0.1 &&
+    currentTime < selectedClip.start + selectedClip.duration - 0.1
+
+  const activeLocalTime = selectedClip
+    ? Math.max(0, Math.min(selectedClip.duration, currentTime - selectedClip.start))
+    : 0
+  const currentRate = selectedClip
+    ? calculatePlaybackRate(selectedClip.speedMode, selectedClip.speedRate, activeLocalTime)
+    : 1.0
+  const currentKfVal =
+    selectedClip && selectedClip.keyframes && selectedClip.keyframes.length > 0
+      ? interpolateKeyframes(selectedClip.keyframes, activeLocalTime, selectedClip.duration)
+      : null
 
   return (
-    <div className="bg-[#18181b] border-t border-[#27272a] text-zinc-200 p-3 select-none">
-      <div className="flex items-center space-x-3 mb-2 border-b border-[#27272a] pb-2 text-xs font-medium">
-        <button onClick={() => setActiveTab('timeline')} className={`px-3 py-1 rounded ${activeTab === 'timeline' ? 'bg-indigo-600 text-white' : 'hover:bg-zinc-800'}`}>Timeline Tracks</button>
-        <button onClick={() => setActiveTab('text')} className={`px-3 py-1 rounded ${activeTab === 'text' ? 'bg-indigo-600 text-white' : 'hover:bg-zinc-800'}`}>Text & Titles</button>
-        <button onClick={() => setActiveTab('keyframes')} className={`px-3 py-1 rounded ${activeTab === 'keyframes' ? 'bg-indigo-600 text-white' : 'hover:bg-zinc-800'}`}>Keyframe Curves</button>
-        <button onClick={() => setActiveTab('transitions')} className={`px-3 py-1 rounded ${activeTab === 'transitions' ? 'bg-indigo-600 text-white' : 'hover:bg-zinc-800'}`}>Transitions</button>
-        <button onClick={() => setActiveTab('speed')} className={`px-3 py-1 rounded ${activeTab === 'speed' ? 'bg-indigo-600 text-white' : 'hover:bg-zinc-800'}`}>Speed Ramping</button>
+    <div className="shrink-0 border-t border-line bg-panel px-3 py-2 text-ink select-none">
+      <div className="mb-2 flex items-center gap-2 overflow-x-auto border-b border-line pb-2 text-[11px] font-medium">
+        {(['timeline', 'text', 'keyframes', 'transitions', 'speed'] as const).map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setActiveTab(tab)}
+            className={
+              'shrink-0 border px-2.5 py-1 text-[10px] uppercase tracking-[0.08em] transition ' +
+              (activeTab === tab
+                ? 'border-amber bg-raised text-amber'
+                : 'border-line bg-bg text-dim hover:border-faint hover:text-ink')
+            }
+          >
+            {tab === 'timeline'
+              ? 'Timeline'
+              : tab === 'text'
+                ? 'Text & Titles'
+                : tab === 'keyframes'
+                  ? 'Keyframes'
+                  : tab === 'transitions'
+                    ? 'Transitions'
+                    : 'Speed'}
+          </button>
+        ))}
+        <div className="flex-1" />
+        {onTogglePlay && (
+          <button
+            type="button"
+            onClick={onTogglePlay}
+            className="shrink-0 border border-line bg-bg px-2 py-0.5 text-[10px] uppercase tracking-[0.06em] text-ink hover:border-amber hover:text-amber"
+          >
+            {playing ? 'Pause' : 'Play'}
+          </button>
+        )}
+        <span className="tnum shrink-0 text-[10px] text-dim">
+          PLAYHEAD {currentTime.toFixed(2)}s
+          {selectedClip ? ` · ${selectedClip.name}` : ''}
+        </span>
       </div>
 
       {activeTab === 'timeline' && (
         <div className="space-y-2">
-          <div className="flex justify-between items-center text-xs text-zinc-400">
-            <span>CapCut Multi-Track Studio (Video / Audio / Text Tracks)</span>
-            <div className="flex space-x-2">
-              <button onClick={() => onAddClip({ id: Date.now().toString(), name: `Video Clip ${clips.length + 1}`, start: 0, duration: 8, type: 'video', track: 0, keyframes: [] })} className="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 rounded text-xs text-white">+ Video Track</button>
-              <button onClick={() => onAddClip({ id: Date.now().toString(), name: `Audio FX ${clips.length + 1}`, start: 0, duration: 8, type: 'audio', track: 1, keyframes: [] })} className="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 rounded text-xs text-white">+ Audio Track</button>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() =>
+                  createClip({
+                    name: `Video ${clips.filter((c) => c.type === 'video').length + 1}`,
+                    start: nextTrackStart(0),
+                    duration: duration > 0 ? Math.min(8, Number(duration.toFixed(2))) : 8,
+                    type: 'video',
+                    track: 0,
+                    keyframes: [],
+                    keyframeTarget: 'glitch',
+                    transition: 'none',
+                    speedMode: '1.0x',
+                  })
+                }
+                className="border border-line bg-bg px-2 py-1 text-[10px] uppercase tracking-[0.06em] text-ink hover:border-amber hover:text-amber"
+              >
+                + Video
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  createClip({
+                    name: `Audio ${clips.filter((c) => c.type === 'audio').length + 1}`,
+                    start: nextTrackStart(1),
+                    duration: 8,
+                    type: 'audio',
+                    track: 1,
+                    keyframes: [],
+                    transition: 'none',
+                    speedMode: '1.0x',
+                  })
+                }
+                className="border border-line bg-bg px-2 py-1 text-[10px] uppercase tracking-[0.06em] text-ink hover:border-amber hover:text-amber"
+              >
+                + Audio
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  createClip({
+                    name: 'Title',
+                    start: Number(currentTime.toFixed(2)),
+                    duration: 4,
+                    type: 'text',
+                    content: customTitle || 'RETROVFX',
+                    track: 2,
+                    keyframes: [],
+                    transition: 'none',
+                    speedMode: '1.0x',
+                  })
+                }
+                className="border border-line bg-bg px-2 py-1 text-[10px] uppercase tracking-[0.06em] text-ink hover:border-amber hover:text-amber"
+              >
+                + Title
+              </button>
+              {onSplitClip && (
+                <button
+                  type="button"
+                  disabled={!canSplitSelected}
+                  onClick={() => selectedClip && onSplitClip(selectedClip.id, currentTime)}
+                  title="Split selected clip at current playhead"
+                  className="border border-line bg-bg px-2 py-1 text-[10px] uppercase tracking-[0.06em] text-ink hover:border-amber hover:text-amber disabled:opacity-40"
+                >
+                  Split @ {currentTime.toFixed(1)}s
+                </button>
+              )}
             </div>
+
+            {selectedClip && (
+              <div className="tnum flex items-center gap-2 text-[10px] text-dim">
+                <label className="flex items-center gap-1">
+                  Start
+                  <input
+                    type="number"
+                    min={0}
+                    step={0.5}
+                    value={selectedClip.start}
+                    onChange={(e) =>
+                      onUpdateClip(selectedClip.id, { start: Math.max(0, parseFloat(e.target.value) || 0) })
+                    }
+                    className="field w-14 px-1 py-0.5 text-[10px]"
+                  />
+                </label>
+                <label className="flex items-center gap-1">
+                  Dur
+                  <input
+                    type="number"
+                    min={0.5}
+                    step={0.5}
+                    value={selectedClip.duration}
+                    onChange={(e) =>
+                      onUpdateClip(selectedClip.id, { duration: Math.max(0.5, parseFloat(e.target.value) || 0.5) })
+                    }
+                    className="field w-14 px-1 py-0.5 text-[10px]"
+                  />
+                </label>
+                {onDeleteClip && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteClip(selectedClip.id)}
+                    className="border border-line px-1.5 py-0.5 text-[10px] text-dim hover:border-amber hover:text-amber"
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-          <div className="space-y-1 bg-zinc-900 rounded border border-zinc-800 p-2 overflow-x-auto min-h-[110px]">
-            {['V1 (Video)', 'A1 (Audio)', 'T1 (Titles)'].map((trackName, tIdx) => (
-              <div key={trackName} className="flex items-center space-x-2 border-b border-zinc-800/60 pb-1 mb-1 last:border-none last:mb-0 last:pb-0">
-                <span className="text-[10px] w-20 font-mono text-zinc-500 shrink-0">{trackName}</span>
-                <div className="flex-1 h-10 relative bg-zinc-950/60 rounded flex items-center px-1 space-x-1">
-                  {clips.filter((c) => c.track === tIdx).map((clip) => (
-                    <div
-                      key={clip.id}
-                      onClick={() => setSelectedClipId(clip.id)}
-                      className={`h-8 rounded px-2 flex flex-col justify-center min-w-[90px] cursor-pointer text-xs transition border ${selectedClipId === clip.id ? 'border-indigo-400 bg-indigo-900/80 shadow-lg' : 'border-indigo-500/40 bg-indigo-950/60 hover:border-indigo-400'}`}
-                    >
-                      <div className="flex justify-between items-center">
-                        <span className="font-bold truncate text-[11px]">{clip.name}</span>
-                        {selectedClipId === clip.id && onDeleteClip && (
-                          <button onClick={(e) => { e.stopPropagation(); onDeleteClip(clip.id); }} className="text-[9px] text-red-400 hover:text-red-300 ml-1">×</button>
-                        )}
-                      </div>
-                      <span className="text-[9px] text-indigo-300">{clip.duration}s</span>
-                    </div>
-                  ))}
-                  {clips.filter((c) => c.track === tIdx).length === 0 && (
-                    <span className="text-[10px] text-zinc-600 italic px-2">Empty track</span>
-                  )}
+
+          <div className="border border-line bg-bg p-2">
+            <div
+              onClick={handleTrackRulerClick}
+              title="Click ruler to scrub playhead"
+              className="relative mb-1.5 ml-16 h-4 cursor-pointer border-b border-line text-[9px] text-faint tnum"
+            >
+              {[0, 0.25, 0.5, 0.75, 1].map((r) => (
+                <span key={r} className="absolute top-0 -translate-x-1/2" style={{ left: `${r * 100}%` }}>
+                  {(timelineSpan * r).toFixed(1)}s
+                </span>
+              ))}
+              <div className="pointer-events-none absolute inset-y-0 w-px bg-amber" style={{ left: `${playheadPct}%` }} />
+            </div>
+
+            {['V1 Video', 'A1 Audio', 'T1 Titles'].map((trackName, tIdx) => (
+              <div
+                key={trackName}
+                className="mb-1 flex items-center gap-2 border-b border-line/50 pb-1 last:mb-0 last:border-none last:pb-0"
+              >
+                <span className="tnum w-14 shrink-0 text-[10px] text-dim">{trackName}</span>
+                <div className="relative h-9 flex-1 overflow-hidden bg-panel/60">
+                  <div
+                    className="pointer-events-none absolute inset-y-0 z-10 w-px bg-amber/80"
+                    style={{ left: `${playheadPct}%` }}
+                  />
+                  {clips
+                    .filter((c) => c.track === tIdx)
+                    .map((clip) => {
+                      const leftPct = Math.max(0, (clip.start / timelineSpan) * 100)
+                      const widthPct = Math.max(6, Math.min(100 - leftPct, (clip.duration / timelineSpan) * 100))
+                      const isSel = selectedClipId === clip.id
+                      return (
+                        <button
+                          key={clip.id}
+                          type="button"
+                          onClick={() => setSelectedClipId(clip.id)}
+                          style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                          className={
+                            'absolute top-0.5 bottom-0.5 flex flex-col justify-center overflow-hidden border px-1.5 text-left transition ' +
+                            (isSel
+                              ? 'border-amber bg-raised text-amber'
+                              : 'border-line bg-bg text-ink hover:border-faint')
+                          }
+                        >
+                          <span className="truncate text-[10px] font-semibold leading-tight">{clip.name}</span>
+                          <span className="tnum truncate text-[9px] text-dim">
+                            {clip.duration}s
+                            {clip.speedMode && clip.speedMode !== '1.0x' ? ` · ${clip.speedMode}` : ''}
+                            {clip.transition && clip.transition !== 'none' ? ` · ${clip.transition}` : ''}
+                            {clip.keyframes && clip.keyframes.length > 0 ? ` · ${clip.keyframes.length}kf` : ''}
+                          </span>
+                        </button>
+                      )
+                    })}
                 </div>
               </div>
             ))}
@@ -77,63 +392,257 @@ export const Timeline: React.FC<{
       )}
 
       {activeTab === 'text' && (
-        <div className="grid grid-cols-3 gap-2 text-xs">
-          <button onClick={() => onAddClip({ id: Date.now().toString(), name: 'Cyber Neon Title', start: 0, duration: 4, type: 'text', content: 'CYBERPUNK 2077', track: 2 })} className="p-2 bg-zinc-800 hover:bg-zinc-700 rounded text-left border border-zinc-700">
-            <div className="font-bold text-white">Cyber Neon Title</div>
-            <div className="text-[10px] text-zinc-400">Animated glowing neon title overlay</div>
-          </button>
-          <button onClick={() => onAddClip({ id: Date.now().toString(), name: 'VHS Timestamp', start: 0, duration: 5, type: 'text', content: 'JUL 14 1999 16:42', track: 2 })} className="p-2 bg-zinc-800 hover:bg-zinc-700 rounded text-left border border-zinc-700">
-            <div className="font-bold text-white">VHS Timestamp</div>
-            <div className="text-[10px] text-zinc-400">Amber/white VCR timecode overlay</div>
-          </button>
-          <button onClick={() => onAddClip({ id: Date.now().toString(), name: 'Glitch Warning', start: 0, duration: 3, type: 'text', content: 'SIGNAL FAILURE // ERROR', track: 2 })} className="p-2 bg-zinc-800 hover:bg-zinc-700 rounded text-left border border-zinc-700">
-            <div className="font-bold text-white">Glitch Warning</div>
-            <div className="text-[10px] text-zinc-400">RGB-split corrupted text overlay</div>
-          </button>
+        <div className="space-y-2 text-[11px]">
+          <div className="flex gap-1.5">
+            <input
+              type="text"
+              value={selectedClip?.type === 'text' ? selectedClip.content ?? '' : customTitle}
+              onChange={(e) => {
+                const val = e.target.value.toUpperCase()
+                if (selectedClip?.type === 'text') {
+                  onUpdateClip(selectedClip.id, { content: val })
+                } else {
+                  setCustomTitle(val)
+                }
+              }}
+              placeholder="Title text overlay..."
+              className="field min-w-0 flex-1"
+            />
+            <button
+              type="button"
+              onClick={() =>
+                createClip({
+                  name: 'Custom Title',
+                  start: Number(currentTime.toFixed(2)),
+                  duration: 4,
+                  type: 'text',
+                  content: customTitle || 'RETROVFX',
+                  track: 2,
+                  keyframes: [],
+                  transition: 'none',
+                  speedMode: '1.0x',
+                })
+              }
+              className="border border-amber bg-raised px-2.5 py-1 text-[10px] uppercase tracking-[0.08em] text-amber hover:bg-amber hover:text-bg"
+            >
+              + Add Title
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              { name: 'Cyber Neon Title', content: 'CYBERPUNK 2077', desc: 'Neon title overlay' },
+              { name: 'VHS Timestamp', content: 'JUL 14 1999', desc: 'VCR timecode overlay' },
+              { name: 'Glitch Warning', content: 'SIGNAL FAILURE // 404', desc: 'Analog broadcast alert' },
+            ].map((tpl) => (
+              <button
+                key={tpl.name}
+                type="button"
+                onClick={() =>
+                  createClip({
+                    name: tpl.name,
+                    start: Number(currentTime.toFixed(2)),
+                    duration: 4,
+                    type: 'text',
+                    content: tpl.content,
+                    track: 2,
+                    keyframes: [],
+                    transition: 'none',
+                    speedMode: '1.0x',
+                  })
+                }
+                className="border border-line bg-bg p-2 text-left hover:border-amber"
+              >
+                <div className="font-semibold text-ink">{tpl.name}</div>
+                <div className="text-[10px] text-dim">{tpl.desc}</div>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
       {activeTab === 'keyframes' && (
-        <div className="space-y-2 text-xs">
-          <div className="flex justify-between items-center text-zinc-400">
-            <span>Parameter Automation Curves (Keyframes)</span>
-            <span className="text-[10px] text-indigo-400">{selectedClip ? `Selected: ${selectedClip.name}` : 'Select a clip in Timeline'}</span>
+        <div className="space-y-2 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="text-dim">Target:</span>
+              <select
+                value={selectedClip?.keyframeTarget ?? 'glitch'}
+                onChange={(e) => {
+                  const clip = ensureTargetVideoClip()
+                  onUpdateClip(clip.id, { keyframeTarget: e.target.value as KeyframeTarget })
+                }}
+                className="field py-0.5 text-[10px]"
+              >
+                {KEYFRAME_TARGETS.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              {currentKfVal !== null && (
+                <span className="tnum text-[10px] text-amber">LIVE: {currentKfVal.toFixed(2)}</span>
+              )}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={applyEnvelopePreset}
+                className="border border-line bg-bg px-2 py-0.5 text-[10px] text-dim hover:border-faint hover:text-ink"
+              >
+                0 → 1 → 0 Curve
+              </button>
+              <button
+                type="button"
+                onClick={() => addKeyframe(activeLocalTime, kfValue)}
+                className="border border-amber bg-raised px-2 py-0.5 text-[10px] text-amber hover:bg-amber hover:text-bg"
+              >
+                + Add @ {activeLocalTime.toFixed(1)}s
+              </button>
+            </div>
           </div>
-          <div className="h-24 bg-zinc-900 rounded border border-zinc-800 p-3 relative flex flex-col justify-between">
-            <div className="flex justify-between text-[10px] text-zinc-500 font-mono">
-              <span>0.0s (Start)</span>
-              <span>2.5s (Mid Keyframe)</span>
-              <span>5.0s (End)</span>
-            </div>
-            <div className="absolute inset-x-4 top-1/2 h-[2px] bg-indigo-500/50 flex items-center justify-between px-2">
-              <div className="w-3 h-3 rounded-full bg-indigo-400 border-2 border-white shadow cursor-pointer hover:scale-125 transition" title="Start Keyframe: 0.0" />
-              <div className="w-3 h-3 rounded-full bg-amber-400 border-2 border-white shadow cursor-pointer hover:scale-125 transition" title="Mid Keyframe: Intensity 1.0" />
-              <div className="w-3 h-3 rounded-full bg-indigo-400 border-2 border-white shadow cursor-pointer hover:scale-125 transition" title="End Keyframe: 0.0" />
-            </div>
-            <div className="text-[10px] text-zinc-400 flex justify-between items-center pt-2 border-t border-zinc-800">
-              <span>Property: Glitch Intensity / Saturation Curve</span>
-              <button className="px-2 py-0.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded text-[10px]">+ Add Keyframe</button>
-            </div>
+
+          <div className="relative h-16 border border-line bg-bg px-3 py-2">
+            <svg className="h-full w-full overflow-visible" viewBox="0 0 100 40" preserveAspectRatio="none">
+              {selectedClip?.keyframes && selectedClip.keyframes.length > 1 && (
+                <polyline
+                  fill="none"
+                  stroke="#ffb000"
+                  strokeWidth="1.5"
+                  points={[...selectedClip.keyframes]
+                    .sort((a, b) => a.time - b.time)
+                    .map((k) => {
+                      const x = selectedClip.duration > 0 ? (k.time / selectedClip.duration) * 100 : 0
+                      const y = (1 - k.value) * 36 + 2
+                      return `${x},${y}`
+                    })
+                    .join(' ')}
+                />
+              )}
+            </svg>
+            {selectedClip?.keyframes?.map((kf) => (
+              <button
+                key={kf.id}
+                type="button"
+                title={`t=${kf.time}s, val=${kf.value} (click to remove)`}
+                onClick={() =>
+                  onUpdateClip(selectedClip.id, {
+                    keyframes: selectedClip.keyframes?.filter((k) => k.id !== kf.id),
+                  })
+                }
+                style={{
+                  left: `${selectedClip.duration > 0 ? (kf.time / selectedClip.duration) * 100 : 0}%`,
+                  top: `${(1 - kf.value) * 75 + 10}%`,
+                }}
+                className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 border border-ink bg-amber hover:scale-125"
+              />
+            ))}
+            {(!selectedClip?.keyframes || selectedClip.keyframes.length === 0) && (
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-[10px] text-faint">
+                Click "+ Add" or "0 → 1 → 0 Curve" to animate {selectedClip?.name ?? 'Main Video'}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-[10px] text-dim">
+            <label className="flex items-center gap-1.5">
+              Time (s)
+              <input
+                type="number"
+                min={0}
+                max={selectedClip?.duration ?? 60}
+                step={0.1}
+                value={kfTime}
+                onChange={(e) => setKfTime(Math.max(0, parseFloat(e.target.value) || 0))}
+                className="field w-14 px-1 py-0.5 text-[10px]"
+              />
+            </label>
+            <label className="flex flex-1 items-center gap-2">
+              Value ({kfValue.toFixed(2)})
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={kfValue}
+                onChange={(e) => setKfValue(parseFloat(e.target.value))}
+                className="rng flex-1"
+                style={{ ['--p' as string]: `${kfValue * 100}%` }}
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => addKeyframe(kfTime, kfValue)}
+              className="border border-line bg-bg px-2 py-0.5 text-[10px] text-ink hover:border-amber"
+            >
+              Set Keyframe
+            </button>
           </div>
         </div>
       )}
 
       {activeTab === 'transitions' && (
-        <div className="grid grid-cols-4 gap-2 text-xs">
-          <div className="p-2 bg-zinc-800 rounded text-center cursor-pointer hover:bg-zinc-700 border border-zinc-700">Cross Dissolve</div>
-          <div className="p-2 bg-zinc-800 rounded text-center cursor-pointer hover:bg-zinc-700 border border-zinc-700">VHS Static Wipe</div>
-          <div className="p-2 bg-zinc-800 rounded text-center cursor-pointer hover:bg-zinc-700 border border-zinc-700">RGB Glitch Cut</div>
-          <div className="p-2 bg-zinc-800 rounded text-center cursor-pointer hover:bg-zinc-700 border border-zinc-700">CRT Bloom Zoom</div>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-[10px] text-dim">
+            <span>Clip In/Out Transition (applied to {selectedClip?.name ?? 'Main Video'})</span>
+            <span className="tnum text-amber">{(selectedClip?.transition ?? 'none').toUpperCase()}</span>
+          </div>
+          <div className="grid grid-cols-5 gap-1.5 text-[11px]">
+            {TRANSITIONS.map((t) => {
+              const active = (selectedClip?.transition ?? 'none') === t.id
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    const clip = ensureTargetVideoClip()
+                    onUpdateClip(clip.id, { transition: t.id })
+                  }}
+                  className={
+                    'border p-2 text-center transition ' +
+                    (active
+                      ? 'border-amber bg-raised text-amber'
+                      : 'border-line bg-bg text-ink hover:border-faint')
+                  }
+                >
+                  <div className="text-[10px] font-semibold">{t.label}</div>
+                  <div className="text-[9px] text-dim">{t.note}</div>
+                </button>
+              )
+            })}
+          </div>
         </div>
       )}
 
       {activeTab === 'speed' && (
-        <div className="flex items-center space-x-4 text-xs">
-          <span>Speed Ramping Curve:</span>
-          <button className="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 rounded">0.25x Matrix Slow-Mo</button>
-          <button className="px-2 py-1 bg-indigo-600 text-white rounded">1.0x Realtime</button>
-          <button className="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 rounded">4.0x Fast Forward</button>
-          <button className="px-2 py-1 bg-zinc-800 hover:bg-zinc-700 rounded">Variable Speed Ramp</button>
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-[10px] text-dim">
+            <span>Playback Speed Curve ({selectedClip?.name ?? 'Main Video'})</span>
+            <span className="tnum text-amber">LIVE RATE: {currentRate.toFixed(2)}x</span>
+          </div>
+          <div className="grid grid-cols-4 gap-2 text-[11px]">
+            {SPEEDS.map((m) => {
+              const active = (selectedClip?.speedMode ?? '1.0x') === m.id
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    const clip = ensureTargetVideoClip()
+                    onUpdateClip(clip.id, { speedMode: m.id })
+                  }}
+                  className={
+                    'border p-2 text-center transition ' +
+                    (active
+                      ? 'border-amber bg-raised text-amber'
+                      : 'border-line bg-bg text-ink hover:border-faint')
+                  }
+                >
+                  <div className="text-[11px] font-semibold">{m.label}</div>
+                  <div className="text-[9px] text-dim">{m.note}</div>
+                </button>
+              )
+            })}
+          </div>
         </div>
       )}
     </div>

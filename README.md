@@ -180,7 +180,8 @@ RetroVFX does not use `ffmpeg.wasm`. Browser-native MediaRecorder keeps the appl
 | Landing page | `src/Landing.tsx` | Product overview, live shader preview, look gallery, and FAQ |
 | Lab application | `src/App.tsx` | Video loading, playback, rendering, zoom, comparison, and export workflow |
 | Inspector | `src/components/Inspector.tsx` | Presets, saved preset files, effect controls, OSD, and export settings |
-| Timeline & Editing | `src/components/Timeline.tsx` | Multi-track timeline sequencing, titles, and transitions |
+| Timeline & Editing | `src/components/Timeline.tsx` | Multi-track timeline sequencing, playhead scrubbing, clip splitting, titles, keyframes, transitions, and speed ramping |
+| Timeline engine | `src/engine/timelineEngine.ts` | Pure keyframe interpolation, transition alpha curves, speed ramp math, and clip splitting |
 | Shared controls | `src/components/ui.tsx` | Buttons, sections, toggles, rows, and sliders |
 | Parameters | `src/engine/params.ts` | Setting types, slider definitions, defaults, resolutions, and bitrate options |
 | Built-in presets | `src/engine/presets.ts` | Preset definitions and preset application |
@@ -225,6 +226,7 @@ All source video processing happens locally in the browser. Source files are ope
 |---|---|
 | `npm run dev` | Start the Vite development server |
 | `npm run build` | Type-check and create the production build |
+| `npm test` | Run automated Node test suite (`tests/timeline.test.mjs`) |
 | `npm run preview` | Serve the production build locally |
 
 ## License

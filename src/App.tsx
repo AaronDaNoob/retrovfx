@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Inspector from './components/Inspector'
 import { Timeline, type TimelineClip } from './components/Timeline'
+import { evaluateTimelineAt, splitClipAt } from './engine/timelineEngine'
 import { Btn } from './components/ui'
 import { AudioRig } from './engine/audio'
 import { downloadBlob, runExport, type ExportProgress } from './engine/exporter'
@@ -56,6 +57,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
   const [clips, setClips] = useState<TimelineClip[]>([])
   const clipsRef = useRef(clips)
   clipsRef.current = clips
+  const [timelineTime, setTimelineTime] = useState(0)
 
   const loadLutFile = async (file: File) => {
     try {
@@ -108,6 +110,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     let raf = 0
     let lastW = 0
     let lastH = 0
+    let lastUiTime = -1
 
     const tick = () => {
       raf = requestAnimationFrame(tick)
@@ -125,13 +128,26 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       renderer.uploadSource(video)
 
       const now = (performance.now() - t0) / 1000
-      osd.resize(w / h)
       const clps = clipsRef.current
-      const osdOn = (st.osd.on || clps.some((c) => c.type === 'text')) && osd.paint(st.osd, { currentTime: video.currentTime, playing: !video.paused && !video.ended, now }, clps)
+      const tl = evaluateTimelineAt(clps, video.currentTime)
+      if (Math.abs(video.playbackRate - tl.playbackRate) > 0.01) {
+        try {
+          video.playbackRate = tl.playbackRate
+        } catch {
+          /* ignore unsupported rate */
+        }
+      }
+      if (Math.abs(video.currentTime - lastUiTime) >= 0.05) {
+        lastUiTime = video.currentTime
+        setTimelineTime(video.currentTime)
+      }
+
+      osd.resize(w / h)
+      const osdOn = (st.osd.on || tl.activeTextClips.length > 0) && osd.paint(st.osd, { currentTime: video.currentTime, playing: !video.paused && !video.ended, now }, clps)
       if (osdOn) renderer.uploadOsd(osd.canvas)
 
       const sp = splitRef.current
-      const u = buildUniforms(st, { w, h, vw, vh, now, osdOn: !!osdOn, split: sp.on && !exportingRef.current ? sp.pos : 0 })
+      const u = buildUniforms(st, { w, h, vw, vh, now, osdOn: !!osdOn, split: sp.on && !exportingRef.current ? sp.pos : 0, timeline: tl })
       renderer.render(u)
     }
     raf = requestAnimationFrame(tick)
@@ -240,6 +256,23 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         setFileName(name)
         setFps(null)
         setZoom('fit')
+        setTimelineTime(0)
+        if (clipsRef.current.length === 0 && isFinite(v.duration) && v.duration > 0) {
+          setClips([
+            {
+              id: `video-main-${Date.now()}`,
+              name: name.replace(/\.[^.]+$/, '') || 'Main Video',
+              start: 0,
+              duration: Number(v.duration.toFixed(2)),
+              type: 'video',
+              track: 0,
+              keyframes: [],
+              keyframeTarget: 'glitch',
+              transition: 'none',
+              speedMode: '1.0x',
+            },
+          ])
+        }
         applyGain()
       }
       const onFail = () => {
@@ -260,6 +293,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     if (exportingRef.current) return
     pendingRef.current?.()
     v.pause()
+    v.playbackRate = 1
     v.removeAttribute('src')
     v.load()
     if (urlRef.current) URL.revokeObjectURL(urlRef.current)
@@ -268,6 +302,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     setOut(null)
     setFileName('')
     setDuration(0)
+    setTimelineTime(0)
     setFps(null)
     setLoading(null)
     setMessage(null)
@@ -577,7 +612,25 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           />
 
           {/* ------------------------------------------------ timeline / editing suite */}
-          <Timeline clips={clips} onAddClip={(clip) => setClips([...clips, clip])} onDeleteClip={(id) => setClips(clips.filter((c) => c.id !== id))} />
+          <Timeline
+            clips={clips}
+            currentTime={timelineTime}
+            duration={duration}
+            playing={playing}
+            onTogglePlay={togglePlay}
+            onSeek={(t) => {
+              const v = videoRef.current
+              if (!v || exportingRef.current) return
+              v.currentTime = Math.min(Math.max(0, t), v.duration || t)
+              setTimelineTime(v.currentTime)
+            }}
+            onAddClip={(clip) => setClips((prev) => [...prev, clip])}
+            onUpdateClip={(id, updates) =>
+              setClips((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)))
+            }
+            onDeleteClip={(id) => setClips((prev) => prev.filter((c) => c.id !== id))}
+            onSplitClip={(id, splitTime) => setClips((prev) => splitClipAt(prev, id, splitTime))}
+          />
         </main>
 
         {/* ------------------------------------------------ inspector */}
