@@ -53,6 +53,7 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE1)
     gl.bindTexture(gl.TEXTURE_2D, this.osdTex)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 0]))
+    this.uploadLut(1, new Uint8Array([128, 128, 128]))
     gl.uniform1i(this.loc('uVid'), 0)
     gl.uniform1i(this.loc('uOsd'), 1)
     gl.uniform1i(this.loc('uLutTex'), 2)
@@ -88,11 +89,7 @@ export class Renderer {
   }
 
   clearLut() {
-    const gl = this.gl
-    if (this.lutTex) {
-      gl.deleteTexture(this.lutTex)
-      this.lutTex = null
-    }
+    this.uploadLut(1, new Uint8Array([128, 128, 128]))
   }
 
   private makeTexture(filter: number) {

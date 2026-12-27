@@ -69,12 +69,21 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       setS((prev) => ({
         ...prev,
         enabled: { ...prev.enabled, lut: true },
-        v: { ...prev.v, lutMix: 1 }
+        v: { ...prev.v, lutMix: 1, lutSize: lut.size },
       }))
       setLutInfo(`${file.name} (${lut.size}³ LUT)`)
-    } catch {
-      setLutInfo('Failed to parse .cube file')
+    } catch (e) {
+      setLutInfo(e instanceof Error ? e.message : 'Failed to parse .cube file')
     }
+  }
+
+  const clearLutFile = () => {
+    rendererRef.current?.clearLut()
+    setS((prev) => ({
+      ...prev,
+      enabled: { ...prev.enabled, lut: false },
+    }))
+    setLutInfo(null)
   }
   const [split, setSplit] = useState({ on: false, pos: 0.5 })
   const splitRef = useRef(split)
@@ -227,7 +236,10 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       urlRef.current = revoke ? url : null
       setMessage(null)
       setLoading({ name, pct: null })
+      setClips([])
+      setTimelineTime(0)
       v.pause()
+      v.playbackRate = 1
       v.src = url
       v.loop = true
       setLoop(true)
@@ -303,6 +315,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     setFileName('')
     setDuration(0)
     setTimelineTime(0)
+    setClips([])
     setFps(null)
     setLoading(null)
     setMessage(null)
@@ -377,7 +390,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     audioRef.current?.resume()
     if (v.paused || v.ended) {
       if (v.ended || v.currentTime >= v.duration - 0.05) v.currentTime = 0
-      void v.play()
+      void v.play().catch(() => undefined)
     } else v.pause()
   }, [hasVideo])
 
@@ -515,12 +528,26 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           <div className="sidebar-heading"><span>Workspace</span><span className="tnum text-faint">01</span></div>
           <button type="button" onClick={() => fileRef.current?.click()} disabled={exporting} className="media-import"><span className="import-glyph">+</span><span><b>Import media</b><small>MP4 · MOV · WEBM</small></span></button>
           <div className="sidebar-heading mt-2"><span>Effect library</span><span className="tnum text-faint">{EFFECTS.length}</span></div>
-          <div className="effect-library slim-scroll">
-            {EFFECTS.map((fx) => <div key={fx.id} className={'effect-library-item ' + (s.enabled[fx.id] ? 'is-active' : '')}><span className="effect-swatch" /><span>{fx.label.split(' / ')[0].replace(' & ', ' + ')}</span><span className="tnum ml-auto text-faint">{s.enabled[fx.id] ? 'ON' : '—'}</span></div>)}
+          <div className="effect-library slim-scroll max-h-[34%] shrink-0">
+            {EFFECTS.map((fx) => (
+              <button
+                key={fx.id}
+                type="button"
+                onClick={() => {
+                  setActivePreset(null)
+                  setS((prev) => ({ ...prev, enabled: { ...prev.enabled, [fx.id]: !prev.enabled[fx.id] } }))
+                }}
+                className={'effect-library-item ' + (s.enabled[fx.id] ? 'is-active' : '')}
+              >
+                <span className="effect-swatch" />
+                <span className="truncate">{fx.label.split(' / ')[0].replace(' & ', ' + ')}</span>
+                <span className="tnum ml-auto text-faint">{s.enabled[fx.id] ? 'ON' : '—'}</span>
+              </button>
+            ))}
           </div>
-          <div className="sidebar-heading mt-auto"><span>Presets ({PRESETS.length})</span></div>
-          <div className="quick-presets slim-scroll max-h-[600px] overflow-y-auto">
-            {PRESETS.map((p) => <button key={p.id} type="button" onClick={() => { setS((prev) => applyPreset(prev, p)); setActivePreset(p.id) }} className={'quick-preset ' + (activePreset === p.id ? 'is-selected' : '')}><span className="preset-index tnum">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span><span>{p.label}</span></button>)}
+          <div className="sidebar-heading"><span>Presets ({PRESETS.length})</span></div>
+          <div className="quick-presets slim-scroll min-h-0 flex-1 overflow-y-auto">
+            {PRESETS.map((p, idx) => <button key={p.id} type="button" onClick={() => { setS((prev) => applyPreset(prev, p)); setActivePreset(p.id) }} className={'quick-preset ' + (activePreset === p.id ? 'is-selected' : '')}><span className="preset-index tnum">{String(idx).padStart(2, '0')}</span><span className="truncate">{p.label}</span></button>)}
           </div>
           <div className="sidebar-foot tnum">LOCAL PROCESSING<br /><span>NO MEDIA UPLOADS</span></div>
         </aside>
@@ -635,7 +662,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
 
         {/* ------------------------------------------------ inspector */}
         <aside className="min-h-0 w-full flex-1 border-t border-line bg-panel lg:h-full lg:w-[320px] lg:flex-none lg:shrink-0 lg:border-l lg:border-t-0">
-          <Inspector s={s} setS={setS} activePreset={activePreset} setActivePreset={setActivePreset} src={src} duration={duration} onLoadLut={loadLutFile} lutInfo={lutInfo} />
+          <Inspector s={s} setS={setS} activePreset={activePreset} setActivePreset={setActivePreset} src={src} duration={duration} onLoadLut={loadLutFile} onClearLut={clearLutFile} lutInfo={lutInfo} />
         </aside>
       </div>
 

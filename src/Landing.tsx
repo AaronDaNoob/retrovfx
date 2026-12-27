@@ -65,6 +65,18 @@ import { buildUniforms } from './engine/uniforms'
 
 const SAMPLE = import.meta.env.BASE_URL + 'sample.webm'
 
+const FEATURED_IDS = new Set([
+  'vhs94',
+  'hi8',
+  'minidv',
+  'crt',
+  'super8',
+  'webcam05',
+  'cyberpunk-vhs',
+  'neo-tokyo-crt',
+  'vaporwave-haze',
+])
+
 const CATEGORY: Record<string, string> = {
   vhs94: 'Tape',
   hi8: 'Camcorder',
@@ -72,6 +84,9 @@ const CATEGORY: Record<string, string> = {
   crt: 'Display',
   super8: 'Film',
   webcam05: 'Webcam',
+  'cyberpunk-vhs': 'Glitch',
+  'neo-tokyo-crt': 'Display',
+  'vaporwave-haze': 'Analog',
 }
 
 const DESCRIPTION: Record<string, string> = {
@@ -81,6 +96,9 @@ const DESCRIPTION: Record<string, string> = {
   crt: 'Curved glass, scanlines, phosphor mask and bloom. Overlay off by default.',
   super8: 'Heavy grain, warm cast, strong flicker and a deep vignette.',
   webcam05: 'Soft, cold and compressed. Exports at 240p and 300 kbps by default.',
+  'cyberpunk-vhs': 'Neon aberration, heavy tracking bands and digital RGB glitch slices.',
+  'neo-tokyo-crt': 'Dense phosphor scanlines, halation glow and curved broadcast glass.',
+  'vaporwave-haze': 'Dreamy warm-cool analog bleed, soft bloom and lo-fi tape flutter.',
 }
 
 const prefersReduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -204,7 +222,7 @@ function useThumbs(): Record<string, string> {
         video.currentTime = Math.min(2, (video.duration || 2) / 2)
         await once(video, 'seeked')
         const out: Record<string, string> = {}
-        for (const p of PRESETS.filter((x) => x.id !== 'clean')) {
+        for (const p of PRESETS.filter((x) => FEATURED_IDS.has(x.id))) {
           if (!alive) return
           drawFrame(renderer, osd, video, presetSettings(p.id), 480, 270, 4.2)
           out[p.id] = canvas.toDataURL('image/jpeg', 0.78)
@@ -237,7 +255,7 @@ const FAQ: { q: string; a: string }[] = [
 export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) => void }) {
   const [heroPreset, setHeroPreset] = useState('vhs94')
   const thumbs = useThumbs()
-  const heroList = PRESETS.filter((p) => p.id !== 'clean')
+  const heroList = PRESETS.filter((p) => FEATURED_IDS.has(p.id))
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' })
 
   useEffect(() => {
@@ -309,7 +327,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         {/* looks */}
         <section id="effects" className="scroll-mt-14 border-b border-line">
           <div className="mx-auto max-w-[1200px] px-4 py-14">
-            <SectionHead kicker="01" title="Looks" sub="Each is a preset that sets every slider, the overlay and the export settings. Open one in the lab and adjust it." />
+            <SectionHead kicker="01" title="Looks" sub={`Featured presets below — ${PRESETS.length} total looks, custom 3D LUTs, and timeline tools available in the Lab.`} />
             <ul className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
               {heroList.map((p) => (
                 <li key={p.id} className="flex flex-col bg-panel">
@@ -319,11 +337,11 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
                     ) : (
                       <div className="flex h-full items-center justify-center"><span className="tape-load block h-1 w-24" /></div>
                     )}
-                    <span className="tnum absolute left-2 top-2 border border-line bg-bg/90 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] text-dim">{CATEGORY[p.id]}</span>
+                    <span className="tnum absolute left-2 top-2 border border-line bg-bg/90 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] text-dim">{CATEGORY[p.id] ?? 'Look'}</span>
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-4">
                     <h3 className="text-[13px] font-semibold">{p.label}</h3>
-                    <p className="flex-1 text-[12px] leading-5 text-dim">{DESCRIPTION[p.id]}</p>
+                    <p className="flex-1 text-[12px] leading-5 text-dim">{DESCRIPTION[p.id] ?? p.note}</p>
                     <button type="button" onClick={() => onOpenLab(p.id)} className="mt-1 inline-flex h-8 w-fit items-center border border-line bg-raised px-3 text-[11px] font-semibold uppercase tracking-[0.06em] hover:border-amber hover:text-amber">
                       Use this look
                     </button>

@@ -9,6 +9,7 @@ void main() {
 
 export const FRAG = `#version 300 es
 precision highp float;
+precision highp sampler3D;
 in vec2 vUv;
 out vec4 outColor;
 
@@ -22,9 +23,9 @@ uniform float uTime;
 uniform float uSplit;     // 0 = off, else x position of before/after divider
 
 uniform float uBright, uContrast, uSat, uTemp, uSharp;
-uniform float uCA, uBleed;
-uniform float uJitter, uBands, uSnow, uHead;
-uniform float uScan, uLines, uCurve, uMask;
+uniform float uCA, uBleed, uRadialCA;
+uniform float uJitter, uBands, uSnow, uHead, uTapeStatic;
+uniform float uScan, uLines, uCurve, uMask, uBarrelDist;
 uniform float uHal, uHalR;
 uniform float uGrain, uCGrain, uFlick, uVig;
 uniform float uBlock, uPoster, uDropout, uTear, uFreeze;
@@ -76,10 +77,11 @@ void main() {
   // ---------------------------------------------------------- CRT curvature
   vec2 suv = vUv;
   float edge = 1.0;
-  if (uCurve > 0.0) {
+  float warpAmt = uCurve + uBarrelDist * 0.7;
+  if (warpAmt > 0.0) {
     vec2 c = vUv * 2.0 - 1.0;
-    c *= 1.0 - uCurve * 0.05;
-    c *= 1.0 + uCurve * 0.14 * dot(c, c);
+    c *= 1.0 - warpAmt * 0.05;
+    c *= 1.0 + (uCurve * 0.14 + uBarrelDist * 0.22) * dot(c, c);
     suv = c * 0.5 + 0.5;
     vec2 e = smoothstep(vec2(0.0), vec2(0.012), suv) * smoothstep(vec2(0.0), vec2(0.012), 1.0 - suv);
     edge = e.x * e.y;
@@ -107,7 +109,8 @@ void main() {
   suv.x += dx;
 
   // ---------------------------------------------------------- sampling
-  float ca = uCA * 0.008;
+  vec2 corner = vUv - 0.5;
+  float ca = uCA * 0.008 * (1.0 + uRadialCA * dot(corner, corner) * 6.0);
   vec3 c = vec3(S(suv + vec2(ca, 0.0)).r, S(suv).g, S(suv - vec2(ca, 0.0)).b);
 
   // chroma bleed: smear chroma to the right like tape colour-under
@@ -155,8 +158,9 @@ void main() {
   c *= vec3(1.0 + uTemp * 0.14, 1.0 + uTemp * 0.02, 1.0 - uTemp * 0.14);
 
   if (uLutEnabled > 0.5 && uLutMix > 0.0) {
+    float lutSz = max(2.0, uLutSize);
     vec3 clampedC = clamp(c, 0.0, 1.0);
-    vec3 uvw = clampedC * ((uLutSize - 1.0) / uLutSize) + (0.5 / uLutSize);
+    vec3 uvw = clampedC * ((lutSz - 1.0) / lutSz) + (0.5 / lutSz);
     vec3 lutColor = texture(uLutTex, uvw).rgb;
     c = mix(c, lutColor, uLutMix);
   }
@@ -194,6 +198,11 @@ void main() {
     float sb = smoothstep(0.06, 0.0, abs(fract(suv.y - uTime * 0.045 + 0.3) - 0.5));
     float amp = 0.5 + 0.5 * sin(uTime * 0.7 + 1.3);
     c = mix(c, vec3(hash(gp + T2 * 3.0)), sb * uSnow * 0.35 * amp);
+  }
+  if (uTapeStatic > 0.0) {
+    float burstLine = step(1.0 - uTapeStatic * 0.08, hash(vec2(lr, T2 * 1.7 + 13.0)));
+    float burstNoise = hash(vec2(floor(suv.x * 160.0), lr + T2 * 5.0));
+    c = mix(c, vec3(burstNoise), burstLine * uTapeStatic * 0.7);
   }
   if (hm > 0.0) {
     c = mix(c, vec3(hash(gp + vec2(T2, 1.0)) * 1.1), hm * clamp(uHead, 0.0, 1.0) * 0.55);

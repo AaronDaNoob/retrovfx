@@ -49,10 +49,11 @@ interface Props {
   src: { w: number; h: number } | null
   duration: number
   onLoadLut?: (file: File) => void
+  onClearLut?: () => void
   lutInfo?: string | null
 }
 
-export default function Inspector({ s, setS, activePreset, setActivePreset, src, duration, onLoadLut, lutInfo }: Props) {
+export default function Inspector({ s, setS, activePreset, setActivePreset, src, duration, onLoadLut, onClearLut, lutInfo }: Props) {
   const edit = (fn: (p: Settings) => Settings) => {
     setActivePreset(null)
     setS(fn)
@@ -211,9 +212,10 @@ export default function Inspector({ s, setS, activePreset, setActivePreset, src,
         </div>
         <div className="mt-3 border-t border-line pt-2">
           <div className="text-[10px] uppercase tracking-[0.08em] text-dim">Custom 3D LUT (.cube)</div>
-          <input ref={lutInputRef} type="file" accept=".cube,text/plain" className="hidden" onChange={(e) => onLoadLut && e.target.files?.[0] && onLoadLut(e.target.files[0])} />
+          <input ref={lutInputRef} type="file" accept=".cube,text/plain" className="hidden" onChange={(e) => { if (onLoadLut && e.target.files?.[0]) onLoadLut(e.target.files[0]); e.target.value = '' }} />
           <div className="mt-1 flex gap-1">
             <Btn onClick={() => lutInputRef.current?.click()} className="flex-1">Load .cube file</Btn>
+            {(lutInfo || s.enabled.lut) && onClearLut && <Btn onClick={onClearLut}>Clear</Btn>}
           </div>
           {lutInfo && <p className="mt-1 text-[10px] leading-4 text-amber truncate" title={lutInfo}>{lutInfo}</p>}
         </div>
