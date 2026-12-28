@@ -237,7 +237,7 @@ export function Timeline({
         <div ref={scrollRef} className="slim-scroll flex overflow-x-auto overflow-y-hidden bg-bg">
           {/* headers */}
           <div className="sticky left-0 z-30 shrink-0 border-r border-line bg-panel" style={{ width: HEAD_W }}>
-            <div className="tnum h-[22px] border-b border-line px-2 text-[9px] leading-[22px] text-faint">TIME</div>
+            <div className="tnum h-[22px] border-b border-line px-2 text-[9px] font-medium leading-[22px] text-dim">TIME</div>
             {TRACKS.map((tr) => (
               <div key={tr.idx} className="flex items-center gap-1.5 border-b border-line px-2 text-dim last:border-b-0" style={{ height: tr.h }}>
                 <tr.Icon className="h-3 w-3 shrink-0" />
@@ -259,15 +259,25 @@ export function Timeline({
                 aria-valuenow={Number(currentTime.toFixed(2))}
                 tabIndex={0}
                 title="Click or drag to move the playhead"
-                className="tnum relative h-[22px] cursor-ew-resize touch-none overflow-hidden border-b border-line bg-panel text-[9px] text-faint"
+                className="tnum relative h-[22px] cursor-ew-resize touch-none overflow-hidden border-b border-line bg-panel text-[9px] text-dim"
               >
+                {ticks.map((t) => {
+                  const isMajor = Math.abs(t - Math.round(t)) < 0.001
+                  return (
+                    <span
+                      key={t}
+                      className={
+                        'pointer-events-none absolute top-0 h-full border-l pl-1 leading-[22px] ' +
+                        (isMajor ? 'border-strong font-medium text-ink' : 'border-line text-dim')
+                      }
+                      style={{ left: `${(t / timelineSpan) * 100}%` }}
+                    >
+                      {rulerLabel(t, step, timelineSpan)}
+                    </span>
+                  )
+                })}
                 {ticks.map((t) => (
-                  <span key={t} className="pointer-events-none absolute top-0 h-full border-l border-strong pl-1 leading-[22px]" style={{ left: `${(t / timelineSpan) * 100}%` }}>
-                    {rulerLabel(t, step, timelineSpan)}
-                  </span>
-                ))}
-                {ticks.map((t) => (
-                  <span key={'m' + t} className="pointer-events-none absolute bottom-0 h-1.5 border-l border-line" style={{ left: `${((t + step / 2) / timelineSpan) * 100}%` }} />
+                  <span key={'m' + t} className="pointer-events-none absolute bottom-0 h-1.5 border-l border-strong/70" style={{ left: `${((t + step / 2) / timelineSpan) * 100}%` }} />
                 ))}
               </div>
 
@@ -349,7 +359,7 @@ export function Timeline({
         </div>
 
         {clips.length === 0 && (
-          <div className="absolute inset-y-0 right-0 z-40 flex items-center justify-center gap-3 bg-bg/80" style={{ left: HEAD_W }}>
+          <div className="absolute bottom-0 right-0 top-[22px] z-40 flex items-center justify-center gap-3 bg-bg/85" style={{ left: HEAD_W }}>
             <span className="text-[11px] text-dim">{hasVideo ? 'Loading clip…' : 'Your timeline is empty.'}</span>
             {!hasVideo && (
               <Btn onClick={onImport}>

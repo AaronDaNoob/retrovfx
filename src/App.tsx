@@ -31,7 +31,7 @@ import {
   type HistoryState,
 } from './engine/history'
 import { parseCubeLut } from './engine/lut'
-import { renderLookThumbs } from './engine/lookThumbs'
+import { renderDefaultLookThumbs, renderLookThumbs } from './engine/lookThumbs'
 import { OsdPainter } from './engine/osd'
 import { BITRATE_STOPS, defaultSettings, fmtTime, outputSize, type Settings } from './engine/params'
 import { PRESETS, applyPreset } from './engine/presets'
@@ -122,17 +122,23 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
 
   const setS = useCallback((action: SetStateAction<Settings>) => {
     const now = performance.now()
-    const coalesce = now - lastSettingsPushRef.current < 350
+    const withinWindow = now - lastSettingsPushRef.current < 350
     lastSettingsPushRef.current = now
     setHistory((h) => {
       const nextS = typeof action === 'function' ? action(h.present.s) : action
       if (Object.is(nextS, h.present.s)) return h
+      const enabledChanged = Object.keys(nextS.enabled).some(
+        (k) => nextS.enabled[k as keyof typeof nextS.enabled] !== h.present.s.enabled[k as keyof typeof nextS.enabled],
+      )
+      const changedValues = Object.keys(nextS.v).filter((k) => nextS.v[k] !== h.present.s.v[k]).length
+      const coalesce = withinWindow && !enabledChanged && changedValues <= 1
       const nextDoc = { ...h.present, s: nextS }
       return coalesce ? replacePresent(h, nextDoc) : pushHistory(h, nextDoc)
     })
   }, [])
 
   const setActivePreset = useCallback((id: string | null) => {
+    if (id !== null) lastSettingsPushRef.current = 0
     setHistory((h) => {
       if (h.present.activePreset === id) return h
       return replacePresent(h, { ...h.present, activePreset: id })
@@ -170,6 +176,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
   const [lutInfo, setLutInfo] = useState<string | null>(null)
   const [thumbSrc, setThumbSrc] = useState<string | null>(null)
   const [lookThumbs, setLookThumbs] = useState<Record<string, string>>({})
+  const defaultThumbsRef = useRef<Record<string, string> | null>(null)
   const [timelineTime, setTimelineTime] = useState(0)
   const [split, setSplit] = useState({ on: false, pos: 0.5 })
   const splitRef = useRef(split)
@@ -535,7 +542,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     setDuration(0)
     setTimelineTime(0)
     setThumbSrc(null)
-    setLookThumbs({})
+    setLookThumbs(defaultThumbsRef.current ?? {})
     setSelectedClipId(null)
     setHistory((h) => createHistory({ ...h.present, clips: [] }))
     setFps(null)
@@ -545,7 +552,12 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
 
   useEffect(() => {
     const v = videoRef.current!
+    const raf = window.requestAnimationFrame(() => {
+      if (!defaultThumbsRef.current) defaultThumbsRef.current = renderDefaultLookThumbs()
+      setLookThumbs((prev) => (Object.keys(prev).length === 0 ? defaultThumbsRef.current ?? prev : prev))
+    })
     return () => {
+      window.cancelAnimationFrame(raf)
       pendingRef.current?.()
       v.pause()
       v.removeAttribute('src')
@@ -821,13 +833,16 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
 
         <div className="flex-1" />
 
-        <div className="editor-metrics hidden xl:flex">
-          <VisitorCount />
+        <div className="flex items-center gap-2.5 pr-1">
+          <div className="editor-metrics hidden xl:flex">
+            <VisitorCount />
+          </div>
+          <span className="lab-status hidden items-center gap-1.5 border border-line/60 bg-bg/70 px-2 py-0.5 md:flex">
+            <i className="status-dot" />
+            {hasVideo ? `${activeEffectCount} FX` : 'Ready'}
+          </span>
         </div>
-        <span className="lab-status hidden items-center gap-1.5 text-dim md:flex">
-          <i className="status-dot" />
-          {hasVideo ? `${activeEffectCount} FX` : 'Ready'}
-        </span>
+        <span className="hidden h-5 w-px bg-line md:block" />
 
         <IconBtn title="Keyboard shortcuts" active={helpOpen} onClick={() => setHelpOpen((v) => !v)}>
           <IconHelp />
@@ -1004,9 +1019,14 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
                 <span className="tnum text-[10px] text-faint">{loading.pct === null ? 'waiting for the first frame…' : loading.pct + '% buffered'}</span>
               </div>
             )}
-            {dragging && hasVideo && (
-              <div className="pointer-events-none absolute inset-2 flex items-center justify-center border border-dashed border-amber bg-bg/80 text-[12px] font-semibold uppercase tracking-[0.12em] text-amber">
-                Drop to replace video
+            {dragging && (
+              <div
+                className={
+                  'pointer-events-none absolute inset-2 z-20 flex items-center justify-center border border-dashed border-amber text-[12px] font-semibold uppercase tracking-[0.12em] text-amber ' +
+                  (hasVideo ? 'bg-bg/80' : 'bg-amber/5')
+                }
+              >
+                {hasVideo ? 'Drop to replace video' : ''}
               </div>
             )}
           </div>

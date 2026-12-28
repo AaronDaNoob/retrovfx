@@ -51,10 +51,18 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
   const pct = Math.max(0, Math.min(100, ((value - def.min) / (def.max - def.min)) * 100))
   const changed = Math.abs(value - def.def) > 1e-9
   const shown = format ? format(value) : hue ? `${Math.round(value)}°` : value.toFixed(dp)
+  const isBipolar = !hue && def.min < 0 && def.max > 0
+  const zeroPct = isBipolar ? ((0 - def.min) / (def.max - def.min)) * 100 : null
+  const resetHint = `Double-click to reset (${def.label} → ${format ? format(def.def) : hue ? `${Math.round(def.def)}°` : def.def.toFixed(dp)})`
   return (
-    <div className="py-1" onDoubleClick={() => onChange(def.def)} title="Double-click to reset">
+    <div className="group/sl py-1" onDoubleClick={() => onChange(def.def)} title={resetHint}>
       <div className="flex min-h-[16px] items-baseline justify-between gap-1.5">
-        <span className={'min-w-0 flex-1 text-[11px] leading-4 ' + (changed ? 'text-ink' : 'text-dim')}>{def.label}</span>
+        <span
+          className={'min-w-0 flex-1 text-[11px] leading-4 ' + (changed ? 'text-ink' : 'text-dim')}
+          title={resetHint}
+        >
+          {def.label}
+        </span>
         {/* always rendered so the row never shifts when the value changes */}
         <button
           type="button"
@@ -72,17 +80,27 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
         </button>
         <span className="tnum w-[64px] shrink-0 text-right text-[11px] text-ink">{shown}</span>
       </div>
-      <input
-        type="range"
-        className={'rng w-full' + (hue ? ' hue-wheel' : '')}
-        min={def.min}
-        max={def.max}
-        step={def.step}
-        value={value}
-        style={{ ['--p' as string]: pct + '%' }}
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        aria-label={def.label}
-      />
+      <div className="relative flex items-center">
+        {zeroPct !== null && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 h-2.5 w-px -translate-x-1/2 -translate-y-1/2 bg-dim/60"
+            style={{ left: `${zeroPct}%` }}
+          />
+        )}
+        <input
+          type="range"
+          className={'rng relative z-10 w-full' + (hue ? ' hue-wheel' : '')}
+          min={def.min}
+          max={def.max}
+          step={def.step}
+          value={value}
+          style={{ ['--p' as string]: pct + '%' }}
+          onChange={(e) => onChange(parseFloat(e.target.value))}
+          aria-label={def.label}
+          title={resetHint}
+        />
+      </div>
     </div>
   )
 }

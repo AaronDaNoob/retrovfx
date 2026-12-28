@@ -80,7 +80,7 @@ const TABS: { id: InspectorTab; label: string }[] = [
   { id: 'clip', label: 'Clip' },
   { id: 'adjust', label: 'Adjust' },
   { id: 'osd', label: 'Stamp' },
-  { id: 'export', label: 'Export' },
+  { id: 'export', label: 'Output' },
 ]
 
 const fmtKbps = (i: number) => (BITRATE_STOPS[i] >= 1000 ? `${BITRATE_STOPS[i] / 1000} Mbps` : `${BITRATE_STOPS[i]} kbps`)
@@ -92,8 +92,8 @@ export default function Inspector(props: Props) {
   } = props
 
   const edit = (fn: (p: Settings) => Settings) => {
-    setActivePreset(null)
     setS(fn)
+    setActivePreset(null)
   }
   const setV = (key: string, val: number, id?: EffectId) =>
     edit((p) => ({ ...p, v: { ...p.v, [key]: val }, enabled: id ? { ...p.enabled, [id]: true } : p.enabled }))
@@ -123,6 +123,13 @@ export default function Inspector(props: Props) {
   useEffect(() => {
     if (tab === 'clip' && !selectedClip) onTab('adjust')
   }, [tab, selectedClip, onTab])
+
+  const [resetDone, setResetDone] = useState(false)
+  useEffect(() => {
+    if (!resetDone) return
+    const id = window.setTimeout(() => setResetDone(false), 1400)
+    return () => window.clearTimeout(id)
+  }, [resetDone])
 
   const presetLabel = activePreset ? PRESETS.find((p) => p.id === activePreset)?.label ?? 'Custom look' : 'Custom look'
   const activeFx = EFFECTS.filter((e) => s.enabled[e.id])
@@ -183,7 +190,15 @@ export default function Inspector(props: Props) {
             <Group title={`Active effects (${activeFx.length})`} action={<button type="button" onClick={onBrowseEffects} className="text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber">+ Add</button>}>
               {activeFx.length === 0 && (
                 <p className="text-[11px] leading-4 text-dim">
-                  No effects on. Pick a look in the Looks tab, or turn on shader modules in the Effects tab.
+                  No effects on. Pick a look in the Looks tab, or turn on shader modules in the{' '}
+                  <button
+                    type="button"
+                    onClick={onBrowseEffects}
+                    className="font-medium text-ink underline decoration-line underline-offset-2 hover:text-amber hover:decoration-amber"
+                  >
+                    Tweak
+                  </button>{' '}
+                  tab.
                 </p>
               )}
               {activeFx.map((fx) => (
@@ -204,13 +219,20 @@ export default function Inspector(props: Props) {
             <Group>
               <Btn
                 className="w-full"
+                title="Reset all active effects and color controls (Ctrl+Z to undo)"
                 onClick={() => {
-                  setActivePreset('clean')
                   setS((p) => ({ ...defaultSettings(), exp: { ...p.exp } }))
+                  setActivePreset('clean')
+                  setResetDone(true)
                 }}
               >
-                Reset everything
+                {resetDone ? 'All effects reset' : 'Reset everything'}
               </Btn>
+              {resetDone && (
+                <p className="mt-1.5 text-center text-[10px] text-faint" role="status">
+                  Cleared look &amp; active effects. Press Ctrl+Z to undo.
+                </p>
+              )}
             </Group>
           </>
         )}

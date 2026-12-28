@@ -300,17 +300,17 @@ export default function LeftStudioDrawer(props: Props) {
               <div>
                 <Group>
                   <label className="relative block">
-                    <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-faint"><IconSearch className="h-3 w-3" /></span>
+                    <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-dim"><IconSearch className="h-3.5 w-3.5" /></span>
                     <input
                       type="search"
                       value={presetQuery}
                       onChange={(e) => setPresetQuery(e.target.value)}
                       placeholder={`Search ${PRESETS.length} looks`}
-                      className="field w-full pl-7"
+                      className="field w-full pl-9"
                       aria-label="Search looks"
                     />
                   </label>
-                  {!hasVideo && <p className="mt-2 text-[10px] leading-4 text-faint">Import a clip to see every look rendered on your footage.</p>}
+                  {!hasVideo && <p className="mt-2 text-[10px] leading-4 text-faint">Showing sample card previews. Drop a clip to preview every look on your footage.</p>}
                 </Group>
 
                 <Group title={`Looks (${filteredPresets.length})`}>
@@ -334,7 +334,12 @@ export default function LeftStudioDrawer(props: Props) {
                               {thumb ? (
                                 <img src={thumb} alt="" className="h-full w-full object-cover" />
                               ) : (
-                                <span className="tnum flex h-full w-full items-center justify-center text-[10px] text-faint">NO PREVIEW</span>
+                                <span
+                                  className="block h-full w-full"
+                                  style={{
+                                    background: 'linear-gradient(135deg, #1b2230 0%, #6d3a55 48%, #c98657 100%)',
+                                  }}
+                                />
                               )}
                               <span className="tnum absolute left-0 top-0 bg-bg/85 px-1 text-[9px] leading-4 text-dim">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span>
                               {sel && <span className="tnum absolute bottom-0 left-0 bg-amber px-1 text-[9px] font-semibold leading-4 text-bg">ACTIVE</span>}
@@ -426,8 +431,8 @@ export default function LeftStudioDrawer(props: Props) {
                     <button
                       type="button"
                       onClick={() => {
-                        setActivePreset('clean')
                         setS((p) => ({ ...defaultSettings(), exp: { ...p.exp } }))
+                        setActivePreset('clean')
                       }}
                       className="text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber"
                     >
