@@ -77,7 +77,9 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
   const stopped = new Promise<void>((res) => (rec.onstop = () => res()))
 
   const wasLoop = video.loop
+  const wasRate = video.playbackRate
   video.loop = false
+  video.playbackRate = 1
   video.pause()
   if (Math.abs(video.currentTime - startTime) > 0.02) {
     video.currentTime = startTime
@@ -112,11 +114,12 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
 
   video.pause()
   video.loop = wasLoop
-  if (!signal.aborted) await new Promise((r) => setTimeout(r, 200))
+  if (!signal.aborted) await new Promise((r) => setTimeout(r, 400))
   if (rec.state !== 'inactive') rec.stop()
   await stopped
   stream.getTracks().forEach((t) => t.stop())
 
+  video.playbackRate = wasRate
   if (signal.aborted) throw new DOMException('Export cancelled', 'AbortError')
   onProgress({ fraction: 1, elapsed: (performance.now() - t0) / 1000, eta: 0 })
   const blob = new Blob(chunks, { type: mime.split(';')[0] })

@@ -428,6 +428,11 @@ export function computeExportWindow(
   const videoClips = clips.filter((c) => c.type === 'video' && c.duration > 0)
   if (videoClips.length === 0) return { startTime: 0, endTime: safeDur }
 
+  // A single seeded main clip represents the source media. Do not accidentally
+  // shorten a full export because a later overlay/segment was added to the timeline.
+  const main = videoClips.find((c) => c.start <= 0.001 && c.duration >= safeDur - 0.25)
+  if (main) return { startTime: 0, endTime: safeDur }
+
   const minStart = Math.min(...videoClips.map((c) => Math.max(0, c.start)))
   const maxEnd = Math.max(...videoClips.map((c) => Math.min(safeDur, c.start + c.duration)))
   const startTime = Math.max(0, Math.min(safeDur - 0.1, minStart))
