@@ -324,9 +324,10 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       const now = (performance.now() - t0) / 1000
       const clps = clipsRef.current
       const tl = evaluateTimelineAt(clps, video.currentTime)
-      if (Math.abs(video.playbackRate - tl.playbackRate) > 0.01) {
+      const desiredRate = exportingRef.current ? 1 : tl.playbackRate
+      if (Math.abs(video.playbackRate - desiredRate) > 0.01) {
         try {
-          video.playbackRate = tl.playbackRate
+          video.playbackRate = desiredRate
         } catch {
           /* ignore unsupported rate */
         }
@@ -734,11 +735,13 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         return
       }
 
-      if (e.code === 'Space' && t.tagName === 'BUTTON') return
       if (e.code === 'Space') {
+        if (t.tagName === 'BUTTON' || t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') return
         e.preventDefault()
         togglePlay()
-      } else if (e.code === 'ArrowLeft' && t.tagName !== 'INPUT') {
+        return
+      }
+      if (e.code === 'ArrowLeft' && t.tagName !== 'INPUT') {
         e.preventDefault()
         seekBy(e.shiftKey ? -1 : -1 / 30)
       } else if (e.code === 'ArrowRight' && t.tagName !== 'INPUT') {

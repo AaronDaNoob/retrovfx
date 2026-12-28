@@ -64,6 +64,10 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
 
   audio.resume()
   const stream = canvas.captureStream(fps)
+  // Ask the canvas track for a frame before recording and keep the source
+  // video playing at 1x; the render loop will continue uploading every frame.
+  const canvasTrack = stream.getVideoTracks()[0] as (MediaStreamTrack & { requestFrame?: () => void }) | undefined
+  canvasTrack?.requestFrame?.()
   audio.dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t))
 
   const audioBps = Math.round(Math.min(128_000, Math.max(32_000, bitrateKbps * 1000 * 0.15)))
@@ -120,6 +124,7 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
       // requested boundary, not an early 30ms heuristic.
       if (signal.aborted) return finish()
       if (!fullSourceExport && video.currentTime >= endTime - 0.005) return finish()
+      canvasTrack?.requestFrame?.()
       id = window.setTimeout(tick, 50)
     }
     video.addEventListener('ended', onEnded, { once: true })
