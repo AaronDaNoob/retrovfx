@@ -9,7 +9,7 @@ import {
   type TimelineClip,
   type TransitionType,
 } from '../engine/timelineEngine'
-import { IconCopy, IconFilm, IconFx, IconImport, IconMagnet, IconMinus, IconPlus, IconRedo, IconSplit, IconText, IconTrash, IconUndo, IconVolume } from './icons'
+import { IconCopy, IconFilm, IconFx, IconImport, IconMagnet, IconMinus, IconPlus, IconRedo, IconSplit, IconText, IconTrash, IconUndo, IconWave } from './icons'
 import { Btn, IconBtn } from './ui'
 
 export type { Keyframe, KeyframeTarget, SpeedMode, TimelineClip, TransitionType }
@@ -23,6 +23,7 @@ interface TimelineProps {
   playing: boolean
   hasVideo: boolean
   thumbSrc: string | null
+  filmstripSrc?: string | null
   onSeek: (time: number) => void
   onImport: () => void
   onReplaceClips: (clips: TimelineClip[], recordHistory: boolean) => void
@@ -37,14 +38,17 @@ interface TimelineProps {
   onToggleSnap: () => void
 }
 
-const HEAD_W = 64
+const HEAD_W = 68
 const TRACKS = [
-  { idx: 0, label: 'V1', tag: 'Video', h: 44, Icon: IconFilm },
-  { idx: 1, label: 'FX', tag: 'Layer', h: 30, Icon: IconFx },
-  { idx: 2, label: 'T1', tag: 'Text', h: 30, Icon: IconText },
-  { idx: 3, label: 'A1', tag: 'Audio', h: 30, Icon: IconVolume },
+  { idx: 0, label: 'V1', tag: 'Video', h: 46, Icon: IconFilm, accent: 'border-l-ink/70' },
+  { idx: 1, label: 'FX', tag: 'Layer', h: 30, Icon: IconFx, accent: 'border-l-amber' },
+  { idx: 2, label: 'T1', tag: 'Text', h: 30, Icon: IconText, accent: 'border-l-dim' },
+  { idx: 3, label: 'A1', tag: 'Audio', h: 32, Icon: IconWave, accent: 'border-l-green' },
 ]
 const STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600]
+
+const WAVEFORM_SVG =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='%238ba987' fill-opacity='0.42'%3E%3Crect x='2' y='9' width='2' height='6' rx='1'/%3E%3Crect x='6' y='5' width='2' height='14' rx='1'/%3E%3Crect x='10' y='7' width='2' height='10' rx='1'/%3E%3Crect x='14' y='2' width='2' height='20' rx='1'/%3E%3Crect x='18' y='6' width='2' height='12' rx='1'/%3E%3Crect x='22' y='8' width='2' height='8' rx='1'/%3E%3Crect x='26' y='4' width='2' height='16' rx='1'/%3E%3Crect x='30' y='10' width='2' height='4' rx='1'/%3E%3Crect x='34' y='3' width='2' height='18' rx='1'/%3E%3Crect x='38' y='7' width='2' height='10' rx='1'/%3E%3Crect x='42' y='5' width='2' height='14' rx='1'/%3E%3Crect x='46' y='9' width='2' height='6' rx='1'/%3E%3C/g%3E%3C/svg%3E\")"
 
 function rulerLabel(t: number, step: number, span: number) {
   if (span >= 60 && step >= 1) return `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}`
@@ -54,13 +58,13 @@ function rulerLabel(t: number, step: number, span: number) {
 function clipTone(type: TimelineClip['type'], sel: boolean) {
   switch (type) {
     case 'effect':
-      return sel ? 'border-amber bg-amber/30' : 'border-amber/50 bg-amber/20 hover:border-amber'
+      return sel ? 'border-amber fx-stripe shadow-[0_0_0_1px_rgb(var(--c-amber))]' : 'border-amber/50 fx-stripe hover:border-amber'
     case 'text':
-      return sel ? 'border-amber bg-ink/20' : 'border-ink/40 bg-ink/10 hover:border-ink/70'
+      return sel ? 'border-amber bg-ink/20 shadow-[0_0_0_1px_rgb(var(--c-amber))]' : 'border-ink/40 bg-ink/10 hover:border-ink/70'
     case 'audio':
-      return sel ? 'border-amber bg-green/30' : 'border-green/50 bg-green/20 hover:border-green'
+      return sel ? 'border-amber bg-green/25 shadow-[0_0_0_1px_rgb(var(--c-amber))]' : 'border-green/50 bg-green/15 hover:border-green'
     default:
-      return sel ? 'border-amber bg-raised' : 'border-strong bg-raised hover:border-dim'
+      return sel ? 'border-amber bg-raised shadow-[0_0_0_1px_rgb(var(--c-amber))]' : 'border-strong bg-raised hover:border-dim'
   }
 }
 
@@ -73,6 +77,7 @@ export function Timeline({
   playing,
   hasVideo,
   thumbSrc,
+  filmstripSrc,
   onSeek,
   onImport,
   onReplaceClips,
@@ -88,6 +93,7 @@ export function Timeline({
 }: TimelineProps) {
   const [zoom, setZoom] = useState(1)
   const [laneW, setLaneW] = useState(0)
+  const [scrubbing, setScrubbing] = useState(false)
   const lanesRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const clipsLatestRef = useRef(clips)
@@ -127,9 +133,11 @@ export function Timeline({
 
   const startScrub = (e: ReactPointerEvent) => {
     e.preventDefault()
+    setScrubbing(true)
     seekFromX(e.clientX)
     const onMove = (ev: PointerEvent) => seekFromX(ev.clientX)
     const onUp = () => {
+      setScrubbing(false)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
     }
@@ -239,8 +247,8 @@ export function Timeline({
           <div className="sticky left-0 z-30 shrink-0 border-r border-line bg-panel" style={{ width: HEAD_W }}>
             <div className="tnum h-[22px] border-b border-line px-2 text-[9px] font-medium leading-[22px] text-dim">TIME</div>
             {TRACKS.map((tr) => (
-              <div key={tr.idx} className="flex items-center gap-1.5 border-b border-line px-2 text-dim last:border-b-0" style={{ height: tr.h }}>
-                <tr.Icon className="h-3 w-3 shrink-0" />
+              <div key={tr.idx} className={'flex items-center gap-1.5 border-b border-l-2 border-line px-2 text-dim last:border-b-0 ' + tr.accent} style={{ height: tr.h }}>
+                <tr.Icon className="h-3.5 w-3.5 shrink-0" />
                 <span className="tnum text-[10px] font-semibold text-ink">{tr.label}</span>
               </div>
             ))}
@@ -299,8 +307,10 @@ export function Timeline({
                       const widthPct = Math.max(0.8, Math.min(100 - leftPct, (clip.duration / timelineSpan) * 100))
                       const sel = selectedClipId === clip.id
                       const isVideo = clip.type === 'video'
+                      const isAudio = clip.type === 'audio'
+                      const strip = filmstripSrc || thumbSrc
                       const meta = [
-                        clip.type === 'audio' ? `vol ${Math.round((clip.volume ?? 1) * 100)}%` : '',
+                        isAudio ? `vol ${Math.round((clip.volume ?? 1) * 100)}%` : '',
                         clip.speedMode && clip.speedMode !== '1.0x' ? clip.speedMode : '',
                         clip.transition && clip.transition !== 'none' ? clip.transition : '',
                         clip.keyframes && clip.keyframes.length > 0 ? `${clip.keyframes.length}kf` : '',
@@ -319,11 +329,13 @@ export function Timeline({
                           style={{
                             left: `${leftPct}%`,
                             width: `${widthPct}%`,
-                            ...(isVideo && thumbSrc ? { backgroundImage: `url(${thumbSrc})`, backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x' } : null),
+                            ...(isVideo && strip ? { backgroundImage: `url(${strip})`, backgroundSize: 'auto 100%', backgroundRepeat: 'repeat-x' } : null),
+                            ...(isAudio ? { backgroundImage: WAVEFORM_SVG, backgroundPosition: 'left center', backgroundRepeat: 'repeat-x' } : null),
                           }}
-                          className={'group absolute inset-y-[3px] cursor-grab touch-none overflow-hidden border active:cursor-grabbing ' + clipTone(clip.type, sel)}
+                          className={'group absolute inset-y-[3px] cursor-grab touch-none overflow-hidden rounded-[3px] border active:cursor-grabbing ' + clipTone(clip.type, sel)}
                         >
-                          <div className={'absolute left-1 flex max-w-[calc(100%-10px)] items-center gap-1.5 px-1 ' + (isVideo ? 'top-0.5 bg-bg/85' : 'top-1/2 -translate-y-1/2')}>
+                          {isVideo && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-green/35" aria-hidden="true" />}
+                          <div className={'relative z-10 flex max-w-[calc(100%-10px)] items-center gap-1.5 rounded-sm px-1.5 ' + (isVideo ? 'ml-1 mt-0.5 w-fit bg-bg/90' : 'ml-1 top-1/2 -translate-y-1/2 bg-bg/75 w-fit')}>
                             <span className="truncate text-[10px] font-semibold leading-4">{clip.name}</span>
                             <span className="tnum shrink-0 text-[9px] leading-4 text-dim">{clip.duration.toFixed(1)}s</span>
                             {meta && <span className="tnum hidden shrink-0 text-[9px] leading-4 text-amber sm:inline">{meta}</span>}
@@ -333,15 +345,19 @@ export function Timeline({
                             aria-label={`Trim start of ${clip.name}`}
                             onPointerDown={(e) => startClipDrag(e, clip, 'trim-start')}
                             title="Drag to trim start"
-                            className={'absolute inset-y-0 left-0 w-1.5 cursor-ew-resize hover:bg-amber ' + (sel ? 'bg-amber' : 'bg-transparent group-hover:bg-amber/50')}
-                          />
+                            className={'absolute inset-y-0 left-0 z-20 flex w-2 cursor-ew-resize items-center justify-center transition-colors hover:bg-amber ' + (sel ? 'bg-amber' : 'bg-transparent group-hover:bg-amber/50')}
+                          >
+                            <span className={'h-3 w-px ' + (sel ? 'bg-bg' : 'bg-transparent group-hover:bg-bg')} />
+                          </div>
                           <div
                             role="separator"
                             aria-label={`Trim end of ${clip.name}`}
                             onPointerDown={(e) => startClipDrag(e, clip, 'trim-end')}
                             title="Drag to trim end"
-                            className={'absolute inset-y-0 right-0 w-1.5 cursor-ew-resize hover:bg-amber ' + (sel ? 'bg-amber' : 'bg-transparent group-hover:bg-amber/50')}
-                          />
+                            className={'absolute inset-y-0 right-0 z-20 flex w-2 cursor-ew-resize items-center justify-center transition-colors hover:bg-amber ' + (sel ? 'bg-amber' : 'bg-transparent group-hover:bg-amber/50')}
+                          >
+                            <span className={'h-3 w-px ' + (sel ? 'bg-bg' : 'bg-transparent group-hover:bg-bg')} />
+                          </div>
                         </div>
                       )
                     })}
@@ -351,8 +367,13 @@ export function Timeline({
 
               {/* one playhead across ruler + every track */}
               <div className="pointer-events-none absolute inset-y-0 z-20" style={{ left: `${playheadPct}%` }}>
-                <div className="absolute inset-y-0 left-0 w-px bg-amber" />
+                <div className="absolute inset-y-0 left-0 w-px bg-amber shadow-[0_0_8px_rgb(var(--c-amber)/0.55)]" />
                 <div className="absolute -left-[5px] top-0 h-[11px] w-[11px] bg-amber [clip-path:polygon(0_0,100%_0,100%_55%,50%_100%,0_55%)]" />
+                {scrubbing && (
+                  <span className="tnum absolute -top-5 left-0 -translate-x-1/2 rounded bg-amber px-1.5 py-px text-[9px] font-bold text-bg shadow">
+                    {fmtTime(currentTime)}
+                  </span>
+                )}
               </div>
             </div>
           </div>

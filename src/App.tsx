@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKe
 import Inspector, { type InspectorTab } from './components/Inspector'
 import LeftStudioDrawer, { type StudioTab } from './components/LeftStudioDrawer'
 import {
+  BrandMark,
   IconCamera,
   IconCompare,
   IconExport,
+  IconFilm,
   IconHelp,
   IconImport,
   IconLoop,
@@ -12,8 +14,10 @@ import {
   IconPanel,
   IconPause,
   IconPlay,
+  IconRedo,
   IconStepBack,
   IconStepFwd,
+  IconUndo,
   IconVolume,
 } from './components/icons'
 import { Timeline, type TimelineClip } from './components/Timeline'
@@ -175,8 +179,10 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
   const [muted, setMuted] = useState(false)
   const [lutInfo, setLutInfo] = useState<string | null>(null)
   const [thumbSrc, setThumbSrc] = useState<string | null>(null)
+  const [filmstripSrc, setFilmstripSrc] = useState<string | null>(null)
   const [lookThumbs, setLookThumbs] = useState<Record<string, string>>({})
   const defaultThumbsRef = useRef<Record<string, string> | null>(null)
+  const stripGenRef = useRef(0)
   const [timelineTime, setTimelineTime] = useState(0)
   const [split, setSplit] = useState({ on: false, pos: 0.5 })
   const splitRef = useRef(split)
@@ -468,6 +474,47 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         }
         // every look rendered through the real shader on this footage
         setLookThumbs(renderLookThumbs(v))
+
+        // sample 6 evenly spaced frames on a detached element for a real V1 filmstrip
+        const genId = ++stripGenRef.current
+        if (isFinite(v.duration) && v.duration > 0.5 && v.currentSrc) {
+          const probe = document.createElement('video')
+          probe.muted = true
+          probe.playsInline = true
+          probe.preload = 'auto'
+          probe.src = v.currentSrc
+          const fw = 84
+          const fh = 48
+          const frames = 6
+          const fc = document.createElement('canvas')
+          fc.width = fw * frames
+          fc.height = fh
+          const fctx = fc.getContext('2d')
+          const runStrip = async () => {
+            if (!fctx) return
+            await new Promise<void>((res) => {
+              if (probe.readyState >= 2) res()
+              else probe.addEventListener('loadeddata', () => res(), { once: true })
+            })
+            for (let i = 0; i < frames; i++) {
+              if (stripGenRef.current !== genId) break
+              const t = (v.duration * (i + 0.5)) / frames
+              await new Promise<void>((res) => {
+                const timer = window.setTimeout(res, 600)
+                probe.addEventListener('seeked', () => { window.clearTimeout(timer); res() }, { once: true })
+                try { probe.currentTime = t } catch { window.clearTimeout(timer); res() }
+              })
+              if (stripGenRef.current !== genId) break
+              try { fctx.drawImage(probe, i * fw, 0, fw, fh) } catch { /* ignore */ }
+            }
+            if (stripGenRef.current === genId) {
+              try { setFilmstripSrc(fc.toDataURL('image/jpeg', 0.72)) } catch { /* ignore */ }
+            }
+            probe.removeAttribute('src')
+            probe.load()
+          }
+          void runStrip()
+        }
       }
       const onMeta = () => {
         v.removeEventListener('loadedmetadata', onMeta)
@@ -480,6 +527,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           setFileName('')
           return
         }
+        setThumbSrc(null)
+        setFilmstripSrc(null)
         setSrc({ w: v.videoWidth, h: v.videoHeight })
         setDuration(v.duration)
         setFileName(name)
@@ -541,7 +590,9 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     setFileName('')
     setDuration(0)
     setTimelineTime(0)
+    stripGenRef.current++
     setThumbSrc(null)
+    setFilmstripSrc(null)
     setLookThumbs(defaultThumbsRef.current ?? {})
     setSelectedClipId(null)
     setHistory((h) => createHistory({ ...h.present, clips: [] }))
@@ -820,14 +871,20 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           type="button"
           onClick={onHome}
           disabled={exporting}
-          className="lab-brand flex items-center gap-2 disabled:opacity-50"
+          className="lab-brand flex items-center gap-2 rounded px-1 py-1 text-ink transition-colors hover:text-amber disabled:opacity-50"
           aria-label="Back to home page"
           title="Back to home"
         >
+          <BrandMark className="h-[18px] w-[18px] shrink-0" />
           <span className="lab-wordmark whitespace-nowrap">RetroVFX</span>
         </button>
         <span className="hidden h-5 w-px bg-line sm:block" />
-        <span className="tnum hidden min-w-0 max-w-[240px] truncate text-[11px] text-dim sm:block" title={fileName}>
+        <div className="hidden items-center gap-0.5 sm:flex">
+          <IconBtn title="Undo (Ctrl+Z)" onClick={undo} disabled={!canUndoHistory(history)}><IconUndo /></IconBtn>
+          <IconBtn title="Redo (Ctrl+Y)" onClick={redo} disabled={!canRedoHistory(history)}><IconRedo /></IconBtn>
+        </div>
+        <span className="hidden h-5 w-px bg-line sm:block" />
+        <span className="tnum hidden min-w-0 max-w-[220px] truncate rounded border border-line/60 bg-bg/70 px-2 py-0.5 text-[11px] text-dim sm:block" title={fileName}>
           {hasVideo ? fileName || 'Project' : 'Untitled project'}
         </span>
 
@@ -837,7 +894,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           <div className="editor-metrics hidden xl:flex">
             <VisitorCount />
           </div>
-          <span className="lab-status hidden items-center gap-1.5 border border-line/60 bg-bg/70 px-2 py-0.5 md:flex">
+          <span className="lab-status hidden items-center gap-1.5 rounded border border-line/60 bg-bg/70 px-2 py-0.5 md:flex">
             <i className="status-dot" />
             {hasVideo ? `${activeEffectCount} FX` : 'Ready'}
           </span>
@@ -856,7 +913,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         <Btn onClick={() => fileRef.current?.click()} disabled={exporting} className="hidden sm:inline-flex">
           <IconImport /> {hasVideo ? 'Replace' : 'Import'}
         </Btn>
-        <Btn primary onClick={startExport} disabled={!hasVideo || exporting}>
+        <Btn primary onClick={startExport} disabled={!hasVideo || exporting} className="shadow-[0_0_14px_rgb(var(--c-amber)/0.22)]">
           <IconExport /> Export
         </Btn>
 
@@ -987,25 +1044,31 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
             </div>
 
             {!hasVideo && (
-              <div className="absolute inset-0 flex items-center justify-center p-4">
+              <div className="relative flex h-full w-full items-center justify-center p-4">
+                {/* subtle viewfinder corners */}
+                <span aria-hidden="true" className="pointer-events-none absolute left-4 top-4 h-4 w-4 border-l border-t border-line/70" />
+                <span aria-hidden="true" className="pointer-events-none absolute right-4 top-4 h-4 w-4 border-r border-t border-line/70" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-4 left-4 h-4 w-4 border-b border-l border-line/70" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-4 right-4 h-4 w-4 border-b border-r border-line/70" />
+
                 <div
                   className={
-                    'flex w-full max-w-[420px] flex-col items-center gap-3.5 border border-dashed px-6 py-9 text-center ' +
-                    (dragging ? 'border-amber bg-raised' : 'border-strong bg-panel')
+                    'flex w-full max-w-[420px] flex-col items-center gap-3.5 rounded-lg border border-dashed px-6 py-9 text-center transition-colors ' +
+                    (dragging ? 'border-amber bg-raised' : 'border-strong bg-panel/90')
                   }
                 >
-                  <span className="flex h-11 w-11 items-center justify-center border border-line text-amber">
-                    <IconImport className="h-5 w-5" />
+                  <span className="flex h-12 w-12 items-center justify-center rounded-lg border border-line bg-bg text-amber shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                    <IconFilm className="h-6 w-6" />
                   </span>
                   <div className="text-[13px] font-semibold uppercase tracking-[0.12em]">Drop a video here</div>
-                  <div className="tnum text-[11px] text-dim">.mp4 &nbsp; .mov &nbsp; .m4v &nbsp; .webm · up to {fmtBytes(MAX_BYTES)}</div>
+                  <div className="tnum text-[11px] text-dim">.mp4 · .mov · .m4v · .webm · up to {fmtBytes(MAX_BYTES)}</div>
                   <div className="flex flex-wrap justify-center gap-2">
                     <Btn primary onClick={() => fileRef.current?.click()}>Browse files</Btn>
                     <Btn onClick={loadSample}>Load sample clip</Btn>
                   </div>
-                  <p className="max-w-[320px] text-[10px] leading-4 text-faint">Your video is processed in this browser and never uploaded.</p>
-                  {message && <p role="alert" className="max-w-[360px] border border-line bg-bg px-2 py-1 text-[11px] leading-4 text-amber">{message}</p>}
-                  {glError && <p className="max-w-[360px] border border-line bg-bg px-2 py-1 text-[11px] leading-4 text-amber">{glError}</p>}
+                  <p className="max-w-[320px] text-[10px] leading-4 text-faint">Processed locally in WebGL2. Nothing is uploaded.</p>
+                  {message && <p role="alert" className="max-w-[360px] rounded border border-line bg-bg px-2.5 py-1 text-[11px] leading-4 text-amber">{message}</p>}
+                  {glError && <p className="max-w-[360px] rounded border border-line bg-bg px-2.5 py-1 text-[11px] leading-4 text-amber">{glError}</p>}
                 </div>
               </div>
             )}
@@ -1097,6 +1160,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         playing={playing}
         hasVideo={hasVideo}
         thumbSrc={thumbSrc}
+        filmstripSrc={filmstripSrc}
         onSeek={seekTo}
         onImport={() => fileRef.current?.click()}
         onReplaceClips={(next, record) => updateClips(() => next, record)}
@@ -1150,17 +1214,20 @@ function Transport(props: {
         <span className="text-ink">{fmtTime(props.time)}</span> <span className="text-faint">/</span> <span className="text-dim">{fmtTime(props.duration)}</span>
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5">
         <IconBtn title="Previous frame (←)" onClick={() => props.onStep(-1 / 30)} disabled={dis}><IconStepBack /></IconBtn>
-        <IconBtn title="Play / pause (Space)" primary onClick={props.onToggle} disabled={dis} className="h-8 w-10">
+        <IconBtn title="Play / pause (Space)" primary onClick={props.onToggle} disabled={dis} className="h-8 w-11 rounded-lg shadow-[0_0_16px_rgb(var(--c-amber)/0.25)]">
           {props.playing ? <IconPause className="h-4 w-4" /> : <IconPlay className="h-4 w-4" />}
         </IconBtn>
         <IconBtn title="Next frame (→)" onClick={() => props.onStep(1 / 30)} disabled={dis}><IconStepFwd /></IconBtn>
       </div>
 
-      <div className="flex items-center justify-end gap-1">
+      <div className="flex items-center justify-end gap-1.5">
         <IconBtn title="Loop playback" active={props.loop} onClick={props.onLoop} disabled={dis}><IconLoop /></IconBtn>
-        <IconBtn title="Before / after compare" active={props.split} onClick={props.onSplit} disabled={dis}><IconCompare /></IconBtn>
+        <Btn title="Before / after compare" active={props.split} onClick={props.onSplit} disabled={dis} className="h-7 px-2 text-[10px]">
+          <IconCompare className="h-3.5 w-3.5" />
+          <span className="hidden md:inline">Compare</span>
+        </Btn>
         <span className="mx-1 hidden h-4 w-px bg-line sm:block" />
         <IconBtn title={silent ? 'Unmute preview' : 'Mute preview (export keeps audio)'} onClick={props.onMute}>
           {silent ? <IconMute /> : <IconVolume />}

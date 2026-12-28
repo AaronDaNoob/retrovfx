@@ -10,7 +10,7 @@
     "test": "node --test tests/timeline.test.mjs"
   },
   "dependencies": {
-    "lucide-react": "^1.96.0",
+    "@phosphor-icons/react": "^2.1.10",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

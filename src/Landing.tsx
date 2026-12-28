@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { BrandMark, IconArrowOut } from './components/icons'
 
 const SUPABASE_URL = 'https://bhjmpdzuhlzacrnebbwr.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_YP6a0URy0mEM5Mo9GPEC8g_D0lA3LF-'
@@ -177,7 +177,7 @@ function HeroPreview({ presetId }: { presetId: string }) {
   }, [])
 
   return (
-    <div className="relative aspect-video w-full border border-line bg-black grain">
+    <div className="relative aspect-video w-full overflow-hidden rounded border border-line bg-black grain">
       <video ref={videoRef} src={SAMPLE} className="hidden" muted loop playsInline preload="auto" />
       <canvas ref={canvasRef} className="block h-full w-full" aria-label="Live shader preview of the sample clip" role="img" />
       {state !== 'ready' && (
@@ -192,7 +192,7 @@ function HeroPreview({ presetId }: { presetId: string }) {
           )}
         </div>
       )}
-      <span className="tnum absolute left-2 top-2 border border-line bg-bg/90 px-1.5 py-0.5 text-[10px] text-dim">
+      <span className="tnum absolute left-2 top-2 rounded-sm border border-line bg-bg/90 px-1.5 py-0.5 text-[10px] text-dim">
         <span className="blink mr-1 text-amber">●</span>LIVE · WEBGL2
       </span>
     </div>
@@ -271,16 +271,17 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
       <header className="site-header sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur-sm">
         <div className="mx-auto flex h-full max-w-[1200px] items-center gap-6 px-5">
           <div className="flex items-center gap-2">
+            <BrandMark className="h-[18px] w-[18px] shrink-0 text-ink" />
             <span className="site-wordmark whitespace-nowrap">RetroVFX</span>
           </div>
           <nav className="ml-4 hidden items-center gap-5 text-[12px] text-dim md:flex" aria-label="Sections">
             {[['effects', 'Looks'], ['how', 'How it works'], ['formats', 'Formats'], ['faq', 'FAQ']].map(([id, label]) => (
               <button key={id} type="button" onClick={() => go(id)} className="nav-link hover:text-ink">{label}</button>
             ))}
-            <button type="button" onClick={() => onOpenLab()} className="nav-link nav-labs inline-flex items-center gap-1 text-amber">Labs <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></button>
+            <button type="button" onClick={() => onOpenLab()} className="nav-link nav-labs inline-flex items-center gap-1 text-amber">Labs <IconArrowOut className="h-3.5 w-3.5" /></button>
           </nav>
           <div className="flex-1" />
-          <button type="button" onClick={() => onOpenLab()} className="inline-flex h-8 items-center border border-amber bg-amber px-4 text-[11px] font-bold uppercase tracking-[0.08em] text-bg hover:brightness-110">
+          <button type="button" onClick={() => onOpenLab()} className="inline-flex h-8 items-center rounded border border-amber bg-amber px-4 text-[11px] font-bold uppercase tracking-[0.08em] text-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:brightness-110">
             Open the lab
           </button>
         </div>
@@ -297,10 +298,10 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
                  Pick a look, push it too far, pull it back. RetroVFX runs the picture locally in your browser, so you can make something that feels found instead of factory-fresh.
                </p>
               <div className="mt-7 flex flex-wrap gap-3">
-                <button type="button" onClick={() => onOpenLab(heroPreset)} className="inline-flex h-10 items-center border border-amber bg-amber px-5 text-[12px] font-bold uppercase tracking-[0.08em] text-bg hover:brightness-110">
+                <button type="button" onClick={() => onOpenLab(heroPreset)} className="inline-flex h-10 items-center rounded border border-amber bg-amber px-5 text-[12px] font-bold uppercase tracking-[0.08em] text-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:brightness-110">
                   Open the lab
                 </button>
-                <button type="button" onClick={() => go('effects')} className="inline-flex h-10 items-center border border-line bg-raised px-5 text-[12px] font-semibold uppercase tracking-[0.08em] hover:border-faint">
+                <button type="button" onClick={() => go('effects')} className="inline-flex h-10 items-center rounded border border-line bg-raised px-5 text-[12px] font-semibold uppercase tracking-[0.08em] hover:border-strong">
                    See the looks
                 </button>
               </div>
@@ -308,14 +309,14 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
             </div>
             <div>
               <HeroPreview presetId={heroPreset} />
-              <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label="Preview look">
+              <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Preview look">
                 {heroList.map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     aria-pressed={heroPreset === p.id}
                     onClick={() => setHeroPreset(p.id)}
-                    className={'h-7 border px-2.5 text-[11px] ' + (heroPreset === p.id ? 'border-amber bg-raised text-amber' : 'border-line text-dim hover:text-ink')}
+                    className={'h-7 rounded border px-2.5 text-[11px] transition-colors ' + (heroPreset === p.id ? 'border-amber bg-raised text-amber' : 'border-line text-dim hover:border-strong hover:text-ink')}
                   >
                     {p.label}
                   </button>
@@ -329,22 +330,22 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         <section id="effects" className="scroll-mt-14 border-b border-line">
           <div className="mx-auto max-w-[1200px] px-4 py-14">
              <SectionHead kicker="01" title="Looks" sub="A few starting points. There are more inside the lab, plus the controls to make your own." />
-            <ul className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-8 grid gap-px rounded border border-line bg-line overflow-hidden sm:grid-cols-2 lg:grid-cols-3">
               {heroList.map((p) => (
-                <li key={p.id} className="flex flex-col bg-panel">
-                  <div className="relative aspect-video bg-black grain">
+                <li key={p.id} className="group flex flex-col bg-panel">
+                  <div className="relative aspect-video overflow-hidden bg-black grain">
                     {thumbs[p.id] ? (
-                      <img src={thumbs[p.id]} alt={`${p.label} applied to the sample clip`} className="h-full w-full object-cover" width={480} height={270} />
+                      <img src={thumbs[p.id]} alt={`${p.label} applied to the sample clip`} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" width={480} height={270} />
                     ) : (
                       <div className="flex h-full items-center justify-center"><span className="tape-load block h-1 w-24" /></div>
                     )}
-                    <span className="tnum absolute left-2 top-2 border border-line bg-bg/90 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] text-dim">{CATEGORY[p.id] ?? 'Look'}</span>
+                    <span className="tnum absolute left-2 top-2 rounded-sm border border-line bg-bg/90 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.08em] text-dim">{CATEGORY[p.id] ?? 'Look'}</span>
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-4">
                     <h3 className="text-[13px] font-semibold">{p.label}</h3>
                     <p className="flex-1 text-[12px] leading-5 text-dim">{DESCRIPTION[p.id] ?? p.note}</p>
-                     <button type="button" onClick={() => onOpenLab(p.id)} className="mt-1 inline-flex h-8 w-fit items-center border border-line bg-raised px-3 text-[11px] font-semibold uppercase tracking-[0.06em] hover:border-amber hover:text-amber">
-                       Try it in the lab
+                     <button type="button" onClick={() => onOpenLab(p.id)} className="mt-1 inline-flex h-8 w-fit items-center gap-1.5 rounded border border-line bg-raised px-3 text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors hover:border-amber hover:text-amber">
+                       Try it in the lab <IconArrowOut className="h-3 w-3" />
                      </button>
                   </div>
                 </li>
@@ -422,7 +423,10 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
 
       <footer className="bg-panel">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-[11px] text-dim">
-          <span className="font-bold tracking-[0.14em] text-ink">RetroVFX</span>
+          <span className="inline-flex items-center gap-2 font-bold tracking-[0.14em] text-ink">
+            <BrandMark className="h-4 w-4 shrink-0" />
+            RetroVFX
+          </span>
           <button type="button" onClick={() => go('effects')} className="hover:text-ink">Looks</button>
           <button type="button" onClick={() => go('how')} className="hover:text-ink">How it works</button>
           <button type="button" onClick={() => go('formats')} className="hover:text-ink">Formats</button>

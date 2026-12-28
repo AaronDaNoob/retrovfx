@@ -14,12 +14,35 @@ import {
   IconMute,
   IconPlus,
   IconSearch,
+  IconSparkle,
   IconText,
   IconVolume,
+  IconWave,
 } from './icons'
 import { Btn, Group, IconBtn, Slider, Toggle } from './ui'
 
 export type StudioTab = 'media' | 'filters' | 'effects' | 'text' | 'audio'
+type LookCat = 'all' | 'vhs' | 'crt' | 'film' | 'glitch' | 'cam'
+
+const LOOK_CATS: { id: LookCat; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'vhs', label: 'VHS' },
+  { id: 'crt', label: 'CRT' },
+  { id: 'film', label: 'Film' },
+  { id: 'glitch', label: 'Glitch' },
+  { id: 'cam', label: 'Cam' },
+]
+
+function matchLookCat(p: (typeof PRESETS)[number], cat: LookCat): boolean {
+  if (cat === 'all') return true
+  const hay = `${p.id} ${p.label} ${p.note}`.toLowerCase()
+  if (cat === 'vhs') return /vhs|tape|cassette|vcr|betamax|quadra/.test(hay)
+  if (cat === 'crt') return /crt|ntsc|scanline|arcade|broadcast|monitor|space/.test(hay)
+  if (cat === 'film') return /super8|super-8|16mm|film|noir|warm|mono|newsreel|velvet/.test(hay)
+  if (cat === 'glitch') return /glitch|cyber|psychedelic|acid|prism|holographic|thermal|static|eclipse|solar/.test(hay)
+  if (cat === 'cam') return /hi8|minidv|camcorder|webcam|surveillance|night|blue-hour/.test(hay)
+  return true
+}
 
 interface SavedPreset {
   id: string
@@ -61,7 +84,7 @@ const TABS: { id: StudioTab; label: string; Icon: (p: { className?: string }) =>
   { id: 'filters', label: 'Looks', Icon: IconLooks },
   { id: 'effects', label: 'Tweak', Icon: IconFx },
   { id: 'text', label: 'Titles', Icon: IconText },
-  { id: 'audio', label: 'Sound', Icon: IconVolume },
+  { id: 'audio', label: 'Sound', Icon: IconWave },
 ]
 
 interface Props {
@@ -105,6 +128,7 @@ export default function LeftStudioDrawer(props: Props) {
   } = props
 
   const [presetQuery, setPresetQuery] = useState('')
+  const [lookCat, setLookCat] = useState<LookCat>('all')
   const [saved, setSaved] = useState<SavedPreset[]>(loadSaved)
   const [saveName, setSaveName] = useState('')
   const [saveNote, setSaveNote] = useState<string | null>(null)
@@ -172,7 +196,10 @@ export default function LeftStudioDrawer(props: Props) {
   }
 
   const q = presetQuery.trim().toLowerCase()
-  const filteredPresets = PRESETS.filter((p) => !q || p.label.toLowerCase().includes(q) || p.note.toLowerCase().includes(q) || p.id.toLowerCase().includes(q))
+  const filteredPresets = PRESETS.filter((p) => {
+    if (!matchLookCat(p, lookCat)) return false
+    return !q || p.label.toLowerCase().includes(q) || p.note.toLowerCase().includes(q) || p.id.toLowerCase().includes(q)
+  })
   const o = s.osd
   const activeTabDef = TABS.find((t) => t.id === activeTab)!
 
@@ -312,7 +339,28 @@ export default function LeftStudioDrawer(props: Props) {
                       aria-label="Search looks"
                     />
                   </label>
-                  {!hasVideo && <p className="mt-2 text-[10px] leading-4 text-faint">Showing sample card previews. Drop a clip to preview every look on your footage.</p>}
+                  <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label="Filter looks by category">
+                    {LOOK_CATS.map((cat) => {
+                      const activeCat = lookCat === cat.id
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          aria-pressed={activeCat}
+                          onClick={() => setLookCat(cat.id)}
+                          className={
+                            'tnum rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] transition-colors ' +
+                            (activeCat
+                              ? 'border-amber bg-amber/15 text-amber'
+                              : 'border-line bg-bg text-dim hover:border-strong hover:text-ink')
+                          }
+                        >
+                          {cat.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {!hasVideo && <p className="mt-2 text-[10px] leading-4 text-faint">Sample previews shown. Drop a video to preview on your footage.</p>}
                 </Group>
 
                 <Group title={`Looks (${filteredPresets.length})`}>
@@ -322,7 +370,7 @@ export default function LeftStudioDrawer(props: Props) {
                       const sel = activePreset === p.id
                       const thumb = lookThumbs[p.id]
                       return (
-                        <div key={p.id} className={'relative border ' + (sel ? 'border-amber bg-raised' : 'border-line bg-bg hover:border-strong')}>
+                        <div key={p.id} className={'group relative overflow-hidden rounded border transition-colors ' + (sel ? 'border-amber bg-raised' : 'border-line bg-bg hover:border-strong')}>
                           <button
                             type="button"
                             aria-pressed={sel}
@@ -334,7 +382,7 @@ export default function LeftStudioDrawer(props: Props) {
                           >
                             <span className="relative block aspect-video w-full overflow-hidden bg-stage">
                               {thumb ? (
-                                <img src={thumb} alt="" className="h-full w-full object-cover" />
+                                <img src={thumb} alt="" className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.04]" />
                               ) : (
                                 <span
                                   className="block h-full w-full"
@@ -343,8 +391,9 @@ export default function LeftStudioDrawer(props: Props) {
                                   }}
                                 />
                               )}
-                              <span className="tnum absolute left-0 top-0 bg-bg/85 px-1 text-[9px] leading-4 text-dim">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span>
-                              {sel && <span className="tnum absolute bottom-0 left-0 bg-amber px-1 text-[9px] font-semibold leading-4 text-bg">ACTIVE</span>}
+                              <span className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-black/70 to-transparent" />
+                              <span className="tnum absolute left-1 top-1 rounded-sm bg-bg/85 px-1 text-[9px] leading-4 text-dim">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span>
+                              {sel && <span className="tnum absolute bottom-1 left-1 rounded-sm bg-amber px-1 text-[9px] font-semibold leading-4 text-bg">ACTIVE</span>}
                             </span>
                             <span className="block px-1.5 pb-1.5 pt-1">
                               <span className={'block truncate text-[11px] font-medium ' + (sel ? 'text-amber' : 'text-ink')}>{p.label}</span>
@@ -368,7 +417,7 @@ export default function LeftStudioDrawer(props: Props) {
                                   transition: 'none',
                                 })
                               }
-                              className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center border border-line bg-bg/85 text-ink hover:border-amber hover:text-amber"
+                              className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-sm border border-line bg-bg/90 text-ink transition-colors hover:border-amber hover:text-amber"
                             >
                               <IconPlus className="h-3 w-3" />
                             </button>
@@ -377,7 +426,7 @@ export default function LeftStudioDrawer(props: Props) {
                       )
                     })}
                   </div>
-                  <p className="mt-2 text-[10px] leading-4 text-faint">Click to apply to the whole video. Use + to place it as an FX layer on the timeline.</p>
+                  <p className="mt-2 text-[10px] leading-4 text-faint">Click to apply to the whole video. Use + to drop it onto the FX track.</p>
                 </Group>
 
                 <Group title="My looks">
@@ -442,13 +491,21 @@ export default function LeftStudioDrawer(props: Props) {
                     </button>
                   }
                 >
-                  <ul className="space-y-1">
+                  <ul className="space-y-1.5">
                     {EFFECTS.map((fx) => {
                       const on = s.enabled[fx.id]
                       return (
-                        <li key={fx.id} className={'border ' + (on ? 'border-amber/60 bg-raised' : 'border-line bg-bg')}>
-                          <div className="px-2 py-1">
+                        <li key={fx.id} className={'rounded border transition-colors ' + (on ? 'border-amber/60 bg-raised' : 'border-line bg-bg hover:border-strong')}>
+                          <div className="px-2.5 py-1.5">
                             <Toggle bold on={on} label={fx.label} onChange={(v) => edit((p) => ({ ...p, enabled: { ...p.enabled, [fx.id]: v } }))} />
+                            <div className="mt-0.5 flex items-center justify-between text-[9px] text-faint">
+                              <span className="tnum">{fx.sliders.length} {fx.sliders.length === 1 ? 'control' : 'controls'}</span>
+                              {on && (
+                                <button type="button" onClick={onEditParams} className="inline-flex items-center gap-0.5 font-semibold uppercase tracking-[0.06em] text-amber hover:underline">
+                                  <IconSparkle className="h-2.5 w-2.5" /> Tune
+                                </button>
+                              )}
+                            </div>
                           </div>
                         </li>
                       )
@@ -551,6 +608,28 @@ export default function LeftStudioDrawer(props: Props) {
             {activeTab === 'audio' && (
               <div>
                 <Group title="Preview monitor">
+                  <div className="mb-2 rounded border border-line bg-bg p-2">
+                    <div className="mb-1.5 flex items-center justify-between text-[9px] uppercase tracking-[0.08em] text-dim">
+                      <span>Output bus</span>
+                      <span className="tnum text-ink">{muted || volume === 0 ? 'SILENT' : `${Math.round(volume * 100)}%`}</span>
+                    </div>
+                    <div className="grid grid-cols-16 gap-0.5" style={{ gridTemplateColumns: 'repeat(16, minmax(0, 1fr))' }} aria-hidden="true">
+                      {Array.from({ length: 16 }, (_, i) => {
+                        const lvl = muted ? 0 : Math.round(volume * 16)
+                        const lit = i < lvl
+                        const hot = i >= 13
+                        return (
+                          <span
+                            key={i}
+                            className={
+                              'h-2 rounded-[1px] transition-colors ' +
+                              (lit ? (hot ? 'bg-amber' : 'bg-green') : 'bg-raised')
+                            }
+                          />
+                        )
+                      })}
+                    </div>
+                  </div>
                   <Slider
                     def={{ key: 'masterVol', label: 'Preview volume', min: 0, max: 1, step: 0.01, def: 1 }}
                     value={muted ? 0 : volume}

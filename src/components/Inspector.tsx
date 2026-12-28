@@ -202,7 +202,7 @@ export default function Inspector(props: Props) {
                 </p>
               )}
               {activeFx.map((fx) => (
-                <div key={fx.id} className="mb-2 border border-line bg-bg px-2 pb-1 pt-1 last:mb-0">
+                <div key={fx.id} className="mb-2 rounded border border-line border-l-2 border-l-amber bg-bg px-2.5 pb-1.5 pt-1 last:mb-0">
                   <div className="flex items-center gap-1">
                     <div className="min-w-0 flex-1">
                       <Toggle bold on label={fx.label} onChange={(v) => edit((p) => ({ ...p, enabled: { ...p.enabled, [fx.id]: v } }))} />
@@ -381,21 +381,33 @@ function ClipTab({
           </Row>
 
           {/* graph: line and dots share one coordinate system */}
-          <div className="relative mt-1 h-16 border border-line bg-bg">
+          <div className="relative mt-1 h-16 overflow-hidden rounded border border-line bg-bg">
             <div className="absolute inset-2">
               <svg className="h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="kfFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="rgb(var(--c-amber))" stopOpacity="0.28" />
+                    <stop offset="100%" stopColor="rgb(var(--c-amber))" stopOpacity="0.02" />
+                  </linearGradient>
+                </defs>
                 {[0, 50, 100].map((y) => (
                   <line key={y} x1="0" x2="100" y1={y} y2={y} strokeWidth="1" vectorEffect="non-scaling-stroke" style={{ stroke: 'var(--border)' }} />
                 ))}
-                <line x1={(localTime / dur) * 100} x2={(localTime / dur) * 100} y1="0" y2="100" strokeWidth="1" vectorEffect="non-scaling-stroke" style={{ stroke: 'var(--text)', opacity: 0.5 }} />
+                <line x1={(localTime / dur) * 100} x2={(localTime / dur) * 100} y1="0" y2="100" strokeWidth="1" vectorEffect="non-scaling-stroke" style={{ stroke: 'var(--text)', opacity: 0.45 }} />
                 {kfs.length > 1 && (
-                  <polyline
-                    fill="none"
-                    strokeWidth="1.5"
-                    vectorEffect="non-scaling-stroke"
-                    style={{ stroke: 'var(--amber)' }}
-                    points={kfs.map((k) => `${(k.time / dur) * 100},${(1 - k.value) * 100}`).join(' ')}
-                  />
+                  <>
+                    <polygon
+                      fill="url(#kfFill)"
+                      points={`${(kfs[0].time / dur) * 100},100 ${kfs.map((k) => `${(k.time / dur) * 100},${(1 - k.value) * 100}`).join(' ')} ${(kfs[kfs.length - 1].time / dur) * 100},100`}
+                    />
+                    <polyline
+                      fill="none"
+                      strokeWidth="1.75"
+                      vectorEffect="non-scaling-stroke"
+                      style={{ stroke: 'var(--amber)' }}
+                      points={kfs.map((k) => `${(k.time / dur) * 100},${(1 - k.value) * 100}`).join(' ')}
+                    />
+                  </>
                 )}
               </svg>
               {kfs.map((kf) => (
@@ -406,7 +418,7 @@ function ClipTab({
                   aria-label={`Remove keyframe at ${kf.time} seconds`}
                   onClick={() => up({ keyframes: (clip.keyframes ?? []).filter((k) => k.id !== kf.id) })}
                   style={{ left: `${(kf.time / dur) * 100}%`, top: `${(1 - kf.value) * 100}%` }}
-                  className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 border border-ink bg-amber hover:scale-125"
+                  className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px] border border-ink bg-amber shadow-sm transition-transform hover:scale-125"
                 />
               ))}
             </div>

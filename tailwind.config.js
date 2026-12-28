@@ -6,7 +6,7 @@ const c = (name) => `rgb(var(--c-${name}) / <alpha-value>)`
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
-    borderRadius: { none: '0', DEFAULT: '2px', sm: '2px', md: '2px', lg: '2px', full: '9999px' },
+    borderRadius: { none: '0', DEFAULT: '4px', sm: '3px', md: '4px', lg: '6px', full: '9999px' },
     extend: {
       colors: {
         stage: c('stage'),
