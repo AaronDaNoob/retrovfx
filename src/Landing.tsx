@@ -290,20 +290,20 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         <section className="border-b border-line">
           <div className="mx-auto grid max-w-[1200px] items-center gap-8 px-4 py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:py-16">
             <div>
-              <p className="tnum text-[11px] uppercase tracking-[0.18em] text-amber">Analog video lab · runs in your browser</p>
-              <h1 className="display mt-3 text-[56px] leading-[0.95] sm:text-[72px]">Make clean video look like it was shot on tape.</h1>
-              <p className="mt-5 max-w-[460px] text-[14px] leading-6 text-dim">
-                RetroVFX applies VHS, Hi8, MiniDV, CRT, Super 8 and 2005-webcam looks to your clips with a real-time WebGL2 shader, then exports the result with your original audio. Nothing is uploaded.
-              </p>
+               <p className="tnum text-[11px] uppercase tracking-[0.18em] text-amber">A small video lab for big tape energy</p>
+               <h1 className="display mt-3 text-[56px] leading-[0.95] sm:text-[72px]">Give clean footage a past.</h1>
+               <p className="mt-5 max-w-[460px] text-[14px] leading-6 text-dim">
+                 Pick a look, push it too far, pull it back. RetroVFX runs the picture locally in your browser, so you can make something that feels found instead of factory-fresh.
+               </p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <button type="button" onClick={() => onOpenLab(heroPreset)} className="inline-flex h-10 items-center border border-amber bg-amber px-5 text-[12px] font-bold uppercase tracking-[0.08em] text-bg hover:brightness-110">
                   Open the lab
                 </button>
                 <button type="button" onClick={() => go('effects')} className="inline-flex h-10 items-center border border-line bg-raised px-5 text-[12px] font-semibold uppercase tracking-[0.08em] hover:border-faint">
-                  Explore looks
+                   See the looks
                 </button>
               </div>
-              <p className="tnum mt-6 text-[10px] text-faint">The preview on the right is the same shader the lab uses, rendering a built-in sample clip.</p>
+               <p className="tnum mt-6 text-[10px] text-faint">This is the real preview, not a screenshot. Pick a button and watch the signal change.</p>
             </div>
             <div>
               <HeroPreview presetId={heroPreset} />
@@ -327,7 +327,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         {/* looks */}
         <section id="effects" className="scroll-mt-14 border-b border-line">
           <div className="mx-auto max-w-[1200px] px-4 py-14">
-            <SectionHead kicker="01" title="Looks" sub={`Featured presets below — ${PRESETS.length} total looks, custom 3D LUTs, and timeline tools available in the Lab.`} />
+             <SectionHead kicker="01" title="Looks" sub="A few starting points. There are more inside the lab, plus the controls to make your own." />
             <ul className="mt-8 grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
               {heroList.map((p) => (
                 <li key={p.id} className="flex flex-col bg-panel">
@@ -342,9 +342,9 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
                   <div className="flex flex-1 flex-col gap-2 p-4">
                     <h3 className="text-[13px] font-semibold">{p.label}</h3>
                     <p className="flex-1 text-[12px] leading-5 text-dim">{DESCRIPTION[p.id] ?? p.note}</p>
-                    <button type="button" onClick={() => onOpenLab(p.id)} className="mt-1 inline-flex h-8 w-fit items-center border border-line bg-raised px-3 text-[11px] font-semibold uppercase tracking-[0.06em] hover:border-amber hover:text-amber">
-                      Use this look
-                    </button>
+                     <button type="button" onClick={() => onOpenLab(p.id)} className="mt-1 inline-flex h-8 w-fit items-center border border-line bg-raised px-3 text-[11px] font-semibold uppercase tracking-[0.06em] hover:border-amber hover:text-amber">
+                       Try it in the lab
+                     </button>
                   </div>
                 </li>
               ))}
@@ -355,13 +355,13 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         {/* how */}
         <section id="how" className="scroll-mt-14 border-b border-line">
           <div className="mx-auto max-w-[1200px] px-4 py-14">
-            <SectionHead kicker="02" title="How it works" />
+             <SectionHead kicker="02" title="The short version" />
             <ol className="mt-8 grid gap-8 md:grid-cols-3">
-              {[
-                ['Load a clip', 'Drop a video file or use the sample. The file stays on your device.'],
-                ['Shape the look', 'Pick a preset, toggle effect groups, move sliders and compare with the before/after split. Every slider updates the preview live.'],
-                ['Export', 'Choose resolution, bitrate and frame rate. The clip plays once while the processed picture and your original audio are recorded to a file.'],
-              ].map(([t, d], i) => (
+               {[
+                 ['Bring a clip', 'Drop one in, pick the sample, or use the file picker. Nothing leaves your machine.'],
+                 ['Mess with it', 'Start with a preset, then nudge the signal until it feels right. The before/after split is useful when your eyes stop trusting you.'],
+                 ['Take it out', 'Choose the size and bitrate, then let the browser record the finished picture and its audio in real time.'],
+               ].map(([t, d], i) => (
                 <li key={t} className="border-t border-amber pt-3">
                   <span className="tnum text-[11px] text-amber">STEP {i + 1}</span>
                   <h3 className="mt-1 text-[14px] font-semibold">{t}</h3>
@@ -375,7 +375,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         {/* formats */}
         <section id="formats" className="scroll-mt-14 border-b border-line">
           <div className="mx-auto max-w-[1200px] px-4 py-14">
-            <SectionHead kicker="03" title="Formats and limits" sub="What the app actually does, nothing more." />
+             <SectionHead kicker="03" title="The boring but useful bits" sub="Browser limits, output choices, and what to expect before you hit export." />
             <dl className="tnum mt-8 grid border border-line text-[12px] md:grid-cols-2">
               {[
                 ['Input', '.mp4, .mov, .m4v, .webm, limited by what your browser can decode'],
@@ -399,7 +399,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
         {/* faq */}
         <section id="faq" className="scroll-mt-14 border-b border-line">
           <div className="mx-auto max-w-[800px] px-4 py-14">
-            <SectionHead kicker="04" title="FAQ" />
+             <SectionHead kicker="04" title="A few things people ask" />
             <div className="mt-8 border-t border-line">
               {FAQ.map((f) => (
                 <details key={f.q} className="group border-b border-line py-3">

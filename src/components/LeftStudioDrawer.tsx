@@ -55,11 +55,11 @@ function fromSaved(prev: Settings, sp: SavedPreset): Settings {
 }
 
 const TABS: { id: StudioTab; label: string; Icon: (p: { className?: string }) => ReactNode }[] = [
-  { id: 'media', label: 'Media', Icon: IconFilm },
+  { id: 'media', label: 'Clips', Icon: IconFilm },
   { id: 'filters', label: 'Looks', Icon: IconLooks },
-  { id: 'effects', label: 'Effects', Icon: IconFx },
-  { id: 'text', label: 'Text', Icon: IconText },
-  { id: 'audio', label: 'Audio', Icon: IconVolume },
+  { id: 'effects', label: 'Tweak', Icon: IconFx },
+  { id: 'text', label: 'Titles', Icon: IconText },
+  { id: 'audio', label: 'Sound', Icon: IconVolume },
 ]
 
 interface Props {
