@@ -22,7 +22,9 @@ import {
 import { Btn, Group, IconBtn, Slider, Toggle } from './ui'
 
 export type StudioTab = 'media' | 'filters' | 'effects' | 'text' | 'audio'
-type LookCat = 'all' | 'vhs' | 'crt' | 'film' | 'glitch' | 'cam'
+type LookCat = 'all' | 'vhs' | 'crt' | 'film' | 'glitch' | 'cam' | 'digicore' | 'cameras'
+
+type EffectFilter = 'all' | 'analog' | 'optics' | 'color' | 'stylize'
 
 const LOOK_CATS: { id: LookCat; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -31,6 +33,16 @@ const LOOK_CATS: { id: LookCat; label: string }[] = [
   { id: 'film', label: 'Film' },
   { id: 'glitch', label: 'Glitch' },
   { id: 'cam', label: 'Cam' },
+  { id: 'digicore', label: 'Digicore' },
+  { id: 'cameras', label: 'Cameras' },
+]
+
+const EFFECT_FILTERS: { id: EffectFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'analog', label: 'Analog' },
+  { id: 'optics', label: 'Optics' },
+  { id: 'color', label: 'Color' },
+  { id: 'stylize', label: 'Stylize' },
 ]
 
 function matchLookCat(p: (typeof PRESETS)[number], cat: LookCat): boolean {
@@ -41,6 +53,8 @@ function matchLookCat(p: (typeof PRESETS)[number], cat: LookCat): boolean {
   if (cat === 'film') return /super8|super-8|16mm|film|noir|warm|mono|newsreel|velvet/.test(hay)
   if (cat === 'glitch') return /glitch|cyber|psychedelic|acid|prism|holographic|thermal|static|eclipse|solar/.test(hay)
   if (cat === 'cam') return /hi8|minidv|camcorder|webcam|surveillance|night|blue-hour/.test(hay)
+  if (cat === 'digicore') return p.id.startsWith('digicore-') || p.id.startsWith('camera-') || /scenecore|angelcore|datamosh melt|evil pluggnb/.test(hay)
+  if (cat === 'cameras') return p.id.startsWith('camera-') || /nintendo|3ds|dsi|iphone|smartphone|camcorder|webcam/.test(hay)
   return true
 }
 
@@ -129,6 +143,7 @@ export default function LeftStudioDrawer(props: Props) {
 
   const [presetQuery, setPresetQuery] = useState('')
   const [lookCat, setLookCat] = useState<LookCat>('all')
+  const [effectFilter, setEffectFilter] = useState<EffectFilter>('all')
   const [saved, setSaved] = useState<SavedPreset[]>(loadSaved)
   const [saveName, setSaveName] = useState('')
   const [saveNote, setSaveNote] = useState<string | null>(null)
@@ -491,8 +506,21 @@ export default function LeftStudioDrawer(props: Props) {
                     </button>
                   }
                 >
+                  <div className="mb-2 flex flex-wrap gap-1">
+                    {EFFECT_FILTERS.map((filter) => (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        aria-pressed={effectFilter === filter.id}
+                        onClick={() => setEffectFilter(filter.id)}
+                        className={'rounded border px-1.5 py-0.5 text-[9px] uppercase tracking-[0.06em] ' + (effectFilter === filter.id ? 'border-amber bg-amber/15 text-amber' : 'border-line bg-bg text-dim hover:border-strong hover:text-ink')}
+                      >
+                        {filter.label}
+                      </button>
+                    ))}
+                  </div>
                   <ul className="space-y-1.5">
-                    {EFFECTS.map((fx) => {
+                    {EFFECTS.filter((fx) => effectFilter === 'all' || fx.group === effectFilter).map((fx) => {
                       const on = s.enabled[fx.id]
                       return (
                         <li key={fx.id} className={'rounded border transition-colors ' + (on ? 'border-amber/60 bg-raised' : 'border-line bg-bg hover:border-strong')}>

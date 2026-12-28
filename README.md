@@ -48,6 +48,9 @@ RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrai
 - Enlarged, responsive navigation with clear product and Labs entry points
 - VHS, Hi8, MiniDV, CRT, Super 8, night vision, PAL broadcast, instant film, ASCII terminal, and early smartphone looks
 - Built-in presets with independent effect controls
+- Digicore look pack: 2009 Skype / Deep Fried Bitrate, Hyperpop Overdrive, Glitchcore / Broken GPU, Drain / Ghost Echo, and Cyber Y2K Acid
+- Cameras look pack: Nintendo 3DS Camera, iPhone 3GS, iPhone 6s, and iPhone 13 Pro
+- New shader modules for fisheye/kaleidoscope optics, thermal/night-vision palettes, neon edge glow, pixelation, solarize, film negative, and ordered Bayer dithering
 - Digital degradation tools for macroblocking, posterization, pixel dropout, signal tearing, and frozen scan bands
 - ASCII character rendering with adjustable character scale, tint, and dithering
 - Camera-inspired looks covering rental VHS, compact cameras, early smartphones, iPhone-era video, first-generation DSLR video, security cameras, and MiniDV

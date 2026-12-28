@@ -1,6 +1,6 @@
 // Single source of truth for every effect, slider, default and setting shape.
 
-export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch' | 'psychedelic' | 'optics' | 'thermal' | 'stylize' | 'lut'
+export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch' | 'psychedelic' | 'optics' | 'thermal' | 'dither' | 'stylize' | 'lut'
 
 export interface SliderDef {
   key: string
@@ -60,6 +60,18 @@ export const EFFECTS: EffectDef[] = [
     sliders: [
       { key: 'duoMix', label: 'Effect Mix', min: 0, max: 1, step: 0.01, def: 0 },
       { key: 'duoMode', label: 'Palette Mode', min: 0, max: 4, step: 1, def: 0 },
+    ],
+  },
+  {
+    id: 'dither',
+    label: 'Dither / 1-Bit & Ordered Bayer',
+    group: 'stylize',
+    sliders: [
+      { key: 'ditherMix', label: 'Dither Mix', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'ditherMode', label: 'Ordered / Bayer ↔ Atkinson', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'ditherPalette', label: 'Palette', min: 0, max: 3, step: 1, def: 0 },
+      { key: 'ditherScale', label: 'Pixel Scale', min: 1, max: 12, step: 1, def: 3 },
+      { key: 'ditherDepth', label: 'Depth', min: 0, max: 1, step: 0.01, def: 0.75 },
     ],
   },
   {
@@ -254,7 +266,7 @@ export function defaultValues(): Record<string, number> {
 
 export function defaultSettings(): Settings {
   return {
-    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false, psychedelic: false, optics: false, thermal: false, stylize: false, lut: false },
+    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false, psychedelic: false, optics: false, thermal: false, dither: false, stylize: false, lut: false },
     v: defaultValues(),
     osd: { ...DEFAULT_OSD },
     exp: { ...DEFAULT_EXPORT },

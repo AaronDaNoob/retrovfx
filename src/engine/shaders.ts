@@ -35,6 +35,7 @@ uniform float uPsy, uPsyWave, uPsyZoom, uPsyPrism, uPsyCycle;
 uniform float uFisheye, uKaleid, uMirrorMode;
 uniform float uDuoMix, uDuoMode;
 uniform float uPixelate, uEdgeGlow, uSolarize, uInvert;
+uniform float uDitherMix, uDitherMode, uDitherPalette, uDitherScale, uDitherDepth;
 uniform float uLutEnabled, uLutMix, uLutSize;
 uniform float uOsdOn;
 uniform vec2  uAspectFit;
@@ -224,6 +225,25 @@ void main() {
   }
   if (uSolarize > 0.0) c = mix(c, smoothstep(0.22, 0.78, 1.0 - c), uSolarize);
   if (uInvert > 0.0) c = mix(c, 1.0 - c, uInvert);
+  if (uDitherMix > 0.0) {
+    float scale = max(1.0, uDitherScale);
+    vec2 cell = floor(gl_FragCoord.xy / scale);
+    float bayer4[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+    int bx = int(mod(cell.x, 4.0));
+    int by = int(mod(cell.y, 4.0));
+    float threshold = (bayer4[by * 4 + bx] / 16.0 - 0.5) * uDitherDepth;
+    vec3 source = clamp(c + threshold, 0.0, 1.0);
+    vec3 palette;
+    if (uDitherPalette < 0.5) palette = vec3(0.05, 0.12, 0.08) + step(0.5, dot(source, LUMA)) * vec3(0.45, 0.95, 0.55);
+    else if (uDitherPalette < 1.5) palette = vec3(0.16, 0.06, 0.02) + step(0.5, dot(source, LUMA)) * vec3(1.0, 0.62, 0.2);
+    else if (uDitherPalette < 2.5) palette = step(0.5, dot(source, LUMA)) * vec3(1.0);
+    else palette = vec3(0.08, 0.02, 0.04) + step(0.5, dot(source, LUMA)) * vec3(0.95, 0.12, 0.2);
+    if (uDitherMode > 0.5) {
+      float levels = mix(2.0, 6.0, 1.0 - uDitherDepth);
+      palette = floor(source * levels + threshold) / levels;
+    }
+    c = mix(c, palette, uDitherMix);
+  }
 
   if (uLutEnabled > 0.5 && uLutMix > 0.0) {
     float lutSz = max(2.0, uLutSize);
