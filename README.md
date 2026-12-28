@@ -23,11 +23,24 @@ RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrai
 - GPU-accelerated WebGL2 3D texture sampling with half-texel offset accuracy (GPU Gems 2 Ch.24)
 - Adjustable LUT intensity mix and preset integration
 
+### CapCut-style editing workspace
+- Full-height studio layout adapted to RetroVFX's broadcast-room design tokens
+- Compact utility bar with project identity, aspect ratio (`Source`, `16:9`, `9:16`, `1:1`, `4:5`), undo/redo, snapshot, and export
+- Collapsible left tool rail with Media, Looks, Effects, Text, and Audio drawers
+- Context-aware Inspector for clip transforms, opacity, speed, transitions, keyframes, color controls, OSD, audio fades, bitrate, resolution, and container settings
+- Center preview stage with play/pause, frame stepping, scrubbing, loop, mute, zoom, and before/after comparison
+- Responsive multi-track timeline for Video, FX Layer, Text, and Audio tracks
+
 ### Multi-Clip Timeline Sequencing
-- CapCut-style timeline track management
-- Clip splitting, trimming, and duration controls
-- Text and title overlay generator
-- Transition presets and speed ramping controls
+- Clip splitting at the playhead, duplicate/delete, drag-to-reorder, magnetic snapping, and edge trim handles
+- Playhead scrubbing with live preview synchronization
+- Text/title overlays with editable content, color, size, and position
+- Effect layers that apply a selected RetroVFX preset during their timeline interval
+- Transition presets: dissolve, tape wipe, glitch cut, and CRT bloom
+- Speed controls: `0.25x`, `1.0x`, `4.0x`, and variable speed ramping
+- Keyframe curves for glitch, saturation, brightness, contrast, chromatic aberration, and scanlines
+- Undo/redo history for clip and editor-state changes
+- Audio clips with volume, fade-in, and fade-out controls
 
 - Real-time WebGL2 shader preview
 - Single-pass processing pipeline designed for live preview and real-time export
@@ -51,6 +64,8 @@ RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrai
 ### Camcorder overlays
 
 - VCR-style bitmap OSD rendered directly into the video pipeline
+- Timeline text overlays rendered through the same OSD canvas with top, center, and bottom placement
+- Preview audio monitoring with mute/volume controls and timeline clip gain/fade envelopes
 - PLAY, REC, PAUSE, and STOP transport indicators
 - Custom camera label
 - Date and time stamps
@@ -155,7 +170,9 @@ User presets are also stored locally in the browser under the application's loca
 
 ## Export behavior
 
-Exports run at 1x playback speed. The processed canvas is captured with `HTMLCanvasElement.captureStream()`, while the original audio is routed through an `AudioContext` into a `MediaStreamDestination`. Both tracks are passed to `MediaRecorder`, keeping audio and video on the same recording clock.
+Exports run at 1x playback speed over the complete source clip by default. If the Video track has been intentionally trimmed or split into a custom range, the computed Video track window is exported instead. Timeline overlays and FX layers remain synchronized with the playhead during export. The exporter temporarily neutralizes preview speed-ramping, then restores the user's playback rate after export.
+
+The processed canvas is captured with `HTMLCanvasElement.captureStream()`, while the original audio is routed through an `AudioContext` into a `MediaStreamDestination`. Both tracks are passed to `MediaRecorder`, keeping audio and video on the same recording clock.
 
 A 30-second clip generally takes about 30 seconds to export. Background browser tabs may be throttled, so keep the application visible during export.
 
@@ -178,9 +195,13 @@ RetroVFX does not use `ffmpeg.wasm`. Browser-native MediaRecorder keeps the appl
 |---|---|---|
 | Routing and entry point | `src/main.tsx` | Landing page and lab navigation |
 | Landing page | `src/Landing.tsx` | Product overview, live shader preview, look gallery, and FAQ |
-| Lab application | `src/App.tsx` | Video loading, playback, rendering, zoom, comparison, and export workflow |
-| Inspector | `src/components/Inspector.tsx` | Presets, saved preset files, effect controls, OSD, and export settings |
-| Timeline & Editing | `src/components/Timeline.tsx` | Multi-track timeline sequencing, playhead scrubbing, clip splitting, titles, keyframes, transitions, and speed ramping |
+| Lab application | `src/App.tsx` | Studio shell, media lifecycle, playback, aspect framing, undo/redo, rendering, and export workflow |
+| Left studio drawer | `src/components/LeftStudioDrawer.tsx` | Media, Looks, Effects, Text, and Audio tool rail/drawers with preset thumbnails |
+| Inspector | `src/components/Inspector.tsx` | Context-aware clip properties, color/FX controls, OSD, audio, and export settings |
+| Timeline & Editing | `src/components/Timeline.tsx` | Multi-track sequencing, time ruler, playhead, drag/trim handles, snapping, and timeline toolbar |
+| Timeline engine | `src/engine/timelineEngine.ts` | Clip evaluation, keyframes, transitions, speed ramps, audio fades, snapping, trimming, splitting, and export windows |
+| History engine | `src/engine/history.ts` | Bounded non-destructive undo/redo state history |
+| Studio icons | `src/components/icons.tsx` | Lightweight inline SVG controls for the editor chrome |
 | Timeline engine | `src/engine/timelineEngine.ts` | Pure keyframe interpolation, transition alpha curves, speed ramp math, and clip splitting |
 | Shared controls | `src/components/ui.tsx` | Buttons, sections, toggles, rows, and sliders |
 | Parameters | `src/engine/params.ts` | Setting types, slider definitions, defaults, resolutions, and bitrate options |
@@ -228,6 +249,17 @@ All source video processing happens locally in the browser. Source files are ope
 | `npm run build` | Type-check and create the production build |
 | `npm test` | Run automated Node test suite (`tests/timeline.test.mjs`) |
 | `npm run preview` | Serve the production build locally |
+
+## Verification
+
+The repository's current verification suite covers build/type safety, timeline math, keyframe interpolation, transitions, speed ramps, audio fades, aspect-ratio framing, clip move/trim/split/duplicate/delete operations, export window calculation, undo/redo history, preset application, and shader uniform edge cases.
+
+```bash
+npm run build
+npm test
+```
+
+The browser smoke test also validates sample media loading, WebGL2 canvas initialization, tool-rail navigation, timeline split/undo/redo, layout overflow at desktop viewport sizes, and a non-empty export file.
 
 ## License
 
