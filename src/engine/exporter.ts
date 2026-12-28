@@ -28,6 +28,8 @@ export interface ExportJob {
   fps: number
   bitrateKbps: number
   format: ExportFormat
+  startTime?: number
+  endTime?: number
   signal: AbortSignal
   onProgress: (p: ExportProgress) => void
 }
@@ -44,13 +46,21 @@ function once(el: HTMLMediaElement, ev: string) {
 /**
  * Real-time export: the processed canvas is captured as a video track, the
  * original audio is routed in through Web Audio, and MediaRecorder encodes both
- * at the chosen bitrate. Runs at 1x speed, so audio and picture are locked.
+ * at the chosen bitrate. Honors timeline trim bounds [startTime, endTime].
  */
 export async function runExport(job: ExportJob): Promise<ExportResult> {
   const { canvas, video, audio, fps, bitrateKbps, format, signal, onProgress } = job
   const mime = pickMime(format) ?? pickMime(format === 'mp4' ? 'webm' : 'mp4')
   if (!mime) throw new Error('This browser cannot record video (MediaRecorder unsupported).')
   const ext: 'mp4' | 'webm' = mime.startsWith('video/mp4') ? 'mp4' : 'webm'
+
+  const mediaDur = isFinite(video.duration) && video.duration > 0 ? video.duration : 0
+  const startTime = Math.max(0, Math.min(mediaDur > 0.2 ? mediaDur - 0.1 : 0, job.startTime ?? 0))
+  const endTime =
+    mediaDur > 0
+      ? Math.max(startTime + 0.1, Math.min(mediaDur, job.endTime ?? mediaDur))
+      : 0
+  const span = Math.max(0.1, endTime - startTime)
 
   audio.resume()
   const stream = canvas.captureStream(fps)
@@ -69,17 +79,16 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
   const wasLoop = video.loop
   video.loop = false
   video.pause()
-  if (video.currentTime > 0.01) {
-    video.currentTime = 0
+  if (Math.abs(video.currentTime - startTime) > 0.02) {
+    video.currentTime = startTime
     await once(video, 'seeked')
   }
 
   const t0 = performance.now()
-  rec.start(500)
+  rec.start(250)
   try {
     await video.play()
   } catch (e) {
-    // playback was refused (autoplay policy, decode error): don't leave the recorder running
     video.loop = wasLoop
     if (rec.state !== 'inactive') rec.stop()
     await stopped
@@ -87,31 +96,32 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
     throw new Error('Playback could not start for export: ' + (e instanceof Error ? e.message : String(e)))
   }
 
-  const duration = video.duration
   await new Promise<void>((resolve) => {
     const tick = () => {
-      const fraction = isFinite(duration) && duration > 0 ? Math.min(1, video.currentTime / duration) : 0
       const elapsed = (performance.now() - t0) / 1000
+      const covered = Math.max(0, video.currentTime - startTime)
+      const fraction = Math.min(1, covered / span)
       onProgress({ fraction, elapsed, eta: fraction > 0.02 ? (elapsed / fraction) * (1 - fraction) : NaN })
-      if (video.ended || signal.aborted) return resolve()
-      id = window.setTimeout(tick, 200)
+      if (video.ended || video.currentTime >= endTime - 0.03 || signal.aborted) return resolve()
+      id = window.setTimeout(tick, 100)
     }
-    let id = window.setTimeout(tick, 200)
+    let id = window.setTimeout(tick, 100)
     signal.addEventListener('abort', () => (clearTimeout(id), resolve()), { once: true })
     video.addEventListener('ended', () => (clearTimeout(id), resolve()), { once: true })
   })
 
   video.pause()
   video.loop = wasLoop
-  // let the encoder see the final frame
-  if (!signal.aborted) await new Promise((r) => setTimeout(r, 250))
+  if (!signal.aborted) await new Promise((r) => setTimeout(r, 200))
   if (rec.state !== 'inactive') rec.stop()
   await stopped
   stream.getTracks().forEach((t) => t.stop())
 
   if (signal.aborted) throw new DOMException('Export cancelled', 'AbortError')
   onProgress({ fraction: 1, elapsed: (performance.now() - t0) / 1000, eta: 0 })
-  return { blob: new Blob(chunks, { type: mime.split(';')[0] }), ext }
+  const blob = new Blob(chunks, { type: mime.split(';')[0] })
+  if (blob.size === 0) throw new Error('Export produced an empty file. Please try again with a different format.')
+  return { blob, ext }
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

@@ -1,4 +1,5 @@
 import type { Settings } from './params'
+import { PRESETS, applyPreset } from './presets.ts'
 import type { Renderer, Uniforms } from './renderer'
 import type { TimelineEvaluation } from './timelineEngine'
 
@@ -17,8 +18,17 @@ export interface FrameInfo {
 
 /** Map settings + frame info to shader uniforms. Disabled effect groups are zeroed. */
 export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
-  const en = st.enabled
-  const v = st.v
+  let effective = st
+  const tl = f.timeline
+  if (tl?.activeEffectClip?.effectPresetId) {
+    const fxPreset = PRESETS.find((p) => p.id === tl.activeEffectClip!.effectPresetId)
+    if (fxPreset) {
+      effective = applyPreset(st, fxPreset)
+    }
+  }
+
+  const en = effective.enabled
+  const v = effective.v
   const g = (id: keyof typeof en, k: string) => (en[id] ? v[k] : 0)
 
   let bright = v.bright
@@ -36,7 +46,6 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
   let glitchRGB = g('glitch', 'glitchRGB')
   let glitchNoise = g('glitch', 'glitchNoise')
 
-  const tl = f.timeline
   if (tl) {
     if (tl.keyframeValue !== null) {
       const kv = Math.max(0, Math.min(1, tl.keyframeValue))
@@ -91,12 +100,25 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
     }
   }
 
+  const srcAsp = f.vw / Math.max(1, f.vh)
+  const outAsp = f.w / Math.max(1, f.h)
+  const aspectFit: [number, number] =
+    Math.abs(srcAsp - outAsp) < 0.005
+      ? [1, 1]
+      : srcAsp > outAsp
+        ? [1, outAsp / srcAsp]
+        : [srcAsp / outAsp, 1]
+
   return {
     uRes: [f.w, f.h],
     uSrcTexel: [1 / f.vw, 1 / f.vh],
     uScale: Math.max(1, Math.min(f.vw, f.vh) / Math.min(f.w, f.h)),
     uTime: f.now % 1000,
     uSplit: f.split,
+    uAspectFit: aspectFit,
+    uTransformScale: tl?.scale ?? 1,
+    uTransformRot: ((tl?.rotation ?? 0) * Math.PI) / 180,
+    uClipOpacity: tl?.opacity ?? 1,
     uBright: bright,
     uContrast: contrast,
     uSat: sat,

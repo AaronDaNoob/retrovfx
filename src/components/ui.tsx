@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { decimals, type SliderDef } from '../engine/params'
 
+// ------------------------------------------------------------------ layout
 export function Section({ title, defaultOpen = true, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
@@ -9,7 +10,7 @@ export function Section({ title, defaultOpen = true, children }: { title: string
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex h-8 w-full items-center justify-between bg-panel px-3 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-ink hover:bg-raised"
+        className="flex h-8 w-full items-center justify-between bg-panel px-3 text-left text-[10px] font-semibold uppercase tracking-[0.12em] text-ink hover:bg-raised"
       >
         <span>{title}</span>
         <span className="tnum w-3 text-center text-dim">{open ? '−' : '+'}</span>
@@ -19,19 +20,61 @@ export function Section({ title, defaultOpen = true, children }: { title: string
   )
 }
 
+/** Flat, always-open property group (CapCut-style right panel). */
+export function Group({ title, action, children, className = '' }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <section className={'border-b border-line px-3 py-3 ' + className}>
+      {(title || action) && (
+        <div className="mb-2 flex min-h-[20px] items-center justify-between gap-2">
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-dim">{title}</h3>
+          {action}
+        </div>
+      )}
+      {children}
+    </section>
+  )
+}
+
+export function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-[28px] items-center justify-between gap-2 py-0.5">
+      <span className="shrink-0 text-[11px] text-dim">{label}</span>
+      <div className="flex min-w-0 flex-1 justify-end">{children}</div>
+    </div>
+  )
+}
+
+// ------------------------------------------------------------------ inputs
 export function Slider({ def, value, onChange, format }: { def: SliderDef; value: number; onChange: (v: number) => void; format?: (v: number) => string }) {
   const dp = decimals(def.step)
-  const pct = ((value - def.min) / (def.max - def.min)) * 100
+  const hue = def.key === 'asciiColor'
+  const pct = Math.max(0, Math.min(100, ((value - def.min) / (def.max - def.min)) * 100))
   const changed = Math.abs(value - def.def) > 1e-9
+  const shown = format ? format(value) : hue ? `${Math.round(value)}°` : value.toFixed(dp)
   return (
     <div className="py-1" onDoubleClick={() => onChange(def.def)} title="Double-click to reset">
-      <div className="flex h-4 items-baseline justify-between gap-2">
-        <span className={'min-w-0 flex-1 truncate whitespace-nowrap text-[11px] ' + (changed ? 'text-ink' : 'text-dim')}>{def.label}</span>
-        <span className="tnum w-[72px] shrink-0 text-right text-[11px] text-ink">{format ? format(value) : value.toFixed(dp)}</span>
+      <div className="flex min-h-[16px] items-baseline justify-between gap-1.5">
+        <span className={'min-w-0 flex-1 text-[11px] leading-4 ' + (changed ? 'text-ink' : 'text-dim')}>{def.label}</span>
+        {/* always rendered so the row never shifts when the value changes */}
+        <button
+          type="button"
+          tabIndex={changed ? 0 : -1}
+          disabled={!changed}
+          onClick={(e) => {
+            e.stopPropagation()
+            onChange(def.def)
+          }}
+          className={'w-3 shrink-0 text-center text-[11px] leading-none text-dim hover:text-amber ' + (changed ? '' : 'invisible')}
+          title={`Reset ${def.label}`}
+          aria-label={`Reset ${def.label}`}
+        >
+          ↺
+        </button>
+        <span className="tnum w-[64px] shrink-0 text-right text-[11px] text-ink">{shown}</span>
       </div>
       <input
         type="range"
-        className="rng w-full"
+        className={'rng w-full' + (hue ? ' hue-wheel' : '')}
         min={def.min}
         max={def.max}
         step={def.step}
@@ -44,25 +87,6 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
   )
 }
 
-export function ColorWheel({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  const hue = ((value % 360) + 360) % 360
-  return (
-    <div className="color-wheel-control">
-      <input
-        type="range"
-        className="hue-wheel rng"
-        min={0}
-        max={360}
-        step={1}
-        value={hue}
-        onChange={(e) => onChange(Number(e.target.value))}
-        aria-label="ASCII color hue"
-      />
-      <span className="tnum color-wheel-value">{Math.round(hue)}°</span>
-    </div>
-  )
-}
-
 export function Toggle({ on, onChange, label, bold = false }: { on: boolean; onChange: (v: boolean) => void; label: string; bold?: boolean }) {
   return (
     <button
@@ -70,25 +94,80 @@ export function Toggle({ on, onChange, label, bold = false }: { on: boolean; onC
       role="switch"
       aria-checked={on}
       onClick={() => onChange(!on)}
-      className="flex h-6 w-full items-center gap-2 text-left"
+      className="flex min-h-[24px] w-full items-center gap-2 py-0.5 text-left"
     >
       <span className={'flex h-3 w-3 shrink-0 items-center justify-center border ' + (on ? 'border-amber bg-amber' : 'border-faint bg-transparent')}>
         {on && <span className="h-1 w-1 bg-bg" />}
       </span>
-        <span className={'min-w-0 flex-1 truncate whitespace-nowrap text-[11px] ' + (bold ? 'font-semibold uppercase tracking-[0.04em] ' : '') + (on ? 'text-ink' : 'text-dim')}>{label}</span>
+      <span className={'min-w-0 flex-1 text-[11px] leading-4 ' + (bold ? 'font-semibold uppercase tracking-[0.04em] ' : '') + (on ? 'text-ink' : 'text-dim')}>{label}</span>
     </button>
   )
 }
 
-export function Row({ label, children }: { label: string; children: ReactNode }) {
+/** Segmented control. */
+export function Seg<T extends string | number>({
+  value,
+  options,
+  onChange,
+  label,
+  className = '',
+}: {
+  value: T
+  options: { id: T; label: string; title?: string }[]
+  onChange: (v: T) => void
+  label: string
+  className?: string
+}) {
   return (
-    <div className="flex min-h-[28px] items-center justify-between gap-2 py-0.5">
-      <span className="shrink-0 whitespace-nowrap text-[11px] text-dim">{label}</span>
-      <div className="flex min-w-0 flex-1 justify-end">{children}</div>
+    <div role="group" aria-label={label} className={'flex border border-line bg-bg ' + className}>
+      {options.map((o, i) => (
+        <button
+          key={String(o.id)}
+          type="button"
+          title={o.title}
+          aria-pressed={o.id === value}
+          onClick={() => onChange(o.id)}
+          className={
+            'tnum h-6 min-w-0 flex-1 px-2 text-[10px] uppercase ' +
+            (i > 0 ? 'border-l border-line ' : '') +
+            (o.id === value ? 'bg-raised text-amber' : 'text-dim hover:text-ink')
+          }
+        >
+          {o.label}
+        </button>
+      ))}
     </div>
   )
 }
 
+/** Number input that lets you type freely ("1.", empty) and commits valid values live. */
+export function NumField({ label, value, onCommit, min = 0, suffix }: { label: string; value: number; onCommit: (v: number) => void; min?: number; suffix?: string }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const shown = draft ?? String(Number(value.toFixed(2)))
+  return (
+    <label className="flex h-7 items-center justify-between gap-1.5 border border-line bg-bg px-2 text-[10px] text-dim focus-within:border-amber">
+      <span className="shrink-0">{label}</span>
+      <input
+        inputMode="decimal"
+        className="tnum w-full min-w-0 bg-transparent text-right text-[11px] text-ink outline-none"
+        value={shown}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => {
+          setDraft(e.target.value)
+          const n = parseFloat(e.target.value)
+          if (isFinite(n)) onCommit(Math.max(min, n))
+        }}
+        onBlur={() => setDraft(null)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur()
+        }}
+      />
+      {suffix && <span className="shrink-0">{suffix}</span>}
+    </label>
+  )
+}
+
+// ------------------------------------------------------------------ buttons
 export function Btn({ children, onClick, primary = false, disabled = false, active, className = '', title }: {
   children: ReactNode
   onClick?: () => void
@@ -98,15 +177,53 @@ export function Btn({ children, onClick, primary = false, disabled = false, acti
   className?: string
   title?: string
 }) {
-  const base = 'inline-flex h-7 min-w-0 items-center justify-center gap-1 whitespace-nowrap border px-3 text-[11px] font-semibold uppercase tracking-[0.06em] '
+  const base = 'inline-flex h-7 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap border px-3 text-[11px] font-semibold uppercase tracking-[0.06em] '
   const tone = primary
     ? 'border-amber bg-amber text-bg hover:brightness-110 disabled:border-line disabled:bg-raised disabled:text-faint disabled:hover:brightness-100'
     : active
       ? 'border-amber bg-raised text-amber'
-      : 'border-line bg-raised text-ink hover:border-faint disabled:text-faint disabled:hover:border-line'
+      : 'border-line bg-raised text-ink hover:border-strong disabled:text-faint disabled:hover:border-line'
   return (
     <button type="button" title={title} aria-pressed={active} disabled={disabled} onClick={onClick} className={base + tone + ' ' + className}>
       {children}
+    </button>
+  )
+}
+
+/** Square toolbar button. Borderless until hovered, like an NLE toolbar. */
+export function IconBtn({ children, onClick, title, active, disabled = false, primary = false, className = '' }: {
+  children: ReactNode
+  onClick?: () => void
+  title: string
+  active?: boolean
+  disabled?: boolean
+  primary?: boolean
+  className?: string
+}) {
+  const tone = primary
+    ? 'border-amber bg-amber text-bg hover:brightness-110 disabled:border-line disabled:bg-raised disabled:text-faint'
+    : active
+      ? 'border-amber bg-raised text-amber'
+      : 'border-transparent text-dim hover:border-line hover:bg-raised hover:text-ink disabled:text-faint disabled:hover:border-transparent disabled:hover:bg-transparent'
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      aria-pressed={active}
+      disabled={disabled}
+      onClick={onClick}
+      className={'inline-flex h-7 w-7 shrink-0 items-center justify-center border ' + tone + ' ' + className}
+    >
+      {children}
+    </button>
+  )
+}
+
+export function ResetBtn({ onClick, label, title }: { onClick: () => void; label: string; title?: string }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} title={title ?? label} className="h-6 shrink-0 px-1.5 text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber">
+      Reset
     </button>
   )
 }

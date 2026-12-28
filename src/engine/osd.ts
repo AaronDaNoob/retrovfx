@@ -122,7 +122,20 @@ export class OsdPainter {
   }
 
   /** Paints the overlay. Returns false when nothing is drawn. */
-  paint(o: OsdSettings, st: OsdState, clips?: { start: number; duration: number; type: string; content?: string; name: string }[]): boolean {
+  paint(
+    o: OsdSettings,
+    st: OsdState,
+    clips?: {
+      start: number
+      duration: number
+      type: string
+      content?: string
+      name: string
+      textColor?: 'white' | 'amber' | 'green'
+      textSize?: 1 | 2 | 3
+      textPosition?: 'top' | 'center' | 'bottom'
+    }[],
+  ): boolean {
     const ctx = this.ctx
     const W = this.canvas.width
     const H = this.canvas.height
@@ -196,15 +209,21 @@ export class OsdPainter {
       const activeTextClips = clips.filter((c) => c.type === 'text' && st.currentTime >= c.start && st.currentTime <= c.start + c.duration)
       if (activeTextClips.length > 0) {
         drawn = true
-        let ty = Math.round(H * 0.38)
-        for (const clip of activeTextClips) {
+        activeTextClips.forEach((clip, idx) => {
           const txt = clip.content || clip.name
-          const px = 2
+          const px = clip.textSize ?? 2
+          const col = clip.textColor ? COLORS[clip.textColor] : '#f2f2f2'
+          const baseY =
+            clip.textPosition === 'top'
+              ? Math.round(H * 0.16)
+              : clip.textPosition === 'bottom'
+                ? Math.round(H * 0.78)
+                : Math.round(H * 0.45)
+          const ty = Math.min(H - 12 * px, baseY + idx * 12 * px)
           const tw = this.width(txt, px)
           const tx = Math.round((W - tw) / 2)
-          this.text(txt, tx, ty, px, '#f2f2f2', true)
-          ty += 14 * px
-        }
+          this.text(txt, tx, ty, px, col, true)
+        })
       }
     }
     return drawn

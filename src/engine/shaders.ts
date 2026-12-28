@@ -34,6 +34,8 @@ uniform float uGlitch, uGlitchBands, uGlitchRGB, uGlitchRepeat, uGlitchNoise;
 uniform float uPsy, uPsyWave, uPsyZoom, uPsyPrism, uPsyCycle;
 uniform float uLutEnabled, uLutMix, uLutSize;
 uniform float uOsdOn;
+uniform vec2  uAspectFit;
+uniform float uTransformScale, uTransformRot, uClipOpacity;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
 
@@ -44,15 +46,29 @@ float hash(vec2 p) {
 }
 
 // Source sample with a box pre-filter when we are downscaling a lot,
-// so 1080p -> 240p does not alias.
+// so 1080p -> 240p does not alias, plus clean out-of-frame bounds for transform/aspect framing.
 vec3 S(vec2 p) {
+  if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0) return vec3(0.0);
   if (uScale < 1.5) return texture(uVid, p).rgb;
   vec2 d = uSrcTexel * uScale * 0.5;
   return 0.25 * (
-    texture(uVid, p + vec2( d.x,  d.y)).rgb +
-    texture(uVid, p + vec2(-d.x,  d.y)).rgb +
-    texture(uVid, p + vec2( d.x, -d.y)).rgb +
-    texture(uVid, p + vec2(-d.x, -d.y)).rgb);
+    texture(uVid, clamp(p + vec2( d.x,  d.y), 0.0, 1.0)).rgb +
+    texture(uVid, clamp(p + vec2(-d.x,  d.y), 0.0, 1.0)).rgb +
+    texture(uVid, clamp(p + vec2( d.x, -d.y), 0.0, 1.0)).rgb +
+    texture(uVid, clamp(p + vec2(-d.x, -d.y), 0.0, 1.0)).rgb);
+}
+
+vec2 frameUv(vec2 uv) {
+  vec2 centered = uv - 0.5;
+  float asp = uRes.x / max(1.0, uRes.y);
+  vec2 metric = vec2(centered.x * asp, centered.y);
+  float cs = cos(-uTransformRot);
+  float sn = sin(-uTransformRot);
+  vec2 rot = vec2(metric.x * cs - metric.y * sn, metric.x * sn + metric.y * cs);
+  float sc = max(0.05, uTransformScale);
+  vec2 unscaled = vec2(rot.x / asp, rot.y) / sc;
+  vec2 fit = max(vec2(0.05), uAspectFit);
+  return unscaled / fit + 0.5;
 }
 
 vec3 rgb2yuv(vec3 c) {
@@ -71,42 +87,47 @@ void main() {
 
   // Before / after: the left side of the divider shows the untouched source
   // (scaled to the same output size so the comparison is like for like).
+  vec2 baseUv = frameUv(vUv);
   vec3 raw = vec3(0.0);
-  if (uSplit > 0.0) raw = S(vUv);
+  if (uSplit > 0.0) raw = S(baseUv);
 
   // ---------------------------------------------------------- CRT curvature
-  vec2 suv = vUv;
+  vec2 suv = baseUv;
+  vec2 osdUv = vUv;
   float edge = 1.0;
   float warpAmt = uCurve + uBarrelDist * 0.7;
   if (warpAmt > 0.0) {
     vec2 c = vUv * 2.0 - 1.0;
     c *= 1.0 - warpAmt * 0.05;
     c *= 1.0 + (uCurve * 0.14 + uBarrelDist * 0.22) * dot(c, c);
-    suv = c * 0.5 + 0.5;
-    vec2 e = smoothstep(vec2(0.0), vec2(0.012), suv) * smoothstep(vec2(0.0), vec2(0.012), 1.0 - suv);
+    vec2 cUv = c * 0.5 + 0.5;
+    suv = frameUv(cUv);
+    osdUv = cUv;
+    vec2 e = smoothstep(vec2(0.0), vec2(0.012), cUv) * smoothstep(vec2(0.0), vec2(0.012), 1.0 - cUv);
     edge = e.x * e.y;
   }
 
   // ---------------------------------------------------------- tape distortion
   float T = floor(uTime * 25.0);
-  float lr = floor(suv.y * 240.0);               // VHS-ish line index
+  float lr = floor(osdUv.y * 240.0);               // VHS-ish line index
   float dx = 0.0;
 
   // per-line jitter + slow wobble
   dx += (hash(vec2(lr, T)) - 0.5) * uJitter * 0.012;
-  dx += uJitter * 0.0025 * sin(suv.y * 9.0 + uTime * 2.3);
+  dx += uJitter * 0.0025 * sin(osdUv.y * 9.0 + uTime * 2.3);
 
   // travelling tracking-error band
-  float bd = abs(fract(suv.y - uTime * 0.07 + 0.5) - 0.5);
+  float bd = abs(fract(osdUv.y - uTime * 0.07 + 0.5) - 0.5);
   float bandMask = smoothstep(0.09, 0.0, bd) * (0.5 + 0.5 * sin(uTime * 0.9));
-  dx += bandMask * uBands * (0.03 * sin(suv.y * 220.0 + uTime * 11.0) + (hash(vec2(lr, T + 7.0)) - 0.5) * 0.08);
+  dx += bandMask * uBands * (0.03 * sin(osdUv.y * 220.0 + uTime * 11.0) + (hash(vec2(lr, T + 7.0)) - 0.5) * 0.08);
 
   // head-switching zone along the bottom edge
   float hh = uHead * 0.07;
-  float hm = hh > 0.0 ? clamp(1.0 - suv.y / hh, 0.0, 1.0) : 0.0;
+  float hm = hh > 0.0 ? clamp(1.0 - osdUv.y / hh, 0.0, 1.0) : 0.0;
   dx += hm * hm * 0.07 * uHead * (0.6 + (hash(vec2(lr, T + 3.0)) - 0.5) * 1.2);
 
   suv.x += dx;
+  osdUv.x += dx;
 
   // ---------------------------------------------------------- sampling
   vec2 corner = vUv - 0.5;
@@ -167,7 +188,7 @@ void main() {
 
   // ---------------------------------------------------------- OSD (rides on the tape wobble)
   if (uOsdOn > 0.5) {
-    vec4 o = texture(uOsd, suv);
+    vec4 o = texture(uOsd, osdUv);
     c = mix(c, o.rgb, o.a);
   }
 
@@ -292,7 +313,7 @@ void main() {
     c = mix(c, asciiColor, uAscii * uAsciiMix);
   }
 
-  c *= edge;
+  c *= edge * clamp(uClipOpacity, 0.0, 1.0);
   if (uSplit > 0.0 && vUv.x < uSplit) c = raw;
 
   // tiny dither to hide banding in dark gradients

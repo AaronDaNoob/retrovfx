@@ -1,4 +1,4 @@
-import { defaultSettings, type EffectId, type OsdSettings, type ExportSettings, type Settings } from './params'
+import { defaultSettings, type EffectId, type OsdSettings, type ExportSettings, type Settings } from './params.ts'
 
 export interface Preset {
   id: string
