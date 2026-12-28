@@ -32,6 +32,9 @@ uniform float uBlock, uPoster, uDropout, uTear, uFreeze;
 uniform float uAscii, uAsciiSize, uAsciiShape, uAsciiPattern, uAsciiColor, uAsciiMix, uDither;
 uniform float uGlitch, uGlitchBands, uGlitchRGB, uGlitchRepeat, uGlitchNoise;
 uniform float uPsy, uPsyWave, uPsyZoom, uPsyPrism, uPsyCycle;
+uniform float uFisheye, uKaleid, uMirrorMode;
+uniform float uDuoMix, uDuoMode;
+uniform float uPixelate, uEdgeGlow, uSolarize, uInvert;
 uniform float uLutEnabled, uLutMix, uLutSize;
 uniform float uOsdOn;
 uniform vec2  uAspectFit;
@@ -129,10 +132,43 @@ void main() {
   suv.x += dx;
   osdUv.x += dx;
 
+  // ---------------------------------------------------------- optics / stylize
+  if (uMirrorMode > 0.5) {
+    if (uMirrorMode < 1.5) suv.x = 1.0 - abs(suv.x * 2.0 - 1.0) * 0.5;
+    else if (uMirrorMode < 2.5) suv.y = 1.0 - abs(suv.y * 2.0 - 1.0) * 0.5;
+    else suv = 1.0 - abs(suv * 2.0 - 1.0) * 0.5;
+  }
+  if (uKaleid >= 2.0) {
+    vec2 kp = suv - 0.5;
+    float r = length(kp);
+    float seg = 6.2831853 / floor(uKaleid);
+    float a = abs(mod(atan(kp.y, kp.x), seg) - seg * 0.5);
+    suv = clamp(vec2(cos(a), sin(a)) * r + 0.5, 0.001, 0.999);
+  }
+  if (uFisheye > 0.0) {
+    vec2 fp = suv * 2.0 - 1.0;
+    float r2 = dot(fp, fp);
+    fp *= mix(1.0, 0.7 + 0.5 * r2, uFisheye);
+    suv = clamp(fp * 0.5 + 0.5, 0.0, 1.0);
+  }
+  if (uPixelate > 0.0) {
+    float cells = mix(220.0, 24.0, uPixelate);
+    vec2 gridSz = vec2(cells * (uRes.x / max(1.0, uRes.y)), cells);
+    suv = (floor(suv * gridSz) + 0.5) / gridSz;
+  }
+
   // ---------------------------------------------------------- sampling
   vec2 corner = vUv - 0.5;
   float ca = uCA * 0.008 * (1.0 + uRadialCA * dot(corner, corner) * 6.0);
   vec3 c = vec3(S(suv + vec2(ca, 0.0)).r, S(suv).g, S(suv - vec2(ca, 0.0)).b);
+
+  if (uEdgeGlow > 0.0) {
+    vec2 ep = uSrcTexel * 1.5;
+    float dx = dot(S(suv + vec2(ep.x, 0.0)) - S(suv - vec2(ep.x, 0.0)), LUMA);
+    float dy = dot(S(suv + vec2(0.0, ep.y)) - S(suv - vec2(0.0, ep.y)), LUMA);
+    float edgeGlow = clamp(length(vec2(dx, dy)) * 4.0, 0.0, 1.0);
+    c = mix(c, c * 0.2 + vec3(0.16, 0.95, 0.85) * edgeGlow * 1.5, uEdgeGlow);
+  }
 
   // chroma bleed: smear chroma to the right like tape colour-under
   if (uBleed > 0.0) {
@@ -172,11 +208,22 @@ void main() {
     c += acc * vec3(1.0, 0.45, 0.2) * uHal * 2.2;
   }
 
-  // ---------------------------------------------------------- colour grade
+  // ---------------------------------------------------------- colour grade + stylize palettes
   c += uBright;
   c = (c - 0.5) * uContrast + 0.5;
   c = mix(vec3(dot(c, LUMA)), c, uSat);
   c *= vec3(1.0 + uTemp * 0.14, 1.0 + uTemp * 0.02, 1.0 - uTemp * 0.14);
+  if (uDuoMix > 0.0) {
+    vec3 l = vec3(dot(c, LUMA));
+    vec3 palette = uDuoMode < 0.5 ? vec3(l.r * 1.4, l.g * 0.55, l.b * 0.08)
+      : uDuoMode < 1.5 ? vec3(l.r * 0.12, l.g * 1.2, l.b * 0.3)
+      : uDuoMode < 2.5 ? vec3(l.r * 1.15, l.g * 0.72, l.b * 0.3)
+      : uDuoMode < 3.5 ? vec3(l.r * 0.1, l.g * 0.75, l.b * 1.2)
+      : vec3(l.b, l.g, l.r);
+    c = mix(c, palette, uDuoMix);
+  }
+  if (uSolarize > 0.0) c = mix(c, smoothstep(0.22, 0.78, 1.0 - c), uSolarize);
+  if (uInvert > 0.0) c = mix(c, 1.0 - c, uInvert);
 
   if (uLutEnabled > 0.5 && uLutMix > 0.0) {
     float lutSz = max(2.0, uLutSize);

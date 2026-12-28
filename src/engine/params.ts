@@ -1,6 +1,6 @@
 // Single source of truth for every effect, slider, default and setting shape.
 
-export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch' | 'psychedelic' | 'lut'
+export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch' | 'psychedelic' | 'optics' | 'thermal' | 'stylize' | 'lut'
 
 export interface SliderDef {
   key: string
@@ -36,6 +36,33 @@ export const EFFECTS: EffectDef[] = [
       { key: 'snow', label: 'Static Snow', min: 0, max: 1, step: 0.01, def: 0.3 },
       { key: 'head', label: 'Head Switching', min: 0, max: 1, step: 0.01, def: 0.5 },
       { key: 'tapeStatic', label: 'Analog Burst Static', min: 0, max: 1, step: 0.01, def: 0.15 },
+    ],
+  },
+  {
+    id: 'optics',
+    label: 'Fisheye, Mirror & Kaleidoscope',
+    sliders: [
+      { key: 'fisheye', label: 'Fisheye Lens', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'kaleid', label: 'Kaleidoscope Segments', min: 0, max: 12, step: 1, def: 0 },
+      { key: 'mirrorMode', label: 'Mirror Mode', min: 0, max: 3, step: 1, def: 0 },
+    ],
+  },
+  {
+    id: 'thermal',
+    label: 'Thermal, Night Vision & Duotone',
+    sliders: [
+      { key: 'duoMix', label: 'Effect Mix', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'duoMode', label: 'Palette Mode', min: 0, max: 4, step: 1, def: 0 },
+    ],
+  },
+  {
+    id: 'stylize',
+    label: 'Edge Glow, Pixelate & Negative',
+    sliders: [
+      { key: 'pixelate', label: '8-Bit Pixelate', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'edgeGlow', label: 'Neon Edge Glow', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'solarize', label: 'Solarize', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'invert', label: 'Film Negative', min: 0, max: 1, step: 0.01, def: 0 },
     ],
   },
   {
@@ -211,7 +238,7 @@ export function defaultValues(): Record<string, number> {
 
 export function defaultSettings(): Settings {
   return {
-    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false, psychedelic: false, lut: false },
+    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false, psychedelic: false, optics: false, thermal: false, stylize: false, lut: false },
     v: defaultValues(),
     osd: { ...DEFAULT_OSD },
     exp: { ...DEFAULT_EXPORT },
