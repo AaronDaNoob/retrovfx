@@ -5,6 +5,8 @@ import { type TimelineClip } from '../engine/timelineEngine'
 import {
   IconChevLeft,
   IconChevRight,
+  IconClose,
+  IconExport,
   IconFilm,
   IconFx,
   IconImport,
@@ -394,8 +396,8 @@ export default function LeftStudioDrawer(props: Props) {
                           >
                             {sp.name}
                           </button>
-                          <IconBtn title={`Export ${sp.name}`} onClick={() => exportPreset(sp)} className="border-line"><IconImport className="h-3.5 w-3.5 rotate-180" /></IconBtn>
-                          <IconBtn title={`Delete ${sp.name}`} onClick={() => removeSaved(sp.id)} className="border-line">×</IconBtn>
+                          <IconBtn title={`Export ${sp.name}`} onClick={() => exportPreset(sp)} className="border-line"><IconExport className="h-3.5 w-3.5" /></IconBtn>
+                          <IconBtn title={`Delete ${sp.name}`} onClick={() => removeSaved(sp.id)} className="border-line"><IconClose className="h-3.5 w-3.5" /></IconBtn>
                         </li>
                       ))}
                     </ul>

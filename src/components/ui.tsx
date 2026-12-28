@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { decimals, type SliderDef } from '../engine/params'
+import { IconReset } from './icons'
 
 // ------------------------------------------------------------------ layout
 export function Section({ title, defaultOpen = true, children }: { title: string; defaultOpen?: boolean; children: ReactNode }) {
@@ -72,11 +73,11 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
             e.stopPropagation()
             onChange(def.def)
           }}
-          className={'w-3 shrink-0 text-center text-[11px] leading-none text-dim hover:text-amber ' + (changed ? '' : 'invisible')}
+          className={'inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center text-dim hover:text-amber ' + (changed ? '' : 'invisible')}
           title={`Reset ${def.label}`}
           aria-label={`Reset ${def.label}`}
         >
-          ↺
+          <IconReset className="h-2.5 w-2.5" />
         </button>
         <span className="tnum w-[64px] shrink-0 text-right text-[11px] text-ink">{shown}</span>
       </div>
