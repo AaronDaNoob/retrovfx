@@ -98,24 +98,45 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
     throw new Error('Playback could not start for export: ' + (e instanceof Error ? e.message : String(e)))
   }
 
+  const fullSourceExport = endTime >= mediaDur - 0.02
   await new Promise<void>((resolve) => {
+    let id = 0
+    let settled = false
+    const finish = () => {
+      if (settled) return
+      settled = true
+      clearTimeout(id)
+      video.removeEventListener('ended', onEnded)
+      resolve()
+    }
+    const onEnded = () => finish()
     const tick = () => {
       const elapsed = (performance.now() - t0) / 1000
       const covered = Math.max(0, video.currentTime - startTime)
       const fraction = Math.min(1, covered / span)
       onProgress({ fraction, elapsed, eta: fraction > 0.02 ? (elapsed / fraction) * (1 - fraction) : NaN })
-      if (video.ended || video.currentTime >= endTime - 0.03 || signal.aborted) return resolve()
-      id = window.setTimeout(tick, 100)
+      // For a full-source export, wait for the media element's ended event so
+      // the final frame is recorded. For a trimmed range, stop only at the
+      // requested boundary, not an early 30ms heuristic.
+      if (signal.aborted) return finish()
+      if (!fullSourceExport && video.currentTime >= endTime - 0.005) return finish()
+      id = window.setTimeout(tick, 50)
     }
-    let id = window.setTimeout(tick, 100)
-    signal.addEventListener('abort', () => (clearTimeout(id), resolve()), { once: true })
-    video.addEventListener('ended', () => (clearTimeout(id), resolve()), { once: true })
+    video.addEventListener('ended', onEnded, { once: true })
+    signal.addEventListener('abort', finish, { once: true })
+    id = window.setTimeout(tick, 50)
   })
 
   video.pause()
   video.loop = wasLoop
-  if (!signal.aborted) await new Promise((r) => setTimeout(r, 400))
-  if (rec.state !== 'inactive') rec.stop()
+  if (!signal.aborted) {
+    // Give MediaRecorder one complete timeslice after the final frame.
+    await new Promise((r) => setTimeout(r, 650))
+  }
+  if (rec.state !== 'inactive') {
+    rec.requestData()
+    rec.stop()
+  }
   await stopped
   stream.getTracks().forEach((t) => t.stop())
 
