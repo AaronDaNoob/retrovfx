@@ -11,9 +11,12 @@ export interface SliderDef {
   def: number
 }
 
+export type EffectGroup = 'analog' | 'optics' | 'color' | 'stylize'
+
 export interface EffectDef {
   id: EffectId
   label: string
+  group: EffectGroup
   sliders: SliderDef[]
 }
 
@@ -21,6 +24,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'aberration',
     label: 'Chromatic Aberration / RGB Shift',
+    group: 'analog',
     sliders: [
       { key: 'ca', label: 'RGB Shift', min: 0, max: 1, step: 0.01, def: 0.35 },
       { key: 'bleed', label: 'Chroma Bleed', min: 0, max: 1, step: 0.01, def: 0.4 },
@@ -30,6 +34,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'tape',
     label: 'VHS Tracking & Tape Noise',
+    group: 'analog',
     sliders: [
       { key: 'jitter', label: 'Line Jitter', min: 0, max: 1, step: 0.01, def: 0.35 },
       { key: 'bands', label: 'Tracking Error', min: 0, max: 1, step: 0.01, def: 0.3 },
@@ -41,6 +46,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'optics',
     label: 'Fisheye, Mirror & Kaleidoscope',
+    group: 'optics',
     sliders: [
       { key: 'fisheye', label: 'Fisheye Lens', min: 0, max: 1, step: 0.01, def: 0 },
       { key: 'kaleid', label: 'Kaleidoscope Segments', min: 0, max: 12, step: 1, def: 0 },
@@ -50,6 +56,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'thermal',
     label: 'Thermal, Night Vision & Duotone',
+    group: 'color',
     sliders: [
       { key: 'duoMix', label: 'Effect Mix', min: 0, max: 1, step: 0.01, def: 0 },
       { key: 'duoMode', label: 'Palette Mode', min: 0, max: 4, step: 1, def: 0 },
@@ -58,6 +65,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'stylize',
     label: 'Edge Glow, Pixelate & Negative',
+    group: 'stylize',
     sliders: [
       { key: 'pixelate', label: '8-Bit Pixelate', min: 0, max: 1, step: 0.01, def: 0 },
       { key: 'edgeGlow', label: 'Neon Edge Glow', min: 0, max: 1, step: 0.01, def: 0 },
@@ -68,6 +76,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'crt',
     label: 'Scanlines & CRT Curvature',
+    group: 'analog',
     sliders: [
       { key: 'scan', label: 'Scanline Opacity', min: 0, max: 1, step: 0.01, def: 0.4 },
       { key: 'lines', label: 'Scanline Density', min: 60, max: 720, step: 10, def: 240 },
@@ -79,6 +88,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'halation',
     label: 'Halation & Bloom',
+    group: 'optics',
     sliders: [
       { key: 'hal', label: 'Amount', min: 0, max: 1, step: 0.01, def: 0.4 },
       { key: 'halr', label: 'Radius', min: 0.1, max: 1, step: 0.01, def: 0.5 },
@@ -87,6 +97,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'grain',
     label: 'Grain, Flicker & Vignette',
+    group: 'analog',
     sliders: [
       { key: 'grain', label: 'Luma Grain', min: 0, max: 1, step: 0.01, def: 0.3 },
       { key: 'cgrain', label: 'Chroma Grain', min: 0, max: 1, step: 0.01, def: 0.25 },
@@ -97,6 +108,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'degradation',
     label: 'Digital Degradation',
+    group: 'stylize',
     sliders: [
       { key: 'block', label: 'Macroblocking', min: 0, max: 1, step: 0.01, def: 0 },
       { key: 'poster', label: 'Posterization', min: 0, max: 1, step: 0.01, def: 0 },
@@ -108,6 +120,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'ascii',
     label: 'ASCII / Terminal Render',
+    group: 'stylize',
     sliders: [
       { key: 'ascii', label: 'Character Mix', min: 0, max: 1, step: 0.01, def: 0 },
       { key: 'asciiSize', label: 'Character Size', min: 2, max: 16, step: 1, def: 5 },
@@ -121,6 +134,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'glitch',
     label: 'Glitch / Signal Breakup',
+    group: 'stylize',
     sliders: [
       { key: 'glitch', label: 'Glitch Mix', min: 0, max: 1, step: 0.01, def: 0 },
       { key: 'glitchBands', label: 'Broken Bands', min: 0, max: 1, step: 0.01, def: 0.3 },
@@ -132,6 +146,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'psychedelic',
     label: 'Psychedelic / Hallucination',
+    group: 'optics',
     sliders: [
       { key: 'psy', label: 'Hallucination Mix', min: 0, max: 1, step: 0.01, def: 0 },
       { key: 'psyWave', label: 'Wave Distortion', min: 0, max: 1, step: 0.01, def: 0.35 },
@@ -143,6 +158,7 @@ export const EFFECTS: EffectDef[] = [
   {
     id: 'lut',
     label: '3D LUT Color Grading',
+    group: 'color',
     sliders: [
       { key: 'lutMix', label: 'LUT Intensity', min: 0, max: 1, step: 0.01, def: 1 },
     ],

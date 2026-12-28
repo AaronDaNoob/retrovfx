@@ -77,12 +77,26 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
     audioBitsPerSecond: audioBps,
   })
   const chunks: Blob[] = []
-  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
-  const stopped = new Promise<void>((res) => (rec.onstop = () => res()))
+  let recorderError: Error | null = null
+  rec.ondataavailable = (e) => {
+    if (e.data.size > 0) chunks.push(e.data)
+  }
+  const stopped = new Promise<void>((resolve, reject) => {
+    rec.onstop = () => (recorderError ? reject(recorderError) : resolve())
+    rec.onerror = (event) => {
+      const detail = (event as ErrorEvent).error
+      recorderError = new Error(detail?.message || 'MediaRecorder failed during export.')
+      if (rec.state !== 'inactive') rec.stop()
+    }
+  })
 
   const wasLoop = video.loop
   const wasRate = video.playbackRate
+  const wasMuted = video.muted
+  const wasVolume = video.volume
   video.loop = false
+  video.muted = false
+  video.volume = 1
   video.playbackRate = 1
   video.pause()
   if (Math.abs(video.currentTime - startTime) > 0.02) {
@@ -96,6 +110,8 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
     await video.play()
   } catch (e) {
     video.loop = wasLoop
+    video.muted = wasMuted
+    video.volume = wasVolume
     if (rec.state !== 'inactive') rec.stop()
     await stopped
     stream.getTracks().forEach((t) => t.stop())
@@ -134,6 +150,8 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
 
   video.pause()
   video.loop = wasLoop
+  video.muted = wasMuted
+  video.volume = wasVolume
   if (!signal.aborted) {
     // Give MediaRecorder one complete timeslice after the final frame.
     await new Promise((r) => setTimeout(r, 650))
@@ -147,6 +165,7 @@ export async function runExport(job: ExportJob): Promise<ExportResult> {
 
   video.playbackRate = wasRate
   if (signal.aborted) throw new DOMException('Export cancelled', 'AbortError')
+  if (recorderError) throw recorderError
   onProgress({ fraction: 1, elapsed: (performance.now() - t0) / 1000, eta: 0 })
   const blob = new Blob(chunks, { type: mime.split(';')[0] })
   if (blob.size === 0) throw new Error('Export produced an empty file. Please try again with a different format.')
