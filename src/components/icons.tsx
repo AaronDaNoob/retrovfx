@@ -5,6 +5,7 @@ import {
   Camera,
   CaretLeft,
   CaretRight,
+  CirclesThree,
   Copy,
   Export,
   Faders,
@@ -26,7 +27,6 @@ import {
   SpeakerHigh,
   SpeakerSlash,
   SplitHorizontal,
-  Swatches,
   TextT,
   Trash,
   UploadSimple,
@@ -88,7 +88,7 @@ export const IconArrowOut = make(ArrowUpRight, 'bold')
 
 // Left studio rail & track headers (duotone hardware weight)
 export const IconFilm = make(FilmStrip, 'duotone')
-export const IconLooks = make(Swatches, 'duotone')
+export const IconLooks = make(CirclesThree, 'duotone')
 export const IconFx = make(Faders, 'duotone')
 export const IconSparkle = make(Sparkle, 'duotone')
 export const IconText = make(TextT, 'duotone')
