@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKe
 import Inspector, { type InspectorTab } from './components/Inspector'
 import LeftStudioDrawer, { type StudioTab } from './components/LeftStudioDrawer'
 import {
-  BrandMark,
   IconCamera,
   IconCompare,
   IconExport,
@@ -871,11 +870,10 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           type="button"
           onClick={onHome}
           disabled={exporting}
-          className="lab-brand flex items-center gap-2 rounded px-1 py-1 text-ink transition-colors hover:text-amber disabled:opacity-50"
+          className="lab-brand flex items-center gap-2 disabled:opacity-50"
           aria-label="Back to home page"
           title="Back to home"
         >
-          <BrandMark className="h-[18px] w-[18px] shrink-0" />
           <span className="lab-wordmark whitespace-nowrap">RetroVFX</span>
         </button>
         <span className="hidden h-5 w-px bg-line sm:block" />

@@ -42,18 +42,6 @@ function make(Comp: PhosphorIcon, weight: IconWeight = 'regular') {
   }
 }
 
-/** Custom geometric RetroVFX aperture / CRT bezel emblem. */
-export function BrandMark({ className = 'h-[18px] w-[18px]' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" className={className} fill="none" aria-hidden="true">
-      <rect x="1.5" y="3" width="17" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M5 7.2h10M5 12.8h10" stroke="currentColor" strokeWidth="1.2" opacity="0.32" />
-      <circle cx="10" cy="10" r="2.6" fill="#EF3340" />
-      <circle cx="15.2" cy="5.8" r="1" fill="#EF3340" />
-    </svg>
-  )
-}
-
 // Toolbar / history
 export const IconUndo = make(ArrowCounterClockwise)
 export const IconRedo = make(ArrowClockwise)

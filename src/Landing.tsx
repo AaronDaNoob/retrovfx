@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BrandMark, IconArrowOut } from './components/icons'
+import { IconArrowOut } from './components/icons'
 
 const SUPABASE_URL = 'https://bhjmpdzuhlzacrnebbwr.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_YP6a0URy0mEM5Mo9GPEC8g_D0lA3LF-'
@@ -271,7 +271,6 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
       <header className="site-header sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur-sm">
         <div className="mx-auto flex h-full max-w-[1200px] items-center gap-6 px-5">
           <div className="flex items-center gap-2">
-            <BrandMark className="h-[18px] w-[18px] shrink-0 text-ink" />
             <span className="site-wordmark whitespace-nowrap">RetroVFX</span>
           </div>
           <nav className="ml-4 hidden items-center gap-5 text-[12px] text-dim md:flex" aria-label="Sections">
@@ -423,10 +422,7 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
 
       <footer className="bg-panel">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-[11px] text-dim">
-          <span className="inline-flex items-center gap-2 font-bold tracking-[0.14em] text-ink">
-            <BrandMark className="h-4 w-4 shrink-0" />
-            RetroVFX
-          </span>
+          <span className="font-bold tracking-[0.14em] text-ink">RetroVFX</span>
           <button type="button" onClick={() => go('effects')} className="hover:text-ink">Looks</button>
           <button type="button" onClick={() => go('how')} className="hover:text-ink">How it works</button>
           <button type="button" onClick={() => go('formats')} className="hover:text-ink">Formats</button>
