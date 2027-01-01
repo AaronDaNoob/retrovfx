@@ -157,6 +157,10 @@ export default function LeftStudioDrawer(props: Props) {
     setS(fn)
   }
   const at = () => Number(currentTime.toFixed(2))
+  const nextEffectLayer = () => {
+    const active = document.querySelectorAll('[aria-label^="effect clip "]').length
+    return Math.max(0, Math.min(7, active))
+  }
 
   const savePreset = () => {
     const name = saveName.trim().slice(0, 28)
@@ -428,7 +432,8 @@ export default function LeftStudioDrawer(props: Props) {
                                   start: at(),
                                   duration: 4,
                                   type: 'effect',
-                                  track: 1,
+                                  track: 1 + (nextEffectLayer() % 2),
+                                  layer: nextEffectLayer(),
                                   effectPresetId: p.id,
                                   transition: 'none',
                                 })

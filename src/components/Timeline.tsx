@@ -41,9 +41,10 @@ interface TimelineProps {
 const HEAD_W = 68
 const TRACKS = [
   { idx: 0, label: 'V1', tag: 'Video', h: 46, Icon: IconFilm, accent: 'border-l-ink/70' },
-  { idx: 1, label: 'FX', tag: 'Layer', h: 30, Icon: IconFx, accent: 'border-l-amber' },
-  { idx: 2, label: 'T1', tag: 'Text', h: 30, Icon: IconText, accent: 'border-l-dim' },
-  { idx: 3, label: 'A1', tag: 'Audio', h: 32, Icon: IconWave, accent: 'border-l-green' },
+  { idx: 1, label: 'FX', tag: 'Layer 1', h: 30, Icon: IconFx, accent: 'border-l-amber' },
+  { idx: 2, label: 'FX2', tag: 'Layer 2', h: 30, Icon: IconFx, accent: 'border-l-amber/70' },
+  { idx: 3, label: 'T1', tag: 'Text', h: 30, Icon: IconText, accent: 'border-l-dim' },
+  { idx: 4, label: 'A1', tag: 'Audio', h: 32, Icon: IconWave, accent: 'border-l-green' },
 ]
 const STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600]
 
