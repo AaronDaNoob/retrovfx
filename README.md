@@ -8,6 +8,8 @@ It is built as a focused creative tool rather than a generic media uploader: cho
 
 The application runs entirely in the browser. Video files are processed locally with WebGL2, audio is routed locally with the Web Audio API, and exports are created with the browser's MediaRecorder API. No source media is uploaded and no backend or account is required.
 
+The current studio also supports an unlimited-looking stacked FX workflow: add an effect to a fresh FX layer, rename the layer in the timeline, reorder/trim/delete it independently, and stack additional looks without overwriting the previous layer.
+
 ## How It Is Meant to Be Used
 
 Start with a preset, adjust the controls until the image feels right, then save or export the result. The controls are there to change the video signal, so the preview stays at the center of the workflow.
@@ -41,6 +43,10 @@ RetroVFX uses a dark broadcast-room palette, compact technical readouts, restrai
 - Keyframe curves for glitch, saturation, brightness, contrast, chromatic aberration, and scanlines
 - Undo/redo history for clip and editor-state changes
 - Audio clips with volume, fade-in, and fade-out controls
+- Dynamic stacked FX layers (`FX 1`, `FX 2`, `FX 3`...) with independent clip timing, selection, deletion, and custom layer names
+- Multi-track layer hierarchy: Video, unlimited Effects layers, Text, and Audio
+- Rich text/title stack with 14 font choices (pixel, VCR, arcade, editorial, cyber, marker), reusable templates, colors, styles, and placement
+- Phosphor-style text rendering for title overlays
 
 - Real-time WebGL2 shader preview
 - Single-pass processing pipeline designed for live preview and real-time export
@@ -201,7 +207,8 @@ RetroVFX does not use `ffmpeg.wasm`. Browser-native MediaRecorder keeps the appl
 | Lab application | `src/App.tsx` | Studio shell, media lifecycle, playback, aspect framing, undo/redo, rendering, and export workflow |
 | Left studio drawer | `src/components/LeftStudioDrawer.tsx` | Media, Looks, Effects, Text, and Audio tool rail/drawers with preset thumbnails |
 | Inspector | `src/components/Inspector.tsx` | Context-aware clip properties, color/FX controls, OSD, audio, and export settings |
-| Timeline & Editing | `src/components/Timeline.tsx` | Multi-track sequencing, time ruler, playhead, drag/trim handles, snapping, and timeline toolbar |
+| Timeline & Editing | `src/components/Timeline.tsx` | Multi-track sequencing, unlimited stacked FX layers, time ruler, playhead, drag/trim handles, snapping, renaming, and timeline toolbar |
+| Text system | `src/engine/timelineEngine.ts` + `src/engine/osd.ts` | Font catalog, title templates, text styles/colors, and phosphor-aware canvas rendering |
 | Timeline engine | `src/engine/timelineEngine.ts` | Clip evaluation, keyframes, transitions, speed ramps, audio fades, snapping, trimming, splitting, and export windows |
 | History engine | `src/engine/history.ts` | Bounded non-destructive undo/redo state history |
 | Studio icons | `src/components/icons.tsx` | Lightweight inline SVG controls for the editor chrome |
