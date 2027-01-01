@@ -144,7 +144,7 @@ export default function LeftStudioDrawer(props: Props) {
   const [presetQuery, setPresetQuery] = useState('')
   const [lookCat, setLookCat] = useState<LookCat>('all')
   const [effectFilter, setEffectFilter] = useState<EffectFilter>('all')
-  const [showAllModules, setShowAllModules] = useState(false)
+  const [showAllModules, setShowAllModules] = useState(true)
   const [saved, setSaved] = useState<SavedPreset[]>(loadSaved)
   const [saveName, setSaveName] = useState('')
   const [saveNote, setSaveNote] = useState<string | null>(null)
@@ -545,6 +545,7 @@ export default function LeftStudioDrawer(props: Props) {
                       {showAllModules ? 'Show fewer modules' : `Show all ${EFFECTS.filter((fx) => effectFilter === 'all' || fx.group === effectFilter).length} modules`}
                     </Btn>
                   )}
+                  <p className="mt-2 border-t border-line pt-2 text-[10px] leading-4 text-faint">Every module is live in the shader pipeline. Toggle a row to turn it on, then use Tweak in the inspector for its controls.</p>
                   <Btn onClick={onEditParams} className="mt-2 w-full">Edit parameters</Btn>
                 </Group>
 
