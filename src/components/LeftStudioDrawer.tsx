@@ -144,6 +144,7 @@ export default function LeftStudioDrawer(props: Props) {
   const [presetQuery, setPresetQuery] = useState('')
   const [lookCat, setLookCat] = useState<LookCat>('all')
   const [effectFilter, setEffectFilter] = useState<EffectFilter>('all')
+  const [showAllModules, setShowAllModules] = useState(false)
   const [saved, setSaved] = useState<SavedPreset[]>(loadSaved)
   const [saveName, setSaveName] = useState('')
   const [saveNote, setSaveNote] = useState<string | null>(null)
@@ -520,7 +521,7 @@ export default function LeftStudioDrawer(props: Props) {
                     ))}
                   </div>
                   <ul className="space-y-1.5">
-                    {EFFECTS.filter((fx) => effectFilter === 'all' || fx.group === effectFilter).map((fx) => {
+                    {EFFECTS.filter((fx) => effectFilter === 'all' || fx.group === effectFilter).slice(0, showAllModules ? undefined : 6).map((fx) => {
                       const on = s.enabled[fx.id]
                       return (
                         <li key={fx.id} className={'rounded border transition-colors ' + (on ? 'border-amber/60 bg-raised' : 'border-line bg-bg hover:border-strong')}>
@@ -539,6 +540,11 @@ export default function LeftStudioDrawer(props: Props) {
                       )
                     })}
                   </ul>
+                  {EFFECTS.filter((fx) => effectFilter === 'all' || fx.group === effectFilter).length > 6 && (
+                    <Btn onClick={() => setShowAllModules((v) => !v)} className="mt-2 w-full">
+                      {showAllModules ? 'Show fewer modules' : `Show all ${EFFECTS.filter((fx) => effectFilter === 'all' || fx.group === effectFilter).length} modules`}
+                    </Btn>
+                  )}
                   <Btn onClick={onEditParams} className="mt-2 w-full">Edit parameters</Btn>
                 </Group>
 
