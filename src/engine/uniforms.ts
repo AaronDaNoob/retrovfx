@@ -1,7 +1,7 @@
-import type { Settings } from './params'
+import { defaultValues, type EffectId, type Settings } from './params.ts'
 import { PRESETS, applyPreset } from './presets.ts'
-import type { Renderer, Uniforms } from './renderer'
-import type { TimelineEvaluation } from './timelineEngine'
+import type { Renderer, Uniforms } from './renderer.ts'
+import { TRANSITION_CODE, type TimelineEvaluation } from './timelineEngine.ts'
 
 export type { Renderer }
 
@@ -16,20 +16,47 @@ export interface FrameInfo {
   timeline?: TimelineEvaluation
 }
 
+function mergeFxLayers(st: Settings, tl: TimelineEvaluation | undefined): Settings {
+  const layers = tl?.activeEffectClips?.length ? tl.activeEffectClips : tl?.activeEffectClip ? [tl.activeEffectClip] : []
+  if (layers.length === 0) return st
+
+  const baseDefs = defaultValues()
+  const enabled = { ...st.enabled }
+  const v = { ...st.v }
+  let osd = { ...st.osd }
+  let changed = false
+
+  for (const clip of layers) {
+    if (!clip.effectPresetId) continue
+    const fxPreset = PRESETS.find((p) => p.id === clip.effectPresetId)
+    if (!fxPreset) continue
+    changed = true
+    const mix = clip.effectMix !== undefined && isFinite(clip.effectMix) ? Math.max(0, Math.min(1, clip.effectMix)) : 1
+    if (layers.length === 1 && mix >= 0.999) {
+      return applyPreset(st, fxPreset)
+    }
+    const nextEnabledSet = new Set<EffectId>(fxPreset.on)
+    for (const id of nextEnabledSet) {
+      enabled[id] = true
+    }
+    for (const [key, targetVal] of Object.entries(fxPreset.v)) {
+      const prevVal = v[key] ?? baseDefs[key] ?? 0
+      v[key] = prevVal * (1 - mix) + targetVal * mix
+    }
+    if (fxPreset.osd) osd = { ...osd, ...fxPreset.osd }
+  }
+
+  return changed ? { ...st, enabled, v, osd } : st
+}
+
 /** Map settings + frame info to shader uniforms. Disabled effect groups are zeroed. */
 export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
-  let effective = st
   const tl = f.timeline
-  if (tl?.activeEffectClip?.effectPresetId) {
-    const fxPreset = PRESETS.find((p) => p.id === tl.activeEffectClip!.effectPresetId)
-    if (fxPreset) {
-      effective = applyPreset(st, fxPreset)
-    }
-  }
+  const effective = mergeFxLayers(st, tl)
 
   const en = effective.enabled
   const v = effective.v
-  const g = (id: keyof typeof en, k: string) => (en[id] ? v[k] : 0)
+  const g = (id: keyof typeof en, k: string) => (en[id] ? (v[k] ?? 0) : 0)
 
   let bright = v.bright
   let contrast = v.contrast
@@ -45,6 +72,9 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
   let glitchBands = g('glitch', 'glitchBands')
   let glitchRGB = g('glitch', 'glitchRGB')
   let glitchNoise = g('glitch', 'glitchNoise')
+
+  let transCode = 0
+  let transAmt = 0
 
   if (tl) {
     if (tl.keyframeValue !== null) {
@@ -75,6 +105,8 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
 
     if (tl.transitionType !== 'none' && tl.transitionAlpha < 0.999) {
       const amt = Math.max(0, Math.min(1, 1 - tl.transitionAlpha))
+      transCode = TRANSITION_CODE[tl.transitionType] ?? 0
+      transAmt = amt
       switch (tl.transitionType) {
         case 'dissolve':
           bright -= amt
@@ -119,35 +151,68 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
     uTransformScale: tl?.scale ?? 1,
     uTransformRot: ((tl?.rotation ?? 0) * Math.PI) / 180,
     uClipOpacity: tl?.opacity ?? 1,
+    uTransCode: transCode,
+    uTransAmt: transAmt,
+
     uBright: bright,
     uContrast: contrast,
     uSat: sat,
     uTemp: v.temp,
     uSharp: v.sharp,
+
     uCA: ca,
     uBleed: g('aberration', 'bleed'),
     uRadialCA: g('aberration', 'radialCA'),
+    uSoft: g('aberration', 'soft'),
+    uChromaLag: g('aberration', 'chromaLag'),
+    uSpectralCA: g('aberration', 'spectralCA'),
+
     uJitter: jitter,
     uBands: g('tape', 'bands'),
     uSnow: g('tape', 'snow'),
     uHead: g('tape', 'head'),
     uTapeStatic: g('tape', 'tapeStatic'),
+    uRoll: g('tape', 'roll'),
+    uRollFields: g('tape', 'rollFields'),
+    uHook: g('tape', 'hook'),
+    uEmptyStatic: g('tape', 'emptyStatic'),
+    uGhost: g('tape', 'ghost'),
+    uHSlip: g('tape', 'hSlip'),
+    uDegauss: g('tape', 'degauss'),
+    uTapeWear: g('tape', 'tapeWear'),
+    uColorLock: g('tape', 'colorLock'),
+    uRollShutter: g('tape', 'rollShutter'),
+
     uScan: scan,
     uLines: v.lines,
     uCurve: g('crt', 'curve'),
     uMask: g('crt', 'mask'),
     uBarrelDist: g('crt', 'barrelDist'),
+    uMaskType: g('crt', 'maskType'),
+    uDeepScan: g('crt', 'deepScan'),
+    uMonoPhos: g('crt', 'monoPhos'),
+    uBeamShutter: g('crt', 'beamShutter'),
+    uBareRaster: g('crt', 'bareRaster'),
+    uTubeBezel: g('crt', 'tubeBezel'),
+    uSwitchOn: g('crt', 'switchOn'),
+
     uHal: hal,
     uHalR: halR,
+
     uGrain: g('grain', 'grain'),
     uCGrain: g('grain', 'cgrain'),
     uFlick: g('grain', 'flick'),
     uVig: vig,
+    uDust: g('grain', 'dust'),
+    uScratches: g('grain', 'scratches'),
+    uLightLeak: g('grain', 'lightLeak'),
+
     uBlock: g('degradation', 'block'),
     uPoster: g('degradation', 'poster'),
     uDropout: g('degradation', 'dropout'),
     uTear: tear,
     uFreeze: g('degradation', 'freeze'),
+
     uAscii: g('ascii', 'ascii'),
     uAsciiSize: g('ascii', 'asciiSize'),
     uAsciiShape: g('ascii', 'asciiShape'),
@@ -155,30 +220,58 @@ export function buildUniforms(st: Settings, f: FrameInfo): Uniforms {
     uAsciiColor: g('ascii', 'asciiColor'),
     uAsciiMix: g('ascii', 'asciiMix'),
     uDither: g('ascii', 'dither'),
+
     uGlitch: glitch,
     uGlitchBands: glitchBands,
     uGlitchRGB: glitchRGB,
     uGlitchRepeat: g('glitch', 'glitchRepeat'),
     uGlitchNoise: glitchNoise,
+
     uPsy: g('psychedelic', 'psy'),
     uPsyWave: g('psychedelic', 'psyWave'),
     uPsyZoom: g('psychedelic', 'psyZoom'),
     uPsyPrism: g('psychedelic', 'psyPrism'),
     uPsyCycle: g('psychedelic', 'psyCycle'),
+
     uFisheye: g('optics', 'fisheye'),
     uKaleid: g('optics', 'kaleid'),
     uMirrorMode: g('optics', 'mirrorMode'),
+
     uDuoMix: g('thermal', 'duoMix'),
     uDuoMode: g('thermal', 'duoMode'),
+
     uPixelate: g('stylize', 'pixelate'),
     uEdgeGlow: g('stylize', 'edgeGlow'),
     uSolarize: g('stylize', 'solarize'),
     uInvert: g('stylize', 'invert'),
+
     uDitherMix: g('dither', 'ditherMix'),
     uDitherMode: g('dither', 'ditherMode'),
     uDitherPalette: g('dither', 'ditherPalette'),
     uDitherScale: g('dither', 'ditherScale'),
     uDitherDepth: g('dither', 'ditherDepth'),
+
+    uColorizerMix: g('synth', 'colorizerMix'),
+    uColorizerWheel: g('synth', 'colorizerWheel'),
+    uColorizerTurns: en.synth ? (v.colorizerTurns ?? 0.85) : 0.85,
+    uColorizerLevels: g('synth', 'colorizerLevels'),
+    uScanProc: g('synth', 'scanProc'),
+    uHalftone: g('synth', 'halftone'),
+    uMosaic: g('synth', 'mosaic'),
+    uThermalCam: g('synth', 'thermalCam'),
+    uThermalNeg: g('synth', 'thermalNeg'),
+    uHardThresh: g('synth', 'hardThresh'),
+    uStipple: g('synth', 'stipple'),
+    uThermalBars: g('synth', 'thermalBars'),
+    uTimeSplit: g('synth', 'timeSplit'),
+    uEchoAmt: g('synth', 'echoAmt'),
+    uStudioDrive: g('synth', 'studioDrive'),
+
+    uWallGrid: en.screen ? Math.max(1, v.wallGrid ?? 1) : 1,
+    uWallBezel: g('screen', 'wallBezel'),
+    uDofAmt: g('screen', 'dofAmt'),
+    uDofFocus: en.screen ? (v.dofFocus ?? 0.5) : 0.5,
+
     uLutEnabled: en.lut ? 1 : 0,
     uLutMix: g('lut', 'lutMix'),
     uLutSize: v.lutSize || 32,

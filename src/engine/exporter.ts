@@ -1,4 +1,4 @@
-import type { ExportFormat } from './params'
+import type { ExportFormat } from './params.ts'
 import type { AudioRig } from './audio'
 
 const CANDIDATES: Record<ExportFormat, string[]> = {

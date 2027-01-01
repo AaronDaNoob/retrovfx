@@ -1,6 +1,6 @@
 // Single source of truth for every effect, slider, default and setting shape.
 
-export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch' | 'psychedelic' | 'optics' | 'thermal' | 'dither' | 'stylize' | 'lut'
+export type EffectId = 'aberration' | 'tape' | 'crt' | 'halation' | 'grain' | 'degradation' | 'ascii' | 'glitch' | 'psychedelic' | 'optics' | 'thermal' | 'dither' | 'stylize' | 'synth' | 'screen' | 'lut'
 
 export interface SliderDef {
   key: string
@@ -29,6 +29,9 @@ export const EFFECTS: EffectDef[] = [
       { key: 'ca', label: 'RGB Shift', min: 0, max: 1, step: 0.01, def: 0.35 },
       { key: 'bleed', label: 'Chroma Bleed', min: 0, max: 1, step: 0.01, def: 0.4 },
       { key: 'radialCA', label: 'Radial Corner CA', min: 0, max: 1, step: 0.01, def: 0.2 },
+      { key: 'soft', label: 'Bandwidth Smear', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'chromaLag', label: 'Colour Lag', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'spectralCA', label: 'Spectral Lens CA', min: 0, max: 1, step: 0.01, def: 0 },
     ],
   },
   {
@@ -41,6 +44,16 @@ export const EFFECTS: EffectDef[] = [
       { key: 'snow', label: 'Static Snow', min: 0, max: 1, step: 0.01, def: 0.3 },
       { key: 'head', label: 'Head Switching', min: 0, max: 1, step: 0.01, def: 0.5 },
       { key: 'tapeStatic', label: 'Analog Burst Static', min: 0, max: 1, step: 0.01, def: 0.15 },
+      { key: 'roll', label: 'Vertical-Hold Roll', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'rollFields', label: 'Interlaced Split Fields', min: 0, max: 1, step: 1, def: 0 },
+      { key: 'hook', label: 'Top Hook Bend', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'emptyStatic', label: 'Empty-Channel Static', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'ghost', label: 'RF Ghost Echo', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'hSlip', label: 'Horizontal-Hold Slip', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'degauss', label: 'Degauss Coil Swim', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'tapeWear', label: 'Oxide Tape Wear', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'colorLock', label: 'Colour-Lock Bands', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'rollShutter', label: 'Rolling Shutter Skew', min: 0, max: 1, step: 0.01, def: 0 },
     ],
   },
   {
@@ -95,6 +108,13 @@ export const EFFECTS: EffectDef[] = [
       { key: 'curve', label: 'Curvature', min: 0, max: 1, step: 0.01, def: 0.3 },
       { key: 'mask', label: 'Phosphor Mask', min: 0, max: 1, step: 0.01, def: 0.0 },
       { key: 'barrelDist', label: 'Barrel Distortion', min: 0, max: 1, step: 0.01, def: 0.25 },
+      { key: 'maskType', label: 'Mask (Stripe / Slot / Grille)', min: 0, max: 2, step: 1, def: 0 },
+      { key: 'deepScan', label: 'Gaussian Beam Scan', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'monoPhos', label: 'Mono CRT (Off/Grn/Amb/Wht)', min: 0, max: 3, step: 1, def: 0 },
+      { key: 'beamShutter', label: 'Beam Shutter Roll', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'bareRaster', label: 'Bare Raster Floor', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'tubeBezel', label: 'Portable CRT Bezel & Glare', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'switchOn', label: 'Switch-On Power Pulse', min: 0, max: 1, step: 0.01, def: 0 },
     ],
   },
   {
@@ -115,6 +135,9 @@ export const EFFECTS: EffectDef[] = [
       { key: 'cgrain', label: 'Chroma Grain', min: 0, max: 1, step: 0.01, def: 0.25 },
       { key: 'flick', label: 'Flicker', min: 0, max: 1, step: 0.01, def: 0.0 },
       { key: 'vig', label: 'Vignette', min: 0, max: 1, step: 0.01, def: 0.3 },
+      { key: 'dust', label: 'Dust & Haze', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'scratches', label: 'Print Scratches', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'lightLeak', label: 'Film Light Leak', min: 0, max: 1, step: 0.01, def: 0 },
     ],
   },
   {
@@ -165,6 +188,39 @@ export const EFFECTS: EffectDef[] = [
       { key: 'psyZoom', label: 'Tunnel Zoom', min: 0, max: 1, step: 0.01, def: 0.25 },
       { key: 'psyPrism', label: 'Prism Split', min: 0, max: 1, step: 0.01, def: 0.3 },
       { key: 'psyCycle', label: 'Hue Cycling', min: 0, max: 1, step: 0.01, def: 0.45 },
+    ],
+  },
+  {
+    id: 'synth',
+    label: 'Video Synth & Treatments',
+    group: 'color',
+    sliders: [
+      { key: 'colorizerMix', label: 'Colourizer Mix', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'colorizerWheel', label: 'Colourizer Wheel', min: 0, max: 3, step: 1, def: 0 },
+      { key: 'colorizerTurns', label: 'Wheel Turns', min: 0.2, max: 2.5, step: 0.05, def: 0.85 },
+      { key: 'colorizerLevels', label: 'Comparator Steps', min: 0, max: 12, step: 1, def: 0 },
+      { key: 'scanProc', label: 'Scan Processor (Rutt/Etra)', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'halftone', label: 'Tube Halftone', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'mosaic', label: 'Mosaic Columns', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'thermalCam', label: 'FLIR Thermal Camera', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'thermalNeg', label: 'Thermal Invert', min: 0, max: 1, step: 1, def: 0 },
+      { key: 'hardThresh', label: 'Hard 1-Bit Threshold', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'stipple', label: 'Stochastic Stipple', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'thermalBars', label: 'Thermal Bars', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'timeSplit', label: 'Time Split Strips', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'echoAmt', label: 'Echo Ghost Taps', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'studioDrive', label: 'Studio Chain Overdrive', min: 0, max: 1, step: 0.01, def: 0 },
+    ],
+  },
+  {
+    id: 'screen',
+    label: 'Screen Wall & Lens Focus',
+    group: 'optics',
+    sliders: [
+      { key: 'wallGrid', label: 'Picture Wall Grid', min: 1, max: 4, step: 1, def: 1 },
+      { key: 'wallBezel', label: 'Wall Screen Bezels', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'dofAmt', label: 'Tilt-Shift Bokeh DOF', min: 0, max: 1, step: 0.01, def: 0 },
+      { key: 'dofFocus', label: 'Focus Plane', min: 0, max: 1, step: 0.01, def: 0.5 },
     ],
   },
   {
@@ -266,7 +322,7 @@ export function defaultValues(): Record<string, number> {
 
 export function defaultSettings(): Settings {
   return {
-    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false, psychedelic: false, optics: false, thermal: false, dither: false, stylize: false, lut: false },
+    enabled: { aberration: false, tape: false, crt: false, halation: false, grain: false, degradation: false, ascii: false, glitch: false, psychedelic: false, optics: false, thermal: false, dither: false, stylize: false, synth: false, screen: false, lut: false },
     v: defaultValues(),
     osd: { ...DEFAULT_OSD },
     exp: { ...DEFAULT_EXPORT },

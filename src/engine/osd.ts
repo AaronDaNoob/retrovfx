@@ -1,4 +1,5 @@
-import type { OsdSettings } from './params'
+import type { OsdSettings } from './params.ts'
+import { TEXT_COLORS, TEXT_FONTS, type TextColorId, type TextFontId, type TextStyleId } from './timelineEngine.ts'
 
 // 5x7 bitmap font, one string per glyph (7 rows of 5 columns).
 const RAW: Record<string, string> = {
@@ -56,7 +57,12 @@ const RAW: Record<string, string> = {
 const GLYPHS: Record<string, number[][]> = {}
 for (const k in RAW) GLYPHS[k] = RAW[k].split(' ').map((row) => row.split('').map(Number))
 
-const COLORS = { white: '#f2f2f2', amber: '#ffb000', green: '#5dff7a' } as const
+const COLORS: Record<TextColorId, string> = Object.fromEntries(
+  TEXT_COLORS.map((c) => [c.id, c.hex]),
+) as Record<TextColorId, string>
+const FONT_MAP: Record<TextFontId, string> = Object.fromEntries(
+  TEXT_FONTS.map((f) => [f.id, f.family]),
+) as Record<TextFontId, string>
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
 
 export interface OsdState {
@@ -121,6 +127,53 @@ export class OsdPainter {
     }
   }
 
+  private richText(
+    s: string,
+    cx: number,
+    cy: number,
+    fontId: TextFontId,
+    size: 1 | 2 | 3,
+    color: string,
+    style: TextStyleId,
+    maxW: number,
+  ) {
+    const ctx = this.ctx
+    const family = FONT_MAP[fontId] ?? FONT_MAP.vcr
+    const px = fontId === 'arcade' ? (size === 1 ? 8 : size === 2 ? 11 : 15) : size === 1 ? 12 : size === 2 ? 18 : 26
+    ctx.save()
+    ctx.font = `700 ${px}px ${family}`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const text = s
+    const measured = Math.min(maxW - 12, Math.max(20, ctx.measureText(text).width))
+
+    if (style === 'box') {
+      ctx.fillStyle = 'rgba(11, 13, 12, 0.82)'
+      const padX = 8
+      const padY = 4
+      ctx.fillRect(Math.round(cx - measured / 2 - padX), Math.round(cy - px / 2 - padY), Math.round(measured + padX * 2), Math.round(px + padY * 2))
+      ctx.strokeStyle = color
+      ctx.lineWidth = 1
+      ctx.strokeRect(Math.round(cx - measured / 2 - padX) + 0.5, Math.round(cy - px / 2 - padY) + 0.5, Math.round(measured + padX * 2) - 1, Math.round(px + padY * 2) - 1)
+    } else if (style === 'glow') {
+      ctx.shadowColor = color
+      ctx.shadowBlur = Math.max(4, px * 0.45)
+    } else if (style === 'outline') {
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = Math.max(2, Math.round(px * 0.18))
+      ctx.strokeStyle = '#090a0a'
+      ctx.strokeText(text, cx, cy, maxW - 16)
+    } else {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.9)'
+      const off = Math.max(1, Math.round(px * 0.1))
+      ctx.fillText(text, cx + off, cy + off, maxW - 16)
+    }
+
+    ctx.fillStyle = color
+    ctx.fillText(text, cx, cy, maxW - 16)
+    ctx.restore()
+  }
+
   /** Paints the overlay. Returns false when nothing is drawn. */
   paint(
     o: OsdSettings,
@@ -131,9 +184,11 @@ export class OsdPainter {
       type: string
       content?: string
       name: string
-      textColor?: 'white' | 'amber' | 'green'
+      textColor?: TextColorId
       textSize?: 1 | 2 | 3
       textPosition?: 'top' | 'center' | 'bottom'
+      textFont?: TextFontId
+      textStyle?: TextStyleId
     }[],
   ): boolean {
     const ctx = this.ctx
@@ -211,18 +266,31 @@ export class OsdPainter {
         drawn = true
         activeTextClips.forEach((clip, idx) => {
           const txt = clip.content || clip.name
-          const px = clip.textSize ?? 2
-          const col = clip.textColor ? COLORS[clip.textColor] : '#f2f2f2'
+          const sz = clip.textSize ?? 2
+          const col = (clip.textColor && COLORS[clip.textColor]) || COLORS.white
+          const fontId = clip.textFont ?? 'bitmap'
+          const styleId = clip.textStyle ?? 'shadow'
           const baseY =
             clip.textPosition === 'top'
               ? Math.round(H * 0.16)
               : clip.textPosition === 'bottom'
                 ? Math.round(H * 0.78)
-                : Math.round(H * 0.45)
-          const ty = Math.min(H - 12 * px, baseY + idx * 12 * px)
-          const tw = this.width(txt, px)
-          const tx = Math.round((W - tw) / 2)
-          this.text(txt, tx, ty, px, col, true)
+                : Math.round(H * 0.48)
+
+          if (fontId === 'bitmap') {
+            const ty = Math.min(H - 12 * sz, baseY + idx * 12 * sz)
+            const tw = this.width(txt, sz)
+            const tx = Math.round((W - tw) / 2)
+            if (styleId === 'box') {
+              ctx.fillStyle = 'rgba(11, 13, 12, 0.82)'
+              ctx.fillRect(tx - 4 * sz, ty - 2 * sz, tw + 8 * sz, 11 * sz)
+            }
+            this.text(txt, tx, ty, sz, col, styleId !== 'outline' || true)
+          } else {
+            const stepY = sz === 1 ? 16 : sz === 2 ? 24 : 32
+            const cy = Math.min(H - 16, baseY + idx * stepY)
+            this.richText(txt, W / 2, cy, fontId, sz, col, styleId, W)
+          }
         })
       }
     }

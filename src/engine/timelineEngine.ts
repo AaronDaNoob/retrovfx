@@ -5,10 +5,105 @@ export interface Keyframe {
 }
 
 export type AspectRatio = 'source' | '16:9' | '9:16' | '1:1' | '4:5'
-export type TransitionType = 'none' | 'dissolve' | 'wipe' | 'glitch' | 'bloom'
+export type TransitionType =
+  | 'none'
+  | 'dissolve'
+  | 'wipe'
+  | 'glitch'
+  | 'bloom'
+  | 'through'
+  | 'whip'
+  | 'drag'
+  | 'roll'
+  | 'scan'
+  | 'power'
+  | 'ring'
+  | 'static'
+  | 'tape'
 export type SpeedMode = '0.25x' | '1.0x' | '4.0x' | 'ramp'
 export type KeyframeTarget = 'glitch' | 'sat' | 'bright' | 'contrast' | 'ca' | 'scan'
 export type ClipType = 'video' | 'effect' | 'text' | 'audio'
+export type TextFontId =
+  | 'bitmap'
+  | 'vcr'
+  | 'arcade'
+  | 'pixel'
+  | 'mono'
+  | 'courier'
+  | 'display'
+  | 'oswald'
+  | 'serif'
+  | 'cinzel'
+  | 'syne'
+  | 'orbitron'
+  | 'marker'
+  | 'glitch'
+export type TextColorId = 'white' | 'amber' | 'green' | 'cyan' | 'magenta' | 'gold' | 'ice' | 'black'
+export type TextStyleId = 'shadow' | 'outline' | 'box' | 'glow'
+
+export const TEXT_FONTS: { id: TextFontId; label: string; family: string; category: string }[] = [
+  { id: 'bitmap', label: 'Camcorder 5×7', family: '"VT323", monospace', category: 'Analog' },
+  { id: 'vcr', label: 'VCR Terminal', family: '"VT323", monospace', category: 'Analog' },
+  { id: 'arcade', label: 'Arcade 8-Bit', family: '"Press Start 2P", monospace', category: 'Pixel' },
+  { id: 'pixel', label: 'Silkscreen', family: '"Silkscreen", monospace', category: 'Pixel' },
+  { id: 'mono', label: 'Plex Mono', family: '"IBM Plex Mono", monospace', category: 'Tech' },
+  { id: 'courier', label: 'Courier Script', family: '"Courier Prime", monospace', category: 'Tech' },
+  { id: 'display', label: 'Bebas Poster', family: '"Bebas Neue", sans-serif', category: 'Title' },
+  { id: 'oswald', label: 'Broadcast Sans', family: '"Oswald", sans-serif', category: 'Title' },
+  { id: 'serif', label: 'Editorial Serif', family: '"Playfair Display", serif', category: 'Cinema' },
+  { id: 'cinzel', label: 'Title Card', family: '"Cinzel", serif', category: 'Cinema' },
+  { id: 'syne', label: 'Wide Avant', family: '"Syne", sans-serif', category: 'Display' },
+  { id: 'orbitron', label: 'Cyber HUD', family: '"Orbitron", sans-serif', category: 'Sci-Fi' },
+  { id: 'marker', label: 'Tape Marker', family: '"Permanent Marker", cursive', category: 'Hand' },
+  { id: 'glitch', label: 'Broken Glitch', family: '"Rubik Glitch", sans-serif', category: 'Glitch' },
+]
+
+export const TEXT_COLORS: { id: TextColorId; label: string; hex: string }[] = [
+  { id: 'white', label: 'White', hex: '#f2f2f2' },
+  { id: 'amber', label: 'Crimson', hex: '#ef3340' },
+  { id: 'gold', label: 'Amber', hex: '#ffb000' },
+  { id: 'green', label: 'Phosphor', hex: '#5dff7a' },
+  { id: 'cyan', label: 'Cyan', hex: '#3ee8ff' },
+  { id: 'magenta', label: 'Magenta', hex: '#ff4ecd' },
+  { id: 'ice', label: 'Ice Blue', hex: '#9dc7ff' },
+  { id: 'black', label: 'Ink', hex: '#101211' },
+]
+
+export const TEXT_STYLES: { id: TextStyleId; label: string }[] = [
+  { id: 'shadow', label: 'Shadow' },
+  { id: 'outline', label: 'Outline' },
+  { id: 'box', label: 'Box' },
+  { id: 'glow', label: 'Glow' },
+]
+
+export interface TextTemplate {
+  id: string
+  name: string
+  content: string
+  font: TextFontId
+  color: TextColorId
+  style: TextStyleId
+  size: 1 | 2 | 3
+  pos: 'top' | 'center' | 'bottom'
+  group: 'Analog' | 'Arcade' | 'Cinema' | 'Cyber'
+}
+
+export const TEXT_TEMPLATES: TextTemplate[] = [
+  { id: 'tpl-vhs-ts', name: 'VHS Timestamp', content: 'JUL 14 1999  09:42 PM', font: 'bitmap', color: 'white', style: 'shadow', size: 2, pos: 'bottom', group: 'Analog' },
+  { id: 'tpl-rec-osd', name: 'REC Camcorder', content: '* REC  SP  00:14:08', font: 'vcr', color: 'amber', style: 'shadow', size: 2, pos: 'top', group: 'Analog' },
+  { id: 'tpl-tape-label', name: 'Tape Sharpie', content: 'TAPE #04 // DO NOT ERASE', font: 'marker', color: 'gold', style: 'outline', size: 2, pos: 'top', group: 'Analog' },
+  { id: 'tpl-broadcast', name: 'Broadcast Lower 3rd', content: 'CH-03 LIVE // NIGHT FEED', font: 'oswald', color: 'white', style: 'box', size: 2, pos: 'bottom', group: 'Analog' },
+  { id: 'tpl-arcade-hi', name: 'Arcade High Score', content: '1UP  094200  INSERT COIN', font: 'arcade', color: 'gold', style: 'shadow', size: 1, pos: 'top', group: 'Arcade' },
+  { id: 'tpl-game-over', name: '8-Bit Continue', content: 'CONTINUE?  9..8..7..', font: 'pixel', color: 'green', style: 'outline', size: 2, pos: 'center', group: 'Arcade' },
+  { id: 'tpl-cyber-neon', name: 'Cyber Neon Title', content: 'NEO TOKYO 2099', font: 'orbitron', color: 'cyan', style: 'glow', size: 3, pos: 'center', group: 'Cyber' },
+  { id: 'tpl-signal-fail', name: 'Signal Failure', content: 'SIGNAL FAILURE // 404', font: 'glitch', color: 'amber', style: 'glow', size: 2, pos: 'center', group: 'Cyber' },
+  { id: 'tpl-cctv', name: 'CCTV Telemetry', content: 'CAM_07  ISO 3200  F/1.8', font: 'mono', color: 'green', style: 'box', size: 1, pos: 'top', group: 'Cyber' },
+  { id: 'tpl-digicore', name: 'Drain / Digicore', content: '<< OVERDRIVE.EXE >>', font: 'syne', color: 'magenta', style: 'glow', size: 2, pos: 'center', group: 'Cyber' },
+  { id: 'tpl-cinema-card', name: 'Film Title Card', content: 'ACT I — THE STATIC', font: 'cinzel', color: 'white', style: 'shadow', size: 3, pos: 'center', group: 'Cinema' },
+  { id: 'tpl-noir-sub', name: 'Noir Intertitle', content: 'IT WAS AFTER MIDNIGHT.', font: 'serif', color: 'ice', style: 'outline', size: 2, pos: 'bottom', group: 'Cinema' },
+  { id: 'tpl-poster', name: 'Bold Poster', content: 'DIRECTORS CUT', font: 'display', color: 'white', style: 'shadow', size: 3, pos: 'center', group: 'Cinema' },
+  { id: 'tpl-script', name: 'Screenplay Cue', content: 'EXT. HIGHWAY — NIGHT', font: 'courier', color: 'white', style: 'box', size: 1, pos: 'bottom', group: 'Cinema' },
+]
 
 export interface TimelineClip {
   id: string
@@ -17,12 +112,15 @@ export interface TimelineClip {
   duration: number
   type: ClipType
   track: number // 0: Video, 1: FX Layer, 2: Text, 3: Audio
+  layer?: number // 0, 1, 2... vertical sub-layer inside track
   trimIn?: number
   trimOut?: number
   content?: string
-  textColor?: 'white' | 'amber' | 'green'
+  textColor?: TextColorId
   textSize?: 1 | 2 | 3
   textPosition?: 'top' | 'center' | 'bottom'
+  textFont?: TextFontId
+  textStyle?: TextStyleId
   effectPresetId?: string
   effectMix?: number
   scale?: number
@@ -41,6 +139,7 @@ export interface TimelineClip {
 export interface TimelineEvaluation {
   activeVideoClip: TimelineClip | null
   activeEffectClip: TimelineClip | null
+  activeEffectClips: TimelineClip[]
   activeTextClips: TimelineClip[]
   activeAudioClip: TimelineClip | null
   playbackRate: number
@@ -60,6 +159,15 @@ export const TRANSITION_CODE: Record<TransitionType, number> = {
   wipe: 2,
   glitch: 3,
   bloom: 4,
+  through: 5,
+  whip: 6,
+  drag: 7,
+  roll: 8,
+  scan: 9,
+  power: 10,
+  ring: 11,
+  static: 12,
+  tape: 13,
 }
 
 export const ASPECT_RATIOS: { id: AspectRatio; label: string; ratio: number | null }[] = [
@@ -194,18 +302,19 @@ export function calculatePlaybackRate(
  */
 export function evaluateTimelineAt(clips: TimelineClip[], currentTime: number): TimelineEvaluation {
   const t = isFinite(currentTime) && currentTime >= 0 ? currentTime : 0
-  const activeTextClips = clips.filter(
-    (c) => c.type === 'text' && t >= c.start && t <= c.start + c.duration,
-  )
-  const activeVideoClips = clips.filter(
-    (c) => c.type === 'video' && t >= c.start && t <= c.start + c.duration,
-  )
-  const activeEffectClips = clips.filter(
-    (c) => c.type === 'effect' && t >= c.start && t <= c.start + c.duration,
-  )
-  const activeAudioClips = clips.filter(
-    (c) => c.type === 'audio' && t >= c.start && t <= c.start + c.duration,
-  )
+  const byLayer = (a: TimelineClip, b: TimelineClip) => (a.layer ?? 0) - (b.layer ?? 0)
+  const activeTextClips = clips
+    .filter((c) => c.type === 'text' && t >= c.start && t <= c.start + c.duration)
+    .sort(byLayer)
+  const activeVideoClips = clips
+    .filter((c) => c.type === 'video' && t >= c.start && t <= c.start + c.duration)
+    .sort(byLayer)
+  const activeEffectClips = clips
+    .filter((c) => c.type === 'effect' && t >= c.start && t <= c.start + c.duration)
+    .sort(byLayer)
+  const activeAudioClips = clips
+    .filter((c) => c.type === 'audio' && t >= c.start && t <= c.start + c.duration)
+    .sort(byLayer)
 
   const activeVideoClip = activeVideoClips.length > 0 ? activeVideoClips[activeVideoClips.length - 1] : null
   const activeEffectClip = activeEffectClips.length > 0 ? activeEffectClips[activeEffectClips.length - 1] : null
@@ -265,6 +374,7 @@ export function evaluateTimelineAt(clips: TimelineClip[], currentTime: number): 
   return {
     activeVideoClip,
     activeEffectClip,
+    activeEffectClips,
     activeTextClips,
     activeAudioClip,
     playbackRate,
@@ -356,6 +466,11 @@ export function trimClipEdge(
   return clips.map((c) =>
     c.id === clipId ? { ...c, duration: nextDur, trimOut: nextTrimOut } : c,
   )
+}
+
+export function moveClipLayer(clips: TimelineClip[], clipId: string, newLayer: number): TimelineClip[] {
+  const safeLayer = Math.max(0, Math.min(7, Math.round(isFinite(newLayer) ? newLayer : 0)))
+  return clips.map((c) => (c.id === clipId ? { ...c, layer: safeLayer } : c))
 }
 
 export function duplicateClip(clips: TimelineClip[], clipId: string): TimelineClip[] {

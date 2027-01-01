@@ -1,7 +1,7 @@
 import { OsdPainter } from './osd'
-import { defaultSettings } from './params'
-import { PRESETS, applyPreset } from './presets'
-import { Renderer } from './renderer'
+import { defaultSettings } from './params.ts'
+import { PRESETS, applyPreset } from './presets.ts'
+import { Renderer } from './renderer.ts'
 import { buildUniforms } from './uniforms'
 
 function renderPresetMap(source: HTMLVideoElement | HTMLCanvasElement, vw: number, vh: number, currentTime: number, w: number, h: number): Record<string, string> {
