@@ -113,7 +113,7 @@ export function Timeline({
   const effectLayers = Array.from(new Set(clips.filter((c) => c.type === 'effect').map((c) => c.track))).sort((a, b) => a - b)
   const trackRows = [
     BASE_TRACKS[0],
-    ...effectLayers.map((track, index) => ({ idx: track, label: trackNames[track] || `FX${index + 1}`, tag: `Effect ${index + 1}`, h: 30, Icon: IconFx, accent: TRACK_COLORS[index % TRACK_COLORS.length] })),
+    ...effectLayers.map((track, index) => ({ idx: track, label: trackNames[track] || `FX ${index + 1}`, tag: trackNames[track] ? 'Custom layer' : `Effect ${index + 1}`, h: 38, Icon: IconFx, accent: TRACK_COLORS[index % TRACK_COLORS.length] })),
     BASE_TRACKS[2],
     BASE_TRACKS[3],
   ]
@@ -285,8 +285,16 @@ export function Timeline({
                 ) : (
                   <button type="button" onDoubleClick={() => { setRenamingTrack(tr.idx); setRenameDraft(tr.label) }} className="tnum truncate text-[10px] font-semibold text-ink hover:text-amber" title="Double-click to rename layer">{tr.label}</button>
                 )}
-                {tr.idx > 0 && tr.idx !== 3 && tr.idx !== 4 && onDeleteTrack && (
-                  <button type="button" onClick={() => onDeleteTrack(tr.idx)} className="ml-auto text-[10px] text-dim hover:text-amber" title={`Delete ${tr.label} layer`}>×</button>
+                {tr.idx > 0 && tr.idx !== 3 && tr.idx !== 4 && (
+                  <button
+                    type="button"
+                    onClick={() => onDeleteTrack?.(tr.idx)}
+                    className="ml-auto inline-flex h-5 w-5 items-center justify-center rounded border border-transparent text-dim hover:border-line hover:bg-raised hover:text-amber"
+                    title={`Delete ${tr.label} layer`}
+                    aria-label={`Delete ${tr.label} layer`}
+                  >
+                    ×
+                  </button>
                 )}
               </div>
             ))}
@@ -347,6 +355,7 @@ export function Timeline({
                       const isVideo = clip.type === 'video'
                       const isAudio = clip.type === 'audio'
                       const strip = filmstripSrc || thumbSrc
+                      const layerName = clip.type === 'effect' ? (clip.layer !== undefined ? `L${(clip.layer ?? 0) + 1}` : 'FX') : ''
                       const meta = [
                         isAudio ? `vol ${Math.round((clip.volume ?? 1) * 100)}%` : '',
                         clip.speedMode && clip.speedMode !== '1.0x' ? clip.speedMode : '',
@@ -374,6 +383,7 @@ export function Timeline({
                         >
                           {isVideo && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-green/35" aria-hidden="true" />}
                           <div className={'relative z-10 flex max-w-[calc(100%-10px)] items-center gap-1.5 rounded-sm px-1.5 ' + (isVideo ? 'ml-1 mt-0.5 w-fit bg-bg/90' : 'ml-1 top-1/2 -translate-y-1/2 bg-bg/75 w-fit')}>
+                            {layerName && <span className="tnum shrink-0 rounded bg-amber/20 px-1 text-[8px] leading-4 text-amber">{layerName}</span>}
                             <span className="truncate text-[10px] font-semibold leading-4">{clip.name}</span>
                             <span className="tnum shrink-0 text-[9px] leading-4 text-dim">{clip.duration.toFixed(1)}s</span>
                             {meta && <span className="tnum hidden shrink-0 text-[9px] leading-4 text-amber sm:inline">{meta}</span>}
