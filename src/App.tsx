@@ -193,6 +193,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
   const [glError, setGlError] = useState<string | null>(null)
   const [stageBox, setStageBox] = useState({ w: 0, h: 0 })
   const [exportUi, setExportUi] = useState<ExportUi>({ status: 'idle' })
+  const [exportVisibility, setExportVisibility] = useState<'visible' | 'background'>('visible')
 
   const hasVideo = !!src
   const selectedClip = clips.find((c) => c.id === selectedClipId) ?? null
@@ -239,6 +240,14 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     },
     [updateClips],
   )
+
+  const handleDeleteTrack = useCallback((track: number) => {
+    updateClips((prev) => prev.filter((c) => c.track !== track), true)
+  }, [updateClips])
+
+  const handleRenameTrack = useCallback((track: number, name: string) => {
+    updateClips((prev) => prev.map((c) => c.track === track ? { ...c, name: c.type === 'effect' ? `${name} · ${c.name.split(' · ').pop()}` : c.name } : c), true)
+  }, [updateClips])
 
   const handleSplitClip = useCallback(
     (id: string, splitTime: number) => {
@@ -833,6 +842,12 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     }
   }
 
+  useEffect(() => {
+    const onVisibility = () => setExportVisibility(document.visibilityState === 'visible' ? 'visible' : 'background')
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
   // ------------------------------------------------------------ split drag
   const onSplitDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = e.currentTarget
@@ -1166,6 +1181,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         onImport={() => fileRef.current?.click()}
         onReplaceClips={(next, record) => updateClips(() => next, record)}
         onDeleteClip={handleDeleteClip}
+        onDeleteTrack={handleDeleteTrack}
+        onRenameTrack={handleRenameTrack}
         onDuplicateClip={handleDuplicateClip}
         onSplitClip={handleSplitClip}
         onUndo={undo}
@@ -1181,8 +1198,9 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           ui={exportUi}
           onCancel={() => abortRef.current?.abort()}
           onClose={() => setExportUi({ status: 'idle' })}
-          onAgain={() => exportUi.status === 'done' && downloadBlob(exportUi.blob, exportUi.filename)}
-        />
+           onAgain={() => exportUi.status === 'done' && downloadBlob(exportUi.blob, exportUi.filename)}
+           visibility={exportVisibility}
+         />
       )}
     </div>
   )
@@ -1254,11 +1272,13 @@ function ExportDialog({
   onCancel,
   onClose,
   onAgain,
+  visibility,
 }: {
   ui: ExportUi
   onCancel: () => void
   onClose: () => void
   onAgain: () => void
+  visibility: 'visible' | 'background'
 }) {
   const boxRef = useRef<HTMLDivElement>(null)
   const returnTo = useRef<Element | null>(document.activeElement)
@@ -1314,7 +1334,8 @@ function ExportDialog({
               <span className="text-right">{ui.info}</span>
             </div>
             <p className="mt-3 text-[10px] leading-4 text-faint">
-              Recording in real time. Keep this tab in the foreground until it finishes. The file downloads automatically. Press Escape to cancel.
+              Recording in real time. Browsers throttle background tabs, so keep this tab focused until export finishes. If you switch tabs, progress may pause or the output may be incomplete. Press Escape to cancel.
+              {visibility === 'background' && <span className="mt-2 block border border-amber/40 bg-amber/10 px-2 py-1.5 text-amber" role="alert">This tab is in the background. Return here to keep export frames advancing.</span>}
             </p>
             <div className="mt-3 flex justify-end">
               <Btn onClick={onCancel}>Cancel</Btn>

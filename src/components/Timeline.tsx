@@ -28,6 +28,8 @@ interface TimelineProps {
   onImport: () => void
   onReplaceClips: (clips: TimelineClip[], recordHistory: boolean) => void
   onDeleteClip: (id: string) => void
+  onDeleteTrack?: (track: number) => void
+  onRenameTrack?: (track: number, name: string) => void
   onDuplicateClip: (id: string) => void
   onSplitClip: (id: string, splitTime: number) => void
   onUndo: () => void
@@ -39,12 +41,13 @@ interface TimelineProps {
 }
 
 const HEAD_W = 68
-const TRACKS = [
+const TRACK_NAMES_KEY = 'retrovfx.track-names.v1'
+const TRACK_COLORS = ['border-l-amber', 'border-l-cyan-400', 'border-l-fuchsia-400', 'border-l-green']
+const BASE_TRACKS = [
   { idx: 0, label: 'V1', tag: 'Video', h: 46, Icon: IconFilm, accent: 'border-l-ink/70' },
-  { idx: 1, label: 'FX', tag: 'Layer 1', h: 30, Icon: IconFx, accent: 'border-l-amber' },
-  { idx: 2, label: 'FX2', tag: 'Layer 2', h: 30, Icon: IconFx, accent: 'border-l-amber/70' },
-  { idx: 3, label: 'T1', tag: 'Text', h: 30, Icon: IconText, accent: 'border-l-dim' },
-  { idx: 4, label: 'A1', tag: 'Audio', h: 32, Icon: IconWave, accent: 'border-l-green' },
+  { idx: 1, label: 'FX', tag: 'Effects', h: 30, Icon: IconFx, accent: 'border-l-amber' },
+  { idx: 2, label: 'T1', tag: 'Text', h: 30, Icon: IconText, accent: 'border-l-dim' },
+  { idx: 3, label: 'A1', tag: 'Audio', h: 32, Icon: IconWave, accent: 'border-l-green' },
 ]
 const STEPS = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600]
 
@@ -83,6 +86,8 @@ export function Timeline({
   onImport,
   onReplaceClips,
   onDeleteClip,
+  onDeleteTrack,
+  onRenameTrack,
   onDuplicateClip,
   onSplitClip,
   onUndo,
@@ -93,6 +98,11 @@ export function Timeline({
   onToggleSnap,
 }: TimelineProps) {
   const [zoom, setZoom] = useState(1)
+  const [trackNames, setTrackNames] = useState<Record<number, string>>(() => {
+    try { return JSON.parse(localStorage.getItem(TRACK_NAMES_KEY) ?? '{}') } catch { return {} }
+  })
+  const [renamingTrack, setRenamingTrack] = useState<number | null>(null)
+  const [renameDraft, setRenameDraft] = useState('')
   const [laneW, setLaneW] = useState(0)
   const [scrubbing, setScrubbing] = useState(false)
   const lanesRef = useRef<HTMLDivElement>(null)
@@ -100,6 +110,13 @@ export function Timeline({
   const clipsLatestRef = useRef(clips)
   clipsLatestRef.current = clips
 
+  const effectLayers = Array.from(new Set(clips.filter((c) => c.type === 'effect').map((c) => c.track))).sort((a, b) => a - b)
+  const trackRows = [
+    BASE_TRACKS[0],
+    ...effectLayers.map((track, index) => ({ idx: track, label: trackNames[track] || `FX${index + 1}`, tag: `Effect ${index + 1}`, h: 30, Icon: IconFx, accent: TRACK_COLORS[index % TRACK_COLORS.length] })),
+    BASE_TRACKS[2],
+    BASE_TRACKS[3],
+  ]
   const selectedClip = clips.find((c) => c.id === selectedClipId) ?? null
   const maxEnd = Math.max(0, ...clips.map((c) => c.start + c.duration))
   const timelineSpan = Math.max(duration || 0, maxEnd, 4) * 1.05
@@ -247,10 +264,30 @@ export function Timeline({
           {/* headers */}
           <div className="sticky left-0 z-30 shrink-0 border-r border-line bg-panel" style={{ width: HEAD_W }}>
             <div className="tnum h-[22px] border-b border-line px-2 text-[9px] font-medium leading-[22px] text-dim">TIME</div>
-            {TRACKS.map((tr) => (
+            {trackRows.map((tr) => (
               <div key={tr.idx} className={'flex items-center gap-1.5 border-b border-l-2 border-line px-2 text-dim last:border-b-0 ' + tr.accent} style={{ height: tr.h }}>
                 <tr.Icon className="h-3.5 w-3.5 shrink-0" />
-                <span className="tnum text-[10px] font-semibold text-ink">{tr.label}</span>
+                {renamingTrack === tr.idx ? (
+                  <input
+                    autoFocus
+                    value={renameDraft}
+                    onChange={(e) => setRenameDraft(e.target.value)}
+                    onBlur={() => {
+                      const name = renameDraft.trim().slice(0, 18)
+                      if (name && onRenameTrack) onRenameTrack(tr.idx, name)
+                      setTrackNames((prev) => { const next = { ...prev, [tr.idx]: name || prev[tr.idx] || tr.label }; localStorage.setItem(TRACK_NAMES_KEY, JSON.stringify(next)); return next })
+                      setRenamingTrack(null)
+                    }}
+                    onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') setRenamingTrack(null) }}
+                    className="field w-full px-1 py-0 text-[9px]"
+                    aria-label={`Rename ${tr.label} track`}
+                  />
+                ) : (
+                  <button type="button" onDoubleClick={() => { setRenamingTrack(tr.idx); setRenameDraft(tr.label) }} className="tnum truncate text-[10px] font-semibold text-ink hover:text-amber" title="Double-click to rename layer">{tr.label}</button>
+                )}
+                {tr.idx > 0 && tr.idx !== 3 && tr.idx !== 4 && onDeleteTrack && (
+                  <button type="button" onClick={() => onDeleteTrack(tr.idx)} className="ml-auto text-[10px] text-dim hover:text-amber" title={`Delete ${tr.label} layer`}>×</button>
+                )}
               </div>
             ))}
           </div>
@@ -291,7 +328,7 @@ export function Timeline({
               </div>
 
               {/* track lanes */}
-              {TRACKS.map((tr) => {
+                  {trackRows.map((tr) => {
                 const trackClips = clips.filter((c) => c.track === tr.idx)
                 return (
                   <div
