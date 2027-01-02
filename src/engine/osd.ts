@@ -1,5 +1,6 @@
 import type { OsdSettings } from './params.ts'
 import { TEXT_COLORS, TEXT_FONTS, type TextColorId, type TextFontId, type TextStyleId } from './timelineEngine.ts'
+import { loadTitleFont, titleFontWeight } from './titles.ts'
 
 // 5x7 bitmap font, one string per glyph (7 rows of 5 columns).
 const RAW: Record<string, string> = {
@@ -73,6 +74,8 @@ export interface OsdState {
 
 export class OsdPainter {
   readonly canvas = document.createElement('canvas')
+  /** Where each title was last painted, in canvas pixels, for dragging on the preview. */
+  titleBoxes: { id: string; cx: number; cy: number; w: number; h: number }[] = []
   private ctx = this.canvas.getContext('2d')!
 
   /** virtual resolution: short side is always 240 so the font looks the same at any export size */
@@ -138,10 +141,13 @@ export class OsdPainter {
     maxW: number,
   ) {
     const ctx = this.ctx
-    const family = FONT_MAP[fontId] ?? FONT_MAP.vcr
+    // catalog fonts are added after FONT_MAP is built, so fall back to the family name
+    const family = FONT_MAP[fontId] ?? `"${fontId}", sans-serif`
     const px = fontId === 'arcade' ? (size === 1 ? 8 : size === 2 ? 11 : 15) : size === 1 ? 12 : size === 2 ? 18 : 26
     ctx.save()
-    ctx.font = `700 ${px}px ${family}`
+    void loadTitleFont(fontId)
+    // added fonts ship one weight; asking for bold would smear them
+    ctx.font = `${titleFontWeight(fontId) ?? 700} ${px}px ${family}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     const text = s
@@ -172,6 +178,7 @@ export class OsdPainter {
     ctx.fillStyle = color
     ctx.fillText(text, cx, cy, maxW - 16)
     ctx.restore()
+    return { cx, cy, w: measured, h: px }
   }
 
   /** Paints the overlay. Returns false when nothing is drawn. */
@@ -179,6 +186,9 @@ export class OsdPainter {
     o: OsdSettings,
     st: OsdState,
     clips?: {
+      id?: string
+      textX?: number
+      textY?: number
       start: number
       duration: number
       type: string
@@ -195,6 +205,7 @@ export class OsdPainter {
     const W = this.canvas.width
     const H = this.canvas.height
     ctx.clearRect(0, 0, W, H)
+    this.titleBoxes = []
     let drawn = false
 
     if (o.on) {
@@ -277,10 +288,12 @@ export class OsdPainter {
                 ? Math.round(H * 0.78)
                 : Math.round(H * 0.48)
 
+          const id = clip.id ?? ''
           if (fontId === 'bitmap') {
-            const ty = Math.min(H - 12 * sz, baseY + idx * 12 * sz)
+            const ty = clip.textY !== undefined ? Math.round(clip.textY * H - 3.5 * sz) : Math.min(H - 12 * sz, baseY + idx * 12 * sz)
             const tw = this.width(txt, sz)
-            const tx = Math.round((W - tw) / 2)
+            const tx = Math.round((clip.textX ?? 0.5) * W - tw / 2)
+            this.titleBoxes.push({ id, cx: tx + tw / 2, cy: ty + 3.5 * sz, w: tw, h: 7 * sz })
             if (styleId === 'box') {
               ctx.fillStyle = 'rgba(11, 13, 12, 0.82)'
               ctx.fillRect(tx - 4 * sz, ty - 2 * sz, tw + 8 * sz, 11 * sz)
@@ -288,8 +301,8 @@ export class OsdPainter {
             this.text(txt, tx, ty, sz, col, styleId !== 'outline' || true)
           } else {
             const stepY = sz === 1 ? 16 : sz === 2 ? 24 : 32
-            const cy = Math.min(H - 16, baseY + idx * stepY)
-            this.richText(txt, W / 2, cy, fontId, sz, col, styleId, W)
+            const cy = clip.textY !== undefined ? clip.textY * H : Math.min(H - 16, baseY + idx * stepY)
+            this.titleBoxes.push({ id, ...this.richText(txt, (clip.textX ?? 0.5) * W, cy, fontId, sz, col, styleId, W) })
           }
         })
       }

@@ -1,3 +1,5 @@
+import { EXTRA_FONTS } from './titles.ts'
+
 export interface Keyframe {
   id: string
   time: number
@@ -23,9 +25,7 @@ export type TransitionType =
 export type SpeedMode = '0.25x' | '1.0x' | '4.0x' | 'ramp'
 export type KeyframeTarget = 'glitch' | 'sat' | 'bright' | 'contrast' | 'ca' | 'scan'
 export type ClipType = 'video' | 'effect' | 'text' | 'audio'
-export type TextFontId = string
-/* Built-in IDs are documented in TEXT_FONTS; external font catalog entries are supported. */
-/* export type BuiltInTextFontId = */
+export type TextFontId =
   | 'bitmap'
   | 'vcr'
   | 'arcade'
@@ -40,6 +40,7 @@ export type TextFontId = string
   | 'orbitron'
   | 'marker'
   | 'glitch'
+  | (string & {}) // any of EXTRA_FONTS, by family name
 export type TextColorId = 'white' | 'amber' | 'green' | 'cyan' | 'magenta' | 'gold' | 'ice' | 'black'
 export type TextStyleId = 'shadow' | 'outline' | 'box' | 'glow'
 
@@ -58,6 +59,7 @@ export const TEXT_FONTS: { id: TextFontId; label: string; family: string; catego
   { id: 'orbitron', label: 'Cyber HUD', family: '"Orbitron", sans-serif', category: 'Sci-Fi' },
   { id: 'marker', label: 'Tape Marker', family: '"Permanent Marker", cursive', category: 'Hand' },
   { id: 'glitch', label: 'Broken Glitch', family: '"Rubik Glitch", sans-serif', category: 'Glitch' },
+  ...EXTRA_FONTS.map((f) => ({ id: f, label: f, family: `"${f}", sans-serif`, category: 'More' })),
 ]
 
 export const TEXT_COLORS: { id: TextColorId; label: string; hex: string }[] = [
@@ -87,7 +89,7 @@ export interface TextTemplate {
   style: TextStyleId
   size: 1 | 2 | 3
   pos: 'top' | 'center' | 'bottom'
-  group: 'Analog' | 'Arcade' | 'Cinema' | 'Cyber'
+  group: string
 }
 
 export const TEXT_TEMPLATES: TextTemplate[] = [
@@ -122,6 +124,9 @@ export interface TimelineClip {
   textSize?: 1 | 2 | 3
   textPosition?: 'top' | 'center' | 'bottom'
   textFont?: TextFontId
+  /** Centre of a title dragged on the preview, as fractions of the frame. Overrides textPosition. */
+  textX?: number
+  textY?: number
   textStyle?: TextStyleId
   effectPresetId?: string
   /** Set on an effect layer that is one of the VHS filters (src/vhs). */
@@ -572,8 +577,12 @@ export function placeEffectClip(clips: TimelineClip[], clip: TimelineClip): Time
   return { ...clip, track, layer }
 }
 
+/** Puts a title on the first text row that is free for its whole length. Row 2 comes first, then 101, 102... */
 export function placeTextClip(clips: TimelineClip[], clip: TimelineClip): TimelineClip {
-  const textClips = clips.filter((c) => c.type === 'text')
-  const layer = Math.min(7, textClips.reduce((top, c) => Math.max(top, (c.layer ?? 0) + 1), 0))
-  return { ...clip, track: 2, layer }
+  const busy = new Set(
+    clips.filter((c) => c.type === 'text' && c.start < clip.start + clip.duration && clip.start < c.start + c.duration).map((c) => c.track),
+  )
+  let track = 2
+  while (busy.has(track)) track = track === 2 ? 101 : track + 1
+  return { ...clip, track }
 }

@@ -157,6 +157,9 @@ export default function LeftStudioDrawer(props: Props) {
   const [saveNote, setSaveNote] = useState<string | null>(null)
   const [customTitle, setCustomTitle] = useState('RETROVFX LAB')
   const [pickedFont, setPickedFont] = useState<TextFontId>('bitmap')
+  // with a title selected, the text box edits that title
+  const editing = selectedClip?.type === 'text' ? selectedClip : null
+  const titleText = editing ? (editing.content ?? '') : customTitle
   const importRef = useRef<HTMLInputElement>(null)
   const lutInputRef = useRef<HTMLInputElement>(null)
 
@@ -601,18 +604,22 @@ export default function LeftStudioDrawer(props: Props) {
             {activeTab === 'text' && (
               <div>
                 <Group title="Title overlay">
-                  <input type="text" value={customTitle} onChange={(e) => setCustomTitle(e.target.value.toUpperCase())} placeholder="Title text" aria-label="Title text" className="field mb-1.5 w-full" />
+                  <input type="text" value={titleText} onChange={(e) => {
+                    const text = e.target.value.toUpperCase()
+                    setCustomTitle(text)
+                    if (editing) onUpdateClip(editing.id, { content: text, name: text.slice(0, 14) || 'Title' })
+                  }} placeholder="Title text" aria-label="Title text" className="field mb-1.5 w-full" />
                   <Btn
                     primary
                     className="w-full"
                     onClick={() =>
                       onAddClip({
                         id: `text-${Date.now()}`,
-                        name: customTitle.slice(0, 14) || 'Title',
+                        name: titleText.slice(0, 14) || 'Title',
                         start: at(),
                         duration: 4,
                         type: 'text',
-                        content: customTitle || 'RETROVFX',
+                        content: titleText || 'RETROVFX',
                         textFont: pickedFont,
                         textColor: 'white',
                         textSize: 2,
@@ -623,22 +630,22 @@ export default function LeftStudioDrawer(props: Props) {
                   >
                     <IconPlus /> Add title @ {currentTime.toFixed(1)}s
                   </Btn>
-                  <p className="mt-1.5 truncate text-[12px] text-dim">New titles use: {TEXT_FONTS.find((f) => f.id === pickedFont)?.label ?? pickedFont}</p>
+                  <p className="mt-1.5 text-[12px] text-dim">Drag a title on the preview to move it. New titles use: {TEXT_FONTS.find((f) => f.id === pickedFont)?.label ?? pickedFont}</p>
                 </Group>
 
                 <FontPicker
-                  sample={customTitle || 'RETROVFX'}
+                  sample={titleText || 'RETROVFX'}
                   current={selectedClip?.type === 'text' ? (selectedClip.textFont ?? 'bitmap') : undefined}
                   onPick={(font) => {
                     setPickedFont(font)
                     if (selectedClip?.type === 'text') return onUpdateClip(selectedClip.id, { textFont: font })
                     onAddClip({
                       id: `text-${Date.now()}`,
-                      name: customTitle.slice(0, 14) || 'Title',
+                      name: titleText.slice(0, 14) || 'Title',
                       start: at(),
                       duration: 4,
                       type: 'text',
-                      content: customTitle || 'RETROVFX',
+                      content: titleText || 'RETROVFX',
                       textFont: font,
                       textColor: 'white',
                       textSize: 2,

@@ -93,6 +93,7 @@ const SHORTCUTS: [string, string][] = [
 export default function App({ initialPreset, onHome }: { initialPreset?: string; onHome: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const osdRef = useRef<OsdPainter | null>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const audioRef = useRef<AudioRig | null>(null)
@@ -338,6 +339,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       return
     }
     const osd = new OsdPainter()
+    osdRef.current = osd
     // the VHS filters are a large separate download, fetched when the first one is used
     let vhs: VhsPipeline | null = null
     let vhsLoading = false
@@ -919,6 +921,49 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     return () => document.removeEventListener('visibilitychange', onVisibility)
   }, [])
 
+  // ------------------------------------------------------------ title drag
+  /** The topmost title under the pointer, plus the pointer in overlay pixels. */
+  const titleAt = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    const osd = osdRef.current
+    if (!osd) return null
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = ((e.clientX - r.left) / r.width) * osd.canvas.width
+    const y = ((e.clientY - r.top) / r.height) * osd.canvas.height
+    const t = videoRef.current?.currentTime ?? 0
+    const box = [...osd.titleBoxes].reverse().find((b) => {
+      const c = clipsRef.current.find((k) => k.id === b.id)
+      return c && t >= c.start && t <= c.start + c.duration && Math.abs(x - b.cx) <= b.w / 2 + 8 && Math.abs(y - b.cy) <= b.h / 2 + 8
+    })
+    return box ? { box, dx: x - box.cx, dy: y - box.cy, W: osd.canvas.width, H: osd.canvas.height, r } : null
+  }
+
+  const onTitleDown = (e: ReactPointerEvent<HTMLCanvasElement>) => {
+    const hit = titleAt(e)
+    if (!hit || exportingRef.current) return
+    e.preventDefault()
+    const el = e.currentTarget
+    el.setPointerCapture(e.pointerId)
+    setSelectedClipId(hit.box.id)
+    setInspectorTab('clip')
+    const clamp = (v: number) => Math.min(1, Math.max(0, v))
+    const move = (ev: PointerEvent) => {
+      // a plain click (or a shaky finger) selects without moving
+      if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 3) return
+      handleUpdateClip(hit.box.id, {
+        textX: clamp((((ev.clientX - hit.r.left) / hit.r.width) * hit.W - hit.dx) / hit.W),
+        textY: clamp((((ev.clientY - hit.r.top) / hit.r.height) * hit.H - hit.dy) / hit.H),
+      })
+    }
+    const up = () => {
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', up)
+      el.removeEventListener('pointercancel', up)
+    }
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', up)
+    el.addEventListener('pointercancel', up)
+  }
+
   // ------------------------------------------------------------ split drag
   const onSplitDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = e.currentTarget
@@ -1113,7 +1158,9 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
               >
                 <canvas
                   ref={canvasRef}
-                  className="block h-full w-full border border-line"
+                  className={'block h-full w-full border border-line ' + (clips.some((c) => c.type === 'text') ? 'touch-none' : '')}
+                  onPointerDown={onTitleDown}
+                  onPointerMove={(e) => (e.currentTarget.style.cursor = titleAt(e) ? 'move' : '')}
                   style={{
                     imageRendering: out && src && out.h < Math.min(src.w, src.h) * 0.9 && shownH > out.h ? 'pixelated' : 'auto',
                   }}

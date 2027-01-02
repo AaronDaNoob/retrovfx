@@ -388,7 +388,7 @@ function ClipTab({
               className="w-40"
               value={clip.textPosition ?? 'center'}
               options={[{ id: 'top', label: 'Top' }, { id: 'center', label: 'Mid' }, { id: 'bottom', label: 'Bot' }]}
-              onChange={(v) => up({ textPosition: v })}
+              onChange={(v) => up({ textPosition: v, textX: undefined, textY: undefined })}
             />
           </Row>
         </Group>

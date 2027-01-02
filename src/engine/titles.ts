@@ -54,7 +54,7 @@ export const TITLE_TEMPLATES: TextTemplate[] = Object.entries(THEMES).flatMap(([
       id: `tpl-${group.toLowerCase()}-${i + 1}`,
       name: content,
       content,
-      group: group as TextTemplate['group'],
+      group,
       font: EXTRA_FONTS[n % 148],
       color: COLORS[(n + c) % COLORS.length],
       style: STYLES[(n + Math.floor(n / 7)) % STYLES.length],

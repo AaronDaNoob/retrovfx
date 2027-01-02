@@ -47,7 +47,7 @@ export default function FontPicker({ sample, current, onPick }: { sample: string
 
   return (
     <Group title={`Fonts (${TEXT_FONTS.length})`}>
-      <p className="mb-1.5 text-[12px] text-dim">{current ? 'Click a font to change the selected title.' : 'Click a font to add your title in it.'}</p>
+      <p className="mb-1.5 text-[12px] text-dim">{current ? 'Click a font to change the selected title. To add another in that font, press Add title.' : 'Click a font to add your title in it.'}</p>
       <select className="field mb-1.5 w-full" aria-label="Font category" value={group} onChange={(e) => { setGroup(e.target.value); setQuery('') }}>
         {['All fonts', ...Object.keys(FONT_GROUPS), ...CATALOG_CATEGORIES].map((g) => (
           <option key={g}>{g}</option>
