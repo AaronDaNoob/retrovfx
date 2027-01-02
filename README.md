@@ -274,3 +274,11 @@ The browser smoke test also validates sample media loading, WebGL2 canvas initia
 ## License
 
 No license has been specified for this repository yet.
+
+## VHS filters (`src/vhs`)
+
+69 filters from [vhs-productions](https://github.com/dmitrykurash/vhs-productions) by Dmitry Kurash, MIT licence (`src/vhs/LICENSE`, `src/vhs/CREDITS.md`).
+They run before the editor's own renderer, as layers on the timeline.
+
+- The 20 browser filters use [Remotion](https://www.remotion.dev/docs/license), which has its own licence: check it before commercial use.
+- Export records in real time, so slow filters give a choppy file.

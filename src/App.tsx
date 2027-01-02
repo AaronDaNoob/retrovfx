@@ -51,6 +51,7 @@ import {
   type AspectRatio,
 } from './engine/timelineEngine'
 import { buildUniforms } from './engine/uniforms'
+import type { VhsPipeline } from './vhs/pipeline'
 import { VisitorCount } from './Landing'
 
 type ExportUi =
@@ -335,6 +336,11 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       return
     }
     const osd = new OsdPainter()
+    // the VHS filters are a large separate download, fetched when the first one is used
+    let vhs: VhsPipeline | null = null
+    let vhsLoading = false
+    let vhsError: string | null = null
+    let gone = false
     const t0 = performance.now()
     let raf = 0
     let lastW = 0
@@ -345,8 +351,28 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       raf = requestAnimationFrame(tick)
       if (!video.videoWidth || video.readyState < 2) return
       const st = settingsRef.current
-      const vw = video.videoWidth
-      const vh = video.videoHeight
+      const clps = clipsRef.current
+      const at = video.currentTime
+      const vhsClips = clps
+        .filter((c) => c.type === 'effect' && c.vhs && at >= c.start && at <= c.start + c.duration)
+        .sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0))
+      if (vhsClips.length && !vhs && !vhsLoading) {
+        vhsLoading = true
+        import('./vhs/pipeline').then(
+          (m) => {
+            if (!gone) vhs = new m.VhsPipeline()
+          },
+          () => setMessage('The VHS filters could not be loaded. Check your connection and reload.'),
+        )
+      }
+      const filtered = vhs?.render(video, at, vhsClips.map((c) => c.vhs!), Math.max(0, ...vhsClips.map((c) => c.start))) ?? null
+      const picture = (filtered ?? video) as HTMLVideoElement & HTMLCanvasElement
+      if (vhs && vhs.error !== vhsError) {
+        vhsError = vhs.error
+        setMessage(vhsError)
+      }
+      const vw = picture.videoWidth || picture.width
+      const vh = picture.videoHeight || picture.height
       const base = outputSize(vw, vh, st.exp.res)
       const { w, h } = getAspectDimensions(base.w, base.h, aspectRef.current)
       if (w !== lastW || h !== lastH) {
@@ -355,10 +381,9 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         lastH = h
         setOut({ w, h })
       }
-      renderer.uploadSource(video)
+      renderer.uploadSource(picture)
 
       const now = (performance.now() - t0) / 1000
-      const clps = clipsRef.current
       const tl = evaluateTimelineAt(clps, video.currentTime)
       const desiredRate = exportingRef.current ? 1 : tl.playbackRate
       if (Math.abs(video.playbackRate - desiredRate) > 0.01) {
@@ -396,6 +421,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     raf = requestAnimationFrame(tick)
     return () => {
       cancelAnimationFrame(raf)
+      gone = true
+      vhs?.dispose()
       rendererRef.current = null
     }
   }, [])
@@ -907,7 +934,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
 
   const exporting = exportUi.status === 'running'
   const activeEffectCount = Object.values(s.enabled).filter(Boolean).length
-  const activeLayerCount = evaluateTimelineAt(clips, timelineTime).activeEffectClips.length
+  const activeLayerCount = evaluateTimelineAt(clips, timelineTime).activeEffectClips.length +
+    clips.filter((c) => c.vhs && timelineTime >= c.start && timelineTime <= c.start + c.duration).length
 
   return (
     <div className="lab-shell flex h-dvh w-full flex-col overflow-hidden bg-bg text-ink">

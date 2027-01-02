@@ -122,6 +122,8 @@ export interface TimelineClip {
   textFont?: TextFontId
   textStyle?: TextStyleId
   effectPresetId?: string
+  /** Set on an effect layer that is one of the VHS filters (src/vhs). */
+  vhs?: { id: string; params: Record<string, number | string | boolean> }
   effectMix?: number
   scale?: number
   rotation?: number
@@ -310,7 +312,7 @@ export function evaluateTimelineAt(clips: TimelineClip[], currentTime: number): 
     .filter((c) => c.type === 'video' && t >= c.start && t <= c.start + c.duration)
     .sort(byLayer)
   const activeEffectClips = clips
-    .filter((c) => c.type === 'effect' && t >= c.start && t <= c.start + c.duration)
+    .filter((c) => c.type === 'effect' && !c.vhs && t >= c.start && t <= c.start + c.duration)
     .sort(byLayer)
   const activeAudioClips = clips
     .filter((c) => c.type === 'audio' && t >= c.start && t <= c.start + c.duration)

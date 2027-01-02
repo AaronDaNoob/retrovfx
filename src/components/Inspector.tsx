@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useState, type Dispatch, type SetStateAction, lazy, Suspense } from 'react'
 import { PRESETS } from '../engine/presets'
 import {
   BITRATE_STOPS,
@@ -27,6 +27,8 @@ import {
 } from '../engine/timelineEngine'
 import { IconCopy, IconExport, IconSplit, IconTrash } from './icons'
 import { Btn, Group, IconBtn, NumField, ResetBtn, Row, Seg, Slider, Toggle } from './ui'
+
+const VhsParams = lazy(() => import('../vhs/VhsParams'))
 
 export type InspectorTab = 'clip' | 'adjust' | 'osd' | 'export'
 
@@ -310,7 +312,15 @@ function ClipTab({
         </Group>
       )}
 
-      {clip.type === 'effect' && (
+      {clip.vhs && (
+        <Group title="Filter settings">
+          <Suspense fallback={<p className="text-[12px]">Loading…</p>}>
+            <VhsParams vhs={clip.vhs} onChange={(vhs) => up({ vhs })} />
+          </Suspense>
+        </Group>
+      )}
+
+      {clip.type === 'effect' && !clip.vhs && (
         <Group title="Look">
           <Row label="Preset">
             <select
@@ -330,7 +340,7 @@ function ClipTab({
         </Group>
       )}
 
-      {(clip.type === 'video' || clip.type === 'effect') && (
+      {(clip.type === 'video' || (clip.type === 'effect' && !clip.vhs)) && (
         <Group title="Transition in">
           <Row label="Style">
             <select className="field w-40" aria-label="Transition" value={clip.transition ?? 'none'} onChange={(e) => up({ transition: e.target.value as TransitionType })}>
@@ -379,93 +389,93 @@ function ClipTab({
         </Group>
       )}
 
-      {(clip.type === 'video' || clip.type === 'effect') && (
-        <Group title="Keyframes" action={liveKf !== null ? <span className="tnum text-[12px] text-amber">LIVE {liveKf.toFixed(2)}</span> : undefined}>
-          <Row label="Property">
-            <select className="field w-40" aria-label="Keyframe property" value={clip.keyframeTarget ?? 'glitch'} onChange={(e) => up({ keyframeTarget: e.target.value as KeyframeTarget })}>
-              {KEYFRAME_TARGETS.map((t) => (
-                <option key={t.id} value={t.id}>{t.label}</option>
-              ))}
-            </select>
-          </Row>
-
-          {/* graph: line and dots share one coordinate system */}
-          <div className="relative mt-1 h-16 overflow-hidden rounded-md border border-line bg-bg">
-            <div className="absolute inset-2">
-              <svg className="h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="kfFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="rgb(var(--c-amber))" stopOpacity="0.28" />
-                    <stop offset="100%" stopColor="rgb(var(--c-amber))" stopOpacity="0.02" />
-                  </linearGradient>
-                </defs>
-                {[0, 50, 100].map((y) => (
-                  <line key={y} x1="0" x2="100" y1={y} y2={y} strokeWidth="1" vectorEffect="non-scaling-stroke" style={{ stroke: 'var(--border)' }} />
+      {(clip.type === 'video' || clip.type === 'effect') && !clip.vhs && (
+          <Group title="Keyframes" action={liveKf !== null ? <span className="tnum text-[12px] text-amber">LIVE {liveKf.toFixed(2)}</span> : undefined}>
+            <Row label="Property">
+              <select className="field w-40" aria-label="Keyframe property" value={clip.keyframeTarget ?? 'glitch'} onChange={(e) => up({ keyframeTarget: e.target.value as KeyframeTarget })}>
+                {KEYFRAME_TARGETS.map((t) => (
+                  <option key={t.id} value={t.id}>{t.label}</option>
                 ))}
-                <line x1={(localTime / dur) * 100} x2={(localTime / dur) * 100} y1="0" y2="100" strokeWidth="1" vectorEffect="non-scaling-stroke" style={{ stroke: 'var(--text)', opacity: 0.45 }} />
-                {kfs.length > 1 && (
-                  <>
-                    <polygon
-                      fill="url(#kfFill)"
-                      points={`${(kfs[0].time / dur) * 100},100 ${kfs.map((k) => `${(k.time / dur) * 100},${(1 - k.value) * 100}`).join(' ')} ${(kfs[kfs.length - 1].time / dur) * 100},100`}
-                    />
-                    <polyline
-                      fill="none"
-                      strokeWidth="1.75"
-                      vectorEffect="non-scaling-stroke"
-                      style={{ stroke: 'var(--amber)' }}
-                      points={kfs.map((k) => `${(k.time / dur) * 100},${(1 - k.value) * 100}`).join(' ')}
-                    />
-                  </>
-                )}
-              </svg>
-              {kfs.map((kf) => (
-                <button
-                  key={kf.id}
-                  type="button"
-                  title={`t=${kf.time}s value=${kf.value} (click to remove)`}
-                  aria-label={`Remove keyframe at ${kf.time} seconds`}
-                  onClick={() => up({ keyframes: (clip.keyframes ?? []).filter((k) => k.id !== kf.id) })}
-                  style={{ left: `${(kf.time / dur) * 100}%`, top: `${(1 - kf.value) * 100}%` }}
-                  className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px] border border-ink bg-amber shadow-sm transition-transform hover:scale-125"
-                />
-              ))}
-            </div>
-            {kfs.length === 0 && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[12px] text-faint">No keyframes</span>}
-          </div>
+              </select>
+            </Row>
 
-          <Slider def={{ key: 'kfValue', label: 'Value for new keyframe', min: 0, max: 1, step: 0.01, def: 0.8 }} value={kfNew} onChange={setKfNew} />
-          <div className="flex gap-1">
-            <Btn
-              className="flex-1"
-              onClick={() => {
-                const next = [
-                  ...(clip.keyframes ?? []).filter((k) => Math.abs(k.time - localTime) > 0.05),
-                  { id: `kf-${Date.now()}`, time: localTime, value: Number(kfNew.toFixed(2)) },
-                ].sort((a, b) => a.time - b.time)
-                up({ keyframes: next })
-              }}
-            >
-              + Key @ {localTime.toFixed(1)}s
-            </Btn>
-            <Btn
-              title="Ramp up then down over the clip"
-              onClick={() => {
-                const d = clip.duration || 4
-                up({
-                  keyframes: [
-                    { id: `kf-a-${Date.now()}`, time: 0, value: 0 },
-                    { id: `kf-b-${Date.now()}`, time: Number((d * 0.5).toFixed(2)), value: 1 },
-                    { id: `kf-c-${Date.now()}`, time: Number(d.toFixed(2)), value: 0 },
-                  ],
-                })
-              }}
-            >
-              0→1→0
-            </Btn>
-            {kfs.length > 0 && <Btn onClick={() => up({ keyframes: [] })}>Clear</Btn>}
-          </div>
-        </Group>
+            {/* graph: line and dots share one coordinate system */}
+            <div className="relative mt-1 h-16 overflow-hidden rounded-md border border-line bg-bg">
+              <div className="absolute inset-2">
+                <svg className="h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="kfFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="rgb(var(--c-amber))" stopOpacity="0.28" />
+                      <stop offset="100%" stopColor="rgb(var(--c-amber))" stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  {[0, 50, 100].map((y) => (
+                    <line key={y} x1="0" x2="100" y1={y} y2={y} strokeWidth="1" vectorEffect="non-scaling-stroke" style={{ stroke: 'var(--border)' }} />
+                  ))}
+                  <line x1={(localTime / dur) * 100} x2={(localTime / dur) * 100} y1="0" y2="100" strokeWidth="1" vectorEffect="non-scaling-stroke" style={{ stroke: 'var(--text)', opacity: 0.45 }} />
+                  {kfs.length > 1 && (
+                    <>
+                      <polygon
+                        fill="url(#kfFill)"
+                        points={`${(kfs[0].time / dur) * 100},100 ${kfs.map((k) => `${(k.time / dur) * 100},${(1 - k.value) * 100}`).join(' ')} ${(kfs[kfs.length - 1].time / dur) * 100},100`}
+                      />
+                      <polyline
+                        fill="none"
+                        strokeWidth="1.75"
+                        vectorEffect="non-scaling-stroke"
+                        style={{ stroke: 'var(--amber)' }}
+                        points={kfs.map((k) => `${(k.time / dur) * 100},${(1 - k.value) * 100}`).join(' ')}
+                      />
+                    </>
+                  )}
+                </svg>
+                {kfs.map((kf) => (
+                  <button
+                    key={kf.id}
+                    type="button"
+                    title={`t=${kf.time}s value=${kf.value} (click to remove)`}
+                    aria-label={`Remove keyframe at ${kf.time} seconds`}
+                    onClick={() => up({ keyframes: (clip.keyframes ?? []).filter((k) => k.id !== kf.id) })}
+                    style={{ left: `${(kf.time / dur) * 100}%`, top: `${(1 - kf.value) * 100}%` }}
+                    className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1px] border border-ink bg-amber shadow-sm transition-transform hover:scale-125"
+                  />
+                ))}
+              </div>
+              {kfs.length === 0 && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[12px] text-faint">No keyframes</span>}
+            </div>
+
+            <Slider def={{ key: 'kfValue', label: 'Value for new keyframe', min: 0, max: 1, step: 0.01, def: 0.8 }} value={kfNew} onChange={setKfNew} />
+            <div className="flex gap-1">
+              <Btn
+                className="flex-1"
+                onClick={() => {
+                  const next = [
+                    ...(clip.keyframes ?? []).filter((k) => Math.abs(k.time - localTime) > 0.05),
+                    { id: `kf-${Date.now()}`, time: localTime, value: Number(kfNew.toFixed(2)) },
+                  ].sort((a, b) => a.time - b.time)
+                  up({ keyframes: next })
+                }}
+              >
+                + Key @ {localTime.toFixed(1)}s
+              </Btn>
+              <Btn
+                title="Ramp up then down over the clip"
+                onClick={() => {
+                  const d = clip.duration || 4
+                  up({
+                    keyframes: [
+                      { id: `kf-a-${Date.now()}`, time: 0, value: 0 },
+                      { id: `kf-b-${Date.now()}`, time: Number((d * 0.5).toFixed(2)), value: 1 },
+                      { id: `kf-c-${Date.now()}`, time: Number(d.toFixed(2)), value: 0 },
+                    ],
+                  })
+                }}
+              >
+                0→1→0
+              </Btn>
+              {kfs.length > 0 && <Btn onClick={() => up({ keyframes: [] })}>Clear</Btn>}
+            </div>
+          </Group>
       )}
     </>
   )

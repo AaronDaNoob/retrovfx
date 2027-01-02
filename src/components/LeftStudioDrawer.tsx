@@ -1,4 +1,4 @@
-import { useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
+import { lazy, Suspense, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { PRESETS, applyPreset } from '../engine/presets'
 import { EFFECTS, defaultSettings, type Settings } from '../engine/params'
 import { type TimelineClip } from '../engine/timelineEngine'
@@ -21,7 +21,9 @@ import {
 } from './icons'
 import { Btn, Group, IconBtn, Slider, Toggle } from './ui'
 
-export type StudioTab = 'media' | 'filters' | 'effects' | 'text' | 'audio'
+const VhsPanel = lazy(() => import('../vhs/VhsPanel'))
+
+export type StudioTab = 'media' | 'filters' | 'vhs' | 'effects' | 'text' | 'audio'
 type LookCat = 'all' | 'vhs' | 'crt' | 'film' | 'glitch' | 'cam' | 'digicore' | 'cameras'
 
 type EffectFilter = 'all' | 'analog' | 'optics' | 'color' | 'stylize'
@@ -96,6 +98,7 @@ function fromSaved(prev: Settings, sp: SavedPreset): Settings {
 const TABS: { id: StudioTab; label: string; Icon: (p: { className?: string }) => ReactNode }[] = [
   { id: 'media', label: 'Clips', Icon: IconFilm },
   { id: 'filters', label: 'Looks', Icon: IconLooks },
+  { id: 'vhs', label: 'VHS', Icon: IconSparkle },
   { id: 'effects', label: 'Tweak', Icon: IconFx },
   { id: 'text', label: 'Titles', Icon: IconText },
   { id: 'audio', label: 'Sound', Icon: IconWave },
@@ -487,6 +490,29 @@ export default function LeftStudioDrawer(props: Props) {
             )}
 
             {/* ------------------------------------------ EFFECTS */}
+            {activeTab === 'vhs' && (
+              <Suspense fallback={<p className="p-2 text-[12px]">Loading filters…</p>}>
+                <VhsPanel
+                  onAdd={(vhs, name, isTransition) => {
+                    if (!hasVideo) return
+                    // a transition starts at the playhead and is short; anything else covers the video
+                    const start = isTransition ? Math.min(Math.floor(currentTime * 100) / 100, Math.max(0, duration - 0.25)) : 0
+                    const length = isTransition ? Math.min(2, duration - start) : duration
+                    onAddClip({
+                      id: `vhs-${vhs.id}-${Date.now()}`,
+                      name,
+                      type: 'effect',
+                      track: 1,
+                      start,
+                      duration: Math.floor(length * 100) / 100,
+                      transition: 'none',
+                      vhs,
+                    })
+                  }}
+                />
+              </Suspense>
+            )}
+
             {activeTab === 'effects' && (
               <div>
                 <Group
