@@ -1,0 +1,261 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index fc19954..e5ae901 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -211,6 +211,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
+     (clip: TimelineClip) => {
+       updateClips((prev) => [...prev, clip], true)
+       setSelectedClipId(clip.id)
++      setInspectorTab('clip')
+     },
+     [updateClips],
+   )
+@@ -549,11 +550,11 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
+             id: `video-main-${Date.now()}`,
+             name: name.replace(/\.[^.]+$/, '') || 'Main Video',
+             start: 0,
+-            duration: Number(v.duration.toFixed(2)),
++            duration: Math.floor(v.duration * 100) / 100, // floor: rounding up made the clip outlast the media
+             type: 'video',
+             track: 0,
+             trimIn: 0,
+-            trimOut: Number(v.duration.toFixed(2)),
++            trimOut: Math.floor(v.duration * 100) / 100,
+             scale: 1,
+             rotation: 0,
+             opacity: 1,
+@@ -728,7 +729,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
+       }
+       if ((mod && e.key.toLowerCase() === 'b') || (!mod && e.key.toLowerCase() === 's' && t.tagName !== 'INPUT')) {
+         const curClips = clipsRef.current
+-        const vTime = videoRef.current?.currentTime ?? timelineTime
++        const vTime = timelineTime
+         const target =
+           (selectedClipId ? curClips.find((c) => c.id === selectedClipId) : null) ??
+           curClips.find((c) => vTime > c.start + 0.1 && vTime < c.start + c.duration - 0.1)
+@@ -762,6 +763,19 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
+     return () => window.removeEventListener('keydown', onKey)
+   }, [togglePlay, seekBy, undo, redo, selectedClipId, timelineTime, handleSplitClip, handleDeleteClip])
+ 
++  // After a real mouse click, hand keyboard focus back to the page so Space plays/pauses
++  // (a focused button would otherwise swallow it). Keyboard-triggered clicks (detail 0) keep focus.
++  useEffect(() => {
++    const onClick = (e: MouseEvent) => {
++      if (e.detail === 0) return
++      const btn = (e.target as HTMLElement | null)?.closest?.('button')
++      if (!btn || btn.closest('[role="dialog"]')) return
++      window.setTimeout(() => btn.blur(), 0)
++    }
++    window.addEventListener('click', onClick)
++    return () => window.removeEventListener('click', onClick)
++  }, [])
++
+   // ------------------------------------------------------------ stage fit
+   useEffect(() => {
+     const el = stageRef.current!
+@@ -996,17 +1010,17 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
+         />
+ 
+         {/* ---------------------------------------------- player */}
+-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-bg">
++        <main className="lab-main flex min-w-0 flex-1 flex-col overflow-hidden bg-bg">
+           <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-b border-line px-3">
+             <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-dim">
+               Player <span className="font-normal text-faint">/</span> <span className="font-normal normal-case tracking-normal text-ink">{hasVideo ? fileName || 'Untitled clip' : 'No media'}</span>
+             </span>
+             <div className="flex shrink-0 items-center gap-3">
+-              <span className="tnum hidden whitespace-nowrap text-[10px] text-faint md:inline">
++              <span className="tnum cq-hide-sm hidden whitespace-nowrap text-[10px] text-faint md:inline">
+                 {out ? `${out.w}×${out.h}` : '—'} · {fps ?? '--'} FPS
+               </span>
+               <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em] text-dim">
+-                <span className="hidden sm:inline">Ratio</span>
++                <span className="cq-hide-sm hidden sm:inline">Ratio</span>
+                 <select aria-label="Aspect ratio" value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value as AspectRatio)} className="field h-6 w-[92px] text-[10px]">
+                   {ASPECT_RATIOS.map((a) => (
+                     <option key={a.id} value={a.id}>{a.label}</option>
+@@ -1015,7 +1029,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
+               </label>
+               <Seg<Zoom>
+                 label="Preview zoom"
+-                className="hidden w-[132px] sm:flex"
++                className="cq-hide-sm hidden w-[132px] sm:flex"
+                 value={zoom}
+                 options={[{ id: 'fit', label: 'Fit' }, { id: 1, label: '100%' }, { id: 2, label: '200%' }]}
+                 onChange={setZoom}
+@@ -1228,9 +1242,9 @@ function Transport(props: {
+   const vpct = (props.muted ? 0 : props.volume) * 100
+ 
+   return (
+-    <div className="grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-line bg-panel px-3">
+-      <div className="tnum min-w-0 whitespace-nowrap text-[12px]">
+-        <span className="text-ink">{fmtTime(props.time)}</span> <span className="text-faint">/</span> <span className="text-dim">{fmtTime(props.duration)}</span>
++    <div className="grid h-11 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-t border-line bg-panel px-3">
++      <div className="tnum min-w-0 overflow-hidden whitespace-nowrap text-[12px]">
++        <span className="text-ink">{fmtTime(props.time)}</span><span className="cq-hide-xs"> <span className="text-faint">/</span> <span className="text-dim">{fmtTime(props.duration)}</span></span>
+       </div>
+ 
+       <div className="flex items-center gap-1.5">
+@@ -1241,19 +1255,19 @@ function Transport(props: {
+         <IconBtn title="Next frame (→)" onClick={() => props.onStep(1 / 30)} disabled={dis}><IconStepFwd /></IconBtn>
+       </div>
+ 
+-      <div className="flex items-center justify-end gap-1.5">
++      <div className="flex min-w-0 items-center justify-end gap-1.5">
+         <IconBtn title="Loop playback" active={props.loop} onClick={props.onLoop} disabled={dis}><IconLoop /></IconBtn>
+         <Btn title="Before / after compare" active={props.split} onClick={props.onSplit} disabled={dis} className="h-7 px-2 text-[10px]">
+-          <IconCompare className="h-3.5 w-3.5" />
+-          <span className="hidden md:inline">Compare</span>
++          <IconCompare className="h-3.5 w-3.5 shrink-0" />
++          <span className="cq-hide-sm hidden md:inline">Compare</span>
+         </Btn>
+-        <span className="mx-1 hidden h-4 w-px bg-line sm:block" />
++        <span className="cq-hide-sm mx-1 hidden h-4 w-px bg-line sm:block" />
+         <IconBtn title={silent ? 'Unmute preview' : 'Mute preview (export keeps audio)'} onClick={props.onMute}>
+           {silent ? <IconMute /> : <IconVolume />}
+         </IconBtn>
+         <input
+           type="range"
+-          className="rng hidden w-[72px] shrink-0 sm:block"
++          className="rng cq-hide-sm hidden w-[72px] shrink-0 sm:block"
+           min={0}
+           max={1}
+           step={0.01}
+diff --git a/src/components/LeftStudioDrawer.tsx b/src/components/LeftStudioDrawer.tsx
+index f745669..1ce1ab3 100644
+--- a/src/components/LeftStudioDrawer.tsx
++++ b/src/components/LeftStudioDrawer.tsx
+@@ -156,7 +156,8 @@ export default function LeftStudioDrawer(props: Props) {
+     setActivePreset(null)
+     setS(fn)
+   }
+-  const at = () => Number(currentTime.toFixed(2))
++  // floor (not round) so a clip added at the playhead is always active on that exact frame
++  const at = () => Math.floor(currentTime * 100) / 100
+   const nextEffectLayer = () => {
+     const stored = Array.from(document.querySelectorAll('[aria-label^="effect clip "]')).length
+     return Math.min(7, stored)
+@@ -316,7 +317,7 @@ export default function LeftStudioDrawer(props: Props) {
+                             id: `video-${Date.now()}`,
+                             name: 'Video Segment',
+                             start: at(),
+-                            duration: duration > 0 ? Math.min(8, Number(duration.toFixed(2))) : 6,
++                            duration: duration > 0 ? Math.min(8, Math.floor(duration * 100) / 100) : 6,
+                             type: 'video',
+                             track: 0,
+                             keyframes: [],
+diff --git a/src/components/Timeline.tsx b/src/components/Timeline.tsx
+index 989b6c8..8c8e021 100644
+--- a/src/components/Timeline.tsx
++++ b/src/components/Timeline.tsx
+@@ -40,7 +40,7 @@ interface TimelineProps {
+   onToggleSnap: () => void
+ }
+ 
+-const HEAD_W = 68
++const HEAD_W = 92
+ const TRACK_NAMES_KEY = 'retrovfx.track-names.v1'
+ const TRACK_COLORS = ['border-l-amber', 'border-l-cyan-400', 'border-l-fuchsia-400', 'border-l-green']
+ const BASE_TRACKS = [
+@@ -112,10 +112,10 @@ export function Timeline({
+ 
+   const effectLayers = Array.from(new Set(clips.filter((c) => c.type === 'effect').map((c) => c.track))).sort((a, b) => a - b)
+   const trackRows = [
+-    BASE_TRACKS[0],
+-    ...effectLayers.map((track, index) => ({ idx: track, label: trackNames[track] || `FX ${index + 1}`, tag: trackNames[track] ? 'Custom layer' : `Effect ${index + 1}`, h: 38, Icon: IconFx, accent: TRACK_COLORS[index % TRACK_COLORS.length] })),
+-    BASE_TRACKS[2],
+-    BASE_TRACKS[3],
++    { ...BASE_TRACKS[0], removable: false },
++    ...effectLayers.map((track, index) => ({ idx: track, label: trackNames[track] || `FX ${index + 1}`, tag: trackNames[track] ? 'Custom layer' : `Effect ${index + 1}`, h: 38, Icon: IconFx, accent: TRACK_COLORS[index % TRACK_COLORS.length], removable: true })),
++    { ...BASE_TRACKS[2], removable: false },
++    { ...BASE_TRACKS[3], removable: false },
+   ]
+   const selectedClip = clips.find((c) => c.id === selectedClipId) ?? null
+   const maxEnd = Math.max(0, ...clips.map((c) => c.start + c.duration))
+@@ -224,7 +224,7 @@ export function Timeline({
+   return (
+     <section aria-label="Multi-track timeline" className="flex shrink-0 flex-col border-t border-line bg-panel text-ink select-none">
+       {/* ---------------------------------------------------- toolbar */}
+-      <div className="flex h-9 items-center gap-0.5 border-b border-line px-2">
++      <div className="flex h-9 items-center gap-0.5 overflow-hidden border-b border-line px-2">
+         <IconBtn title="Undo (Ctrl+Z)" onClick={onUndo} disabled={!canUndo}><IconUndo /></IconBtn>
+         <IconBtn title="Redo (Ctrl+Y)" onClick={onRedo} disabled={!canRedo}><IconRedo /></IconBtn>
+         <span className="mx-1.5 h-4 w-px bg-line" />
+@@ -239,14 +239,14 @@ export function Timeline({
+         <span className="tnum hidden truncate pr-3 text-[10px] text-dim md:inline">
+           {selectedClip ? selectedClip.name : 'No clip selected'}
+         </span>
+-        <span className="tnum pr-3 text-[11px]">
+-          <span className="text-amber">{fmtTime(currentTime)}</span> <span className="text-faint">/</span> <span className="text-dim">{fmtTime(duration)}</span>
++        <span className="tnum shrink-0 whitespace-nowrap pr-3 text-[11px]">
++          <span className="text-amber">{fmtTime(currentTime)}</span> <span className="hidden sm:inline"><span className="text-faint">/</span> <span className="text-dim">{fmtTime(duration)}</span></span>
+         </span>
+ 
+         <IconBtn title="Zoom out" onClick={() => setZoom((z) => Math.max(1, Number((z / 1.5).toFixed(2))))} disabled={zoom <= 1}><IconMinus /></IconBtn>
+         <input
+           type="range"
+-          className="rng w-[84px]"
++          className="rng hidden w-[84px] sm:block"
+           min={1}
+           max={8}
+           step={0.05}
+@@ -285,7 +285,7 @@ export function Timeline({
+                 ) : (
+                   <button type="button" onDoubleClick={() => { setRenamingTrack(tr.idx); setRenameDraft(tr.label) }} className="tnum truncate text-[10px] font-semibold text-ink hover:text-amber" title="Double-click to rename layer">{tr.label}</button>
+                 )}
+-                {tr.idx > 0 && tr.idx !== 3 && tr.idx !== 4 && (
++                {tr.removable && (
+                   <button
+                     type="button"
+                     onClick={() => onDeleteTrack?.(tr.idx)}
+diff --git a/src/components/ui.tsx b/src/components/ui.tsx
+index ea001b0..2c33814 100644
+--- a/src/components/ui.tsx
++++ b/src/components/ui.tsx
+@@ -80,7 +80,7 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
+         >
+           <IconReset className="h-2.5 w-2.5" />
+         </button>
+-        <span className={'tnum shrink-0 rounded px-1 py-px text-right text-[10px] leading-4 ' + (changed ? 'bg-amber/15 text-amber' : 'text-dim')}>{shown}</span>
++        <span className={'tnum shrink-0 rounded px-1 py-px text-right text-[11px] leading-4 ' + (changed ? 'bg-amber/15 text-amber' : 'text-ink/70')}>{shown}</span>
+       </div>
+       <div className="relative mt-0.5 flex items-center">
+         {zeroPct !== null && (
+@@ -150,7 +150,7 @@ export function Seg<T extends string | number>({
+           className={
+             'tnum h-6 min-w-0 flex-1 px-2 text-[10px] uppercase transition-colors ' +
+             (i > 0 ? 'border-l border-line ' : '') +
+-            (o.id === value ? 'bg-raised font-semibold text-amber' : 'text-dim hover:text-ink')
++            (o.id === value ? 'bg-amber/15 font-semibold text-amber' : 'text-dim hover:bg-raised/60 hover:text-ink')
+           }
+         >
+           {o.label}
+diff --git a/src/engine/renderer.ts b/src/engine/renderer.ts
+index cc69c32..5ef85cd 100644
+--- a/src/engine/renderer.ts
++++ b/src/engine/renderer.ts
+@@ -73,6 +73,10 @@ export class Renderer {
+     } else {
+       gl.bindTexture(gl.TEXTURE_3D, this.lutTex)
+     }
++    // 3D uploads reject FLIP_Y / PREMULTIPLY (INVALID_OPERATION), and uploadSource() leaves FLIP_Y on,
++    // which silently made every custom .cube LUT fail. Other uploads re-set what they need.
++    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
++    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+     gl.texImage3D(
+       gl.TEXTURE_3D,
+diff --git a/src/index.css b/src/index.css
+index c9059d9..29e45e7 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -280,3 +280,9 @@ html.scroll-page, html.scroll-page body, html.scroll-page #root { overflow: auto
+ @media (prefers-reduced-motion: reduce) {
+   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+ }
++
++/* Stage-width responsive rules: the player column shrinks with the side panels,
++   so these key off the column's own width instead of the viewport. */
++.lab-main { container-type: inline-size; container-name: stage; }
++@container stage (max-width: 540px) { .cq-hide-sm { display: none !important; } }
++@container stage (max-width: 400px) { .cq-hide-xs { display: none !important; } }
