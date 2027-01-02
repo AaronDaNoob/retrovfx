@@ -571,3 +571,9 @@ export function placeEffectClip(clips: TimelineClip[], clip: TimelineClip): Time
   const layer = Math.min(7, effects.reduce((top, c) => Math.max(top, (c.layer ?? 0) + 1), 0))
   return { ...clip, track, layer }
 }
+
+export function placeTextClip(clips: TimelineClip[], clip: TimelineClip): TimelineClip {
+  const textClips = clips.filter((c) => c.type === 'text')
+  const layer = Math.min(7, textClips.reduce((top, c) => Math.max(top, (c.layer ?? 0) + 1), 0))
+  return { ...clip, track: 2, layer }
+}

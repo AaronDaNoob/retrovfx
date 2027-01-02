@@ -1,9 +1,7 @@
 import { lazy, Suspense, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { PRESETS, applyPreset } from '../engine/presets'
-import TitleBrowser from './TitleBrowser'
-import FontPicker from './FontPicker'
 import { EFFECTS, defaultSettings, type Settings } from '../engine/params'
-import { type TimelineClip } from '../engine/timelineEngine'
+import { type TimelineClip, type TextFontId, TEXT_FONTS } from '../engine/timelineEngine'
 import {
   IconChevLeft,
   IconChevRight,
@@ -21,6 +19,8 @@ import {
   IconVolume,
   IconWave,
 } from './icons'
+import FontPicker from './FontPicker'
+import TitleBrowser from './TitleBrowser'
 import { Btn, Group, IconBtn, Slider, Toggle } from './ui'
 
 const VhsPanel = lazy(() => import('../vhs/VhsPanel'))
@@ -133,6 +133,8 @@ interface Props {
   volume: number
   onVolume: (v: number) => void
   onAddClip: (clip: TimelineClip) => void
+  selectedClip: TimelineClip | null
+  onUpdateClip: (id: string, updates: Partial<TimelineClip>) => void
   thumbSrc: string | null
   lookThumbs: Record<string, string>
   onEditOsd: () => void
@@ -142,7 +144,7 @@ interface Props {
 export default function LeftStudioDrawer(props: Props) {
   const {
     activeTab, open, onSelectTab, onToggleOpen, s, setS, activePreset, setActivePreset, hasVideo, fileName, src, out, duration, currentTime,
-    exporting, onPickMedia, onLoadSample, onRemoveMedia, onLoadLut, onClearLut, lutInfo, muted, onToggleMute, volume, onVolume, onAddClip,
+    exporting, onPickMedia, onLoadSample, onRemoveMedia, onLoadLut, onClearLut, lutInfo, muted, onToggleMute, volume, onVolume, onAddClip, selectedClip, onUpdateClip,
     thumbSrc, lookThumbs, onEditOsd, onEditParams,
   } = props
 
@@ -154,7 +156,7 @@ export default function LeftStudioDrawer(props: Props) {
   const [saveName, setSaveName] = useState('')
   const [saveNote, setSaveNote] = useState<string | null>(null)
   const [customTitle, setCustomTitle] = useState('RETROVFX LAB')
-  const [, setTitleFont] = useState<string>('bitmap')
+  const [pickedFont, setPickedFont] = useState<TextFontId>('bitmap')
   const importRef = useRef<HTMLInputElement>(null)
   const lutInputRef = useRef<HTMLInputElement>(null)
 
@@ -611,6 +613,7 @@ export default function LeftStudioDrawer(props: Props) {
                         duration: 4,
                         type: 'text',
                         content: customTitle || 'RETROVFX',
+                        textFont: pickedFont,
                         textColor: 'white',
                         textSize: 2,
                         textPosition: 'center',
@@ -620,49 +623,49 @@ export default function LeftStudioDrawer(props: Props) {
                   >
                     <IconPlus /> Add title @ {currentTime.toFixed(1)}s
                   </Btn>
+                  <p className="mt-1.5 truncate text-[12px] text-dim">New titles use: {TEXT_FONTS.find((f) => f.id === pickedFont)?.label ?? pickedFont}</p>
                 </Group>
 
-                 <Group title="All title templates">
-                   <TitleBrowser onPick={(tpl) => onAddClip({ id: `text-${Date.now()}`, name: tpl.name, start: at(), duration: 4, type: 'text', content: tpl.content, textColor: tpl.color, textSize: tpl.size, textPosition: tpl.pos, textFont: tpl.font, track: 2 })} />
-                 </Group>
-                 <Group title="Title font">
-                   <FontPicker sample={customTitle || 'RETROVFX'} onPick={(font) => setTitleFont(font)} />
-                 </Group>
-                 <Group title="Retro templates">
-                   <div className="space-y-1">
-                    {[
-                      { name: 'Cyber Neon', content: 'CYBERPUNK 2077', color: 'amber' as const, pos: 'center' as const },
-                      { name: 'VHS Timestamp', content: 'JUL 14 1999', color: 'white' as const, pos: 'bottom' as const },
-                      { name: 'Signal Alert', content: 'SIGNAL FAILURE // 404', color: 'green' as const, pos: 'top' as const },
-                    ].map((tpl) => (
-                      <button
-                        key={tpl.name}
-                        type="button"
-                        onClick={() =>
-                          onAddClip({
-                            id: `text-${Date.now()}`,
-                            name: tpl.name,
-                            start: at(),
-                            duration: 4,
-                            type: 'text',
-                            content: tpl.content,
-                            textColor: tpl.color,
-                            textSize: 2,
-                            textPosition: tpl.pos,
-                            track: 2,
-                          })
-                        }
-                        className="flex w-full items-center justify-between gap-2 border border-line bg-bg px-2 py-1.5 text-left hover:border-amber"
-                      >
-                        <span className="min-w-0">
-                          <span className="block text-[12px] font-semibold">{tpl.name}</span>
-                          <span className="tnum block truncate text-[12px] text-dim">{tpl.content}</span>
-                        </span>
-                        <IconPlus className="h-3 w-3 shrink-0 text-dim" />
-                      </button>
-                    ))}
-                  </div>
-                </Group>
+                <FontPicker
+                  sample={customTitle || 'RETROVFX'}
+                  current={selectedClip?.type === 'text' ? (selectedClip.textFont ?? 'bitmap') : undefined}
+                  onPick={(font) => {
+                    setPickedFont(font)
+                    if (selectedClip?.type === 'text') return onUpdateClip(selectedClip.id, { textFont: font })
+                    onAddClip({
+                      id: `text-${Date.now()}`,
+                      name: customTitle.slice(0, 14) || 'Title',
+                      start: at(),
+                      duration: 4,
+                      type: 'text',
+                      content: customTitle || 'RETROVFX',
+                      textFont: font,
+                      textColor: 'white',
+                      textSize: 2,
+                      textPosition: 'center',
+                      track: 2,
+                    })
+                  }}
+                />
+
+                <TitleBrowser
+                  onPick={(tpl) =>
+                    onAddClip({
+                      id: `text-${Date.now()}`,
+                      name: tpl.name.slice(0, 24),
+                      start: at(),
+                      duration: 4,
+                      type: 'text',
+                      content: tpl.content,
+                      textFont: tpl.font,
+                      textStyle: tpl.style,
+                      textColor: tpl.color,
+                      textSize: tpl.size,
+                      textPosition: tpl.pos,
+                      track: 2,
+                    })
+                  }
+                />
 
                 <Group title="Camcorder OSD stamp">
                   <Toggle bold on={o.on} label="Show date / time / REC overlay" onChange={(v) => edit((p) => ({ ...p, osd: { ...p.osd, on: v } }))} />
