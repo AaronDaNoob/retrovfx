@@ -10,7 +10,7 @@ interface Route {
 }
 
 function parse(hash: string): Route {
-  const m = hash.match(/^#\/lab(?:\?preset=([\w-]+))?$/)
+  const m = hash.match(/^#\/lab(?:\?(?:preset=([\w-]+)|stack=[\d+]+))?$/)
   return m ? { page: 'lab', preset: m[1] } : { page: 'home' }
 }
 

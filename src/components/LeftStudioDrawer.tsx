@@ -239,7 +239,7 @@ export default function LeftStudioDrawer(props: Props) {
                 }
               }}
               className={
-                'flex flex-col items-center justify-center gap-1 border-l-2 py-2.5 text-[9px] font-semibold uppercase tracking-[0.08em] ' +
+                'flex flex-col items-center justify-center gap-1 border-l-2 py-2.5 text-[12px] font-semibold ' +
                 (isAct ? 'border-amber bg-raised text-amber' : 'border-transparent text-dim hover:bg-raised hover:text-ink')
               }
             >
@@ -258,7 +258,7 @@ export default function LeftStudioDrawer(props: Props) {
       {open && (
         <div className="absolute inset-y-0 left-14 z-30 flex w-[272px] flex-col border-r border-line bg-panel lg:static lg:z-auto">
           <div className="flex h-9 shrink-0 items-center justify-between border-b border-line px-3">
-            <span className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink">
+            <span className="flex items-center gap-2 text-[12px] font-semibold text-ink">
               <activeTabDef.Icon className="h-3.5 w-3.5 text-amber" />
               {activeTabDef.label}
             </span>
@@ -282,8 +282,8 @@ export default function LeftStudioDrawer(props: Props) {
                       <IconImport className="h-[18px] w-[18px]" />
                     </span>
                     <span className="min-w-0">
-                      <b className="block text-[11px] font-semibold">{hasVideo ? 'Replace media' : 'Import media'}</b>
-                      <small className="tnum block text-[9px] text-faint">MP4 · MOV · M4V · WEBM · or drop a file</small>
+                      <b className="block text-[12px] font-semibold">{hasVideo ? 'Replace media' : 'Import media'}</b>
+                      <small className="tnum block text-[12px] text-faint">MP4 · MOV · M4V · WEBM · or drop a file</small>
                     </span>
                   </button>
                   <div className="mt-2 flex gap-1.5">
@@ -299,8 +299,8 @@ export default function LeftStudioDrawer(props: Props) {
                         {thumbSrc && <img src={thumbSrc} alt="" className="h-full w-full object-cover" />}
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col justify-between">
-                        <div className="truncate text-[11px] font-medium" title={fileName}>{fileName || 'Untitled'}</div>
-                        <div className="tnum text-[10px] text-dim">
+                        <div className="truncate text-[12px] font-medium" title={fileName}>{fileName || 'Untitled'}</div>
+                        <div className="tnum text-[12px] text-dim">
                           {src ? `${src.w}×${src.h}` : '—'} · {duration > 0 ? `${duration.toFixed(1)}s` : '—'}
                         </div>
                       </div>
@@ -327,9 +327,9 @@ export default function LeftStudioDrawer(props: Props) {
                       </IconBtn>
                     </div>
                   ) : (
-                    <p className="border border-line bg-bg p-3 text-[11px] leading-4 text-dim">Nothing imported yet. Import a clip or load the sample to start.</p>
+                    <p className="border border-line bg-bg p-3 text-[12px] leading-4 text-dim">Nothing imported yet. Import a clip or load the sample to start.</p>
                   )}
-                  <dl className="tnum mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[10px]">
+                  <dl className="tnum mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12px]">
                     <dt className="text-dim">Source</dt>
                     <dd className="text-right">{src ? `${src.w}×${src.h}` : '—'}</dd>
                     <dt className="text-dim">Output</dt>
@@ -366,7 +366,7 @@ export default function LeftStudioDrawer(props: Props) {
                           aria-pressed={activeCat}
                           onClick={() => setLookCat(cat.id)}
                           className={
-                            'tnum rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.06em] transition-colors ' +
+                            'tnum rounded-md border px-1.5 py-0.5 text-[12px] font-semibold transition-colors ' +
                             (activeCat
                               ? 'border-amber bg-amber/15 text-amber'
                               : 'border-line bg-bg text-dim hover:border-strong hover:text-ink')
@@ -377,17 +377,17 @@ export default function LeftStudioDrawer(props: Props) {
                       )
                     })}
                   </div>
-                  {!hasVideo && <p className="mt-2 text-[10px] leading-4 text-faint">Sample previews shown. Drop a video to preview on your footage.</p>}
+                  {!hasVideo && <p className="mt-2 text-[12px] leading-4 text-faint">Sample previews shown. Drop a video to preview on your footage.</p>}
                 </Group>
 
                 <Group title={`Looks (${filteredPresets.length})`}>
-                  {filteredPresets.length === 0 && <p className="text-[11px] text-dim">No look matches “{presetQuery}”.</p>}
+                  {filteredPresets.length === 0 && <p className="text-[12px] text-dim">No look matches “{presetQuery}”.</p>}
                   <div className="grid grid-cols-2 gap-1.5">
                     {filteredPresets.map((p) => {
                       const sel = activePreset === p.id
                       const thumb = lookThumbs[p.id]
                       return (
-                        <div key={p.id} className={'group relative overflow-hidden rounded border transition-colors ' + (sel ? 'border-amber bg-raised' : 'border-line bg-bg hover:border-strong')}>
+                        <div key={p.id} className={'group relative overflow-hidden rounded-md border transition-colors ' + (sel ? 'border-amber bg-raised' : 'border-line bg-bg hover:border-strong')}>
                           <button
                             type="button"
                             aria-pressed={sel}
@@ -409,12 +409,12 @@ export default function LeftStudioDrawer(props: Props) {
                                 />
                               )}
                               <span className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-black/70 to-transparent" />
-                              <span className="tnum absolute left-1 top-1 rounded-sm bg-bg/85 px-1 text-[9px] leading-4 text-dim">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span>
-                              {sel && <span className="tnum absolute bottom-1 left-1 rounded-sm bg-amber px-1 text-[9px] font-semibold leading-4 text-bg">ACTIVE</span>}
+                              <span className="tnum absolute left-1 top-1 rounded-md bg-bg/85 px-1 text-[12px] leading-4 text-dim">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span>
+                              {sel && <span className="tnum absolute bottom-1 left-1 rounded-md bg-amber px-1 text-[12px] font-semibold leading-4 text-bg">ACTIVE</span>}
                             </span>
                             <span className="block px-1.5 pb-1.5 pt-1">
-                              <span className={'block truncate text-[11px] font-medium ' + (sel ? 'text-amber' : 'text-ink')}>{p.label}</span>
-                              <span className="block truncate text-[9px] text-dim">{p.note}</span>
+                              <span className={'block truncate text-[12px] font-medium ' + (sel ? 'text-amber' : 'text-ink')}>{p.label}</span>
+                              <span className="block truncate text-[12px] text-dim">{p.note}</span>
                             </span>
                           </button>
                           {p.id !== 'clean' && (
@@ -427,14 +427,14 @@ export default function LeftStudioDrawer(props: Props) {
                                   id: `fx-${p.id}-${Date.now()}`,
                                   name: p.label,
                                   start: at(),
-                                  duration: 4,
+                                  duration: duration || 4,
                                   type: 'effect',
                                   track: 1, // App picks the real row
                                   effectPresetId: p.id,
                                   transition: 'none',
                                 })
                               }
-                              className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-sm border border-line bg-bg/90 text-ink transition-colors hover:border-amber hover:text-amber"
+                              className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-md border border-line bg-bg/90 text-ink transition-colors hover:border-amber hover:text-amber"
                             >
                               <IconPlus className="h-3 w-3" />
                             </button>
@@ -443,11 +443,11 @@ export default function LeftStudioDrawer(props: Props) {
                       )
                     })}
                   </div>
-                  <p className="mt-2 text-[10px] leading-4 text-faint">Click to apply to the whole video. Use + to drop it onto the FX track.</p>
+                  <p className="mt-2 text-[12px] leading-4 text-faint">Click to apply to the whole video. Use + to drop it onto the FX track.</p>
                 </Group>
 
                 <Group title="My looks">
-                  {saved.length === 0 && <p className="mb-2 text-[10px] leading-4 text-faint">None yet. Tweak the sliders, then save the current look.</p>}
+                  {saved.length === 0 && <p className="mb-2 text-[12px] leading-4 text-faint">None yet. Tweak the sliders, then save the current look.</p>}
                   {saved.length > 0 && (
                     <ul className="mb-2 space-y-1">
                       {saved.map((sp) => (
@@ -458,7 +458,7 @@ export default function LeftStudioDrawer(props: Props) {
                               setActivePreset(null)
                               setS((p) => fromSaved(p, sp))
                             }}
-                            className="min-h-7 min-w-0 flex-1 break-words border border-line bg-bg px-2 py-1 text-left text-[11px] hover:border-amber"
+                            className="min-h-7 min-w-0 flex-1 break-words border border-line bg-bg px-2 py-1 text-left text-[12px] hover:border-amber"
                           >
                             {sp.name}
                           </button>
@@ -485,7 +485,7 @@ export default function LeftStudioDrawer(props: Props) {
                     <Btn onClick={() => saved.length > 0 && exportPreset(saved[saved.length - 1])} disabled={saved.length === 0} className="flex-1">Export last</Btn>
                     <Btn onClick={() => importRef.current?.click()} className="flex-1">Import file</Btn>
                   </div>
-                  {saveNote && <p className="mt-1.5 text-[10px] leading-4 text-dim" role="status">{saveNote}</p>}
+                  {saveNote && <p className="mt-1.5 text-[12px] leading-4 text-dim" role="status">{saveNote}</p>}
                 </Group>
               </div>
             )}
@@ -502,7 +502,7 @@ export default function LeftStudioDrawer(props: Props) {
                         setS((p) => ({ ...defaultSettings(), exp: { ...p.exp } }))
                         setActivePreset('clean')
                       }}
-                      className="text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber"
+                      className="text-[12px] text-dim hover:text-amber"
                     >
                       Reset all
                     </button>
@@ -515,7 +515,7 @@ export default function LeftStudioDrawer(props: Props) {
                         type="button"
                         aria-pressed={effectFilter === filter.id}
                         onClick={() => setEffectFilter(filter.id)}
-                        className={'rounded border px-1.5 py-0.5 text-[9px] uppercase tracking-[0.06em] ' + (effectFilter === filter.id ? 'border-amber bg-amber/15 text-amber' : 'border-line bg-bg text-dim hover:border-strong hover:text-ink')}
+                        className={'rounded-md border px-1.5 py-0.5 text-[12px] ' + (effectFilter === filter.id ? 'border-amber bg-amber/15 text-amber' : 'border-line bg-bg text-dim hover:border-strong hover:text-ink')}
                       >
                         {filter.label}
                       </button>
@@ -525,13 +525,13 @@ export default function LeftStudioDrawer(props: Props) {
                     {EFFECTS.filter((fx) => effectFilter === 'all' || fx.group === effectFilter).slice(0, showAllModules ? undefined : 6).map((fx) => {
                       const on = s.enabled[fx.id]
                       return (
-                        <li key={fx.id} className={'rounded border transition-colors ' + (on ? 'border-amber/60 bg-raised' : 'border-line bg-bg hover:border-strong')}>
+                        <li key={fx.id} className={'rounded-md border transition-colors ' + (on ? 'border-amber/60 bg-raised' : 'border-line bg-bg hover:border-strong')}>
                           <div className="px-2.5 py-1.5">
                             <Toggle bold on={on} label={fx.label} onChange={(v) => edit((p) => ({ ...p, enabled: { ...p.enabled, [fx.id]: v } }))} />
-                            <div className="mt-0.5 flex items-center justify-between text-[9px] text-faint">
+                            <div className="mt-0.5 flex items-center justify-between text-[12px] text-faint">
                               <span className="tnum">{fx.sliders.length} {fx.sliders.length === 1 ? 'control' : 'controls'}</span>
                               {on && (
-                                <button type="button" onClick={onEditParams} className="inline-flex items-center gap-0.5 font-semibold uppercase tracking-[0.06em] text-amber hover:underline">
+                                <button type="button" onClick={onEditParams} className="inline-flex items-center gap-0.5 font-semibold text-amber hover:underline">
                                   <IconSparkle className="h-2.5 w-2.5" /> Tune
                                 </button>
                               )}
@@ -546,7 +546,7 @@ export default function LeftStudioDrawer(props: Props) {
                       {showAllModules ? 'Show fewer modules' : `Show all ${EFFECTS.filter((fx) => effectFilter === 'all' || fx.group === effectFilter).length} modules`}
                     </Btn>
                   )}
-                  <p className="mt-2 border-t border-line pt-2 text-[10px] leading-4 text-faint">Every module is live in the shader pipeline. Toggle a row to turn it on, then use Tweak in the inspector for its controls.</p>
+                  <p className="mt-2 border-t border-line pt-2 text-[12px] leading-4 text-faint">Every module is live in the shader pipeline. Toggle a row to turn it on, then use Tweak in the inspector for its controls.</p>
                   <Btn onClick={onEditParams} className="mt-2 w-full">Edit parameters</Btn>
                 </Group>
 
@@ -565,7 +565,7 @@ export default function LeftStudioDrawer(props: Props) {
                     <Btn onClick={() => lutInputRef.current?.click()} className="flex-1">Load .cube</Btn>
                     {(lutInfo || s.enabled.lut) && <Btn onClick={onClearLut}>Clear</Btn>}
                   </div>
-                  {lutInfo && <p className="mt-1.5 break-words text-[10px] leading-4 text-amber">{lutInfo}</p>}
+                  {lutInfo && <p className="mt-1.5 break-words text-[12px] leading-4 text-amber">{lutInfo}</p>}
                 </Group>
               </div>
             )}
@@ -624,8 +624,8 @@ export default function LeftStudioDrawer(props: Props) {
                         className="flex w-full items-center justify-between gap-2 border border-line bg-bg px-2 py-1.5 text-left hover:border-amber"
                       >
                         <span className="min-w-0">
-                          <span className="block text-[11px] font-semibold">{tpl.name}</span>
-                          <span className="tnum block truncate text-[9px] text-dim">{tpl.content}</span>
+                          <span className="block text-[12px] font-semibold">{tpl.name}</span>
+                          <span className="tnum block truncate text-[12px] text-dim">{tpl.content}</span>
                         </span>
                         <IconPlus className="h-3 w-3 shrink-0 text-dim" />
                       </button>
@@ -644,8 +644,8 @@ export default function LeftStudioDrawer(props: Props) {
             {activeTab === 'audio' && (
               <div>
                 <Group title="Preview monitor">
-                  <div className="mb-2 rounded border border-line bg-bg p-2">
-                    <div className="mb-1.5 flex items-center justify-between text-[9px] uppercase tracking-[0.08em] text-dim">
+                  <div className="mb-2 rounded-md border border-line bg-bg p-2">
+                    <div className="mb-1.5 flex items-center justify-between text-[12px] text-dim">
                       <span>Output bus</span>
                       <span className="tnum text-ink">{muted || volume === 0 ? 'SILENT' : `${Math.round(volume * 100)}%`}</span>
                     </div>
@@ -673,7 +673,7 @@ export default function LeftStudioDrawer(props: Props) {
                     onChange={onVolume}
                   />
                   <div className="mt-1 flex items-center justify-between gap-2">
-                    <span className="text-[10px] leading-4 text-dim">Muting only silences your speakers. The export keeps the audio.</span>
+                    <span className="text-[12px] leading-4 text-dim">Muting only silences your speakers. The export keeps the audio.</span>
                     <Btn active={muted} onClick={onToggleMute}>
                       {muted ? <IconMute /> : <IconVolume />}
                       {muted ? 'Muted' : 'Mute'}
@@ -700,7 +700,7 @@ export default function LeftStudioDrawer(props: Props) {
                   >
                     <IconPlus /> Add cue @ {currentTime.toFixed(1)}s
                   </Btn>
-                  <p className="mt-2 text-[10px] leading-4 text-faint">Select a video or audio clip on the timeline, then use the Clip tab on the right for its gain and fades.</p>
+                  <p className="mt-2 text-[12px] leading-4 text-faint">Select a video or audio clip on the timeline, then use the Clip tab on the right for its gain and fades.</p>
                 </Group>
               </div>
             )}

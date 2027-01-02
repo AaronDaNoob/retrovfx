@@ -11,7 +11,7 @@ export function Section({ title, defaultOpen = true, children }: { title: string
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        className="flex h-8 w-full items-center justify-between bg-panel px-3 text-left text-[10px] font-semibold uppercase tracking-[0.12em] text-ink hover:bg-raised"
+        className="flex h-8 w-full items-center justify-between bg-panel px-3 text-left text-[12px] font-semibold text-ink hover:bg-raised"
       >
         <span>{title}</span>
         <span className="tnum w-3 text-center text-dim">{open ? '−' : '+'}</span>
@@ -27,7 +27,7 @@ export function Group({ title, action, children, className = '' }: { title?: str
     <section className={'border-b border-line px-3 py-3 ' + className}>
       {(title || action) && (
         <div className="mb-2 flex min-h-[20px] items-center justify-between gap-2">
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-dim">{title}</h3>
+          <h3 className="text-[12px] font-semibold text-dim">{title}</h3>
           {action}
         </div>
       )}
@@ -39,7 +39,7 @@ export function Group({ title, action, children, className = '' }: { title?: str
 export function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-[28px] items-center justify-between gap-2 py-0.5">
-      <span className="shrink-0 text-[11px] text-dim">{label}</span>
+      <span className="shrink-0 text-[12px] text-dim">{label}</span>
       <div className="flex min-w-0 flex-1 justify-end">{children}</div>
     </div>
   )
@@ -60,7 +60,7 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
     <div className="group/sl py-1" onDoubleClick={() => onChange(def.def)} title={resetHint}>
       <div className="flex min-h-[18px] items-center justify-between gap-1.5">
         <span
-          className={'min-w-0 flex-1 truncate text-[11px] leading-4 transition-colors ' + (changed ? 'text-ink' : 'text-dim group-hover/sl:text-ink')}
+          className={'min-w-0 flex-1 truncate text-[12px] leading-4 transition-colors ' + (changed ? 'text-ink' : 'text-dim group-hover/sl:text-ink')}
           title={resetHint}
         >
           {def.label}
@@ -74,13 +74,13 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
             e.stopPropagation()
             onChange(def.def)
           }}
-          className={'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-dim transition-colors hover:bg-raised hover:text-amber ' + (changed ? '' : 'invisible')}
+          className={'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-md text-dim transition-colors hover:bg-raised hover:text-amber ' + (changed ? '' : 'invisible')}
           title={`Reset ${def.label}`}
           aria-label={`Reset ${def.label}`}
         >
           <IconReset className="h-2.5 w-2.5" />
         </button>
-        <span className={'tnum shrink-0 rounded px-1 py-px text-right text-[11px] leading-4 ' + (changed ? 'bg-amber/15 text-amber' : 'text-ink/70')}>{shown}</span>
+        <span className={'tnum shrink-0 rounded-md px-1 py-px text-right text-[12px] leading-4 ' + (changed ? 'bg-amber/15 text-amber' : 'text-ink/70')}>{shown}</span>
       </div>
       <div className="relative mt-0.5 flex items-center">
         {zeroPct !== null && (
@@ -116,7 +116,7 @@ export function Toggle({ on, onChange, label, bold = false }: { on: boolean; onC
       onClick={() => onChange(!on)}
       className="flex min-h-[26px] w-full items-center justify-between gap-2.5 py-0.5 text-left"
     >
-      <span className={'min-w-0 flex-1 text-[11px] leading-4 transition-colors ' + (bold ? 'font-semibold uppercase tracking-[0.04em] ' : '') + (on ? 'text-ink' : 'text-dim hover:text-ink')}>{label}</span>
+      <span className={'min-w-0 flex-1 text-[12px] leading-4 transition-colors ' + (bold ? 'font-semibold ' : '') + (on ? 'text-ink' : 'text-dim hover:text-ink')}>{label}</span>
       <span className={'relative inline-flex h-[15px] w-[26px] shrink-0 items-center rounded-full border transition-colors ' + (on ? 'border-amber bg-amber' : 'border-strong bg-bg')}>
         <span className={'h-[9px] w-[9px] rounded-full transition-transform ' + (on ? 'translate-x-[13px] bg-bg' : 'translate-x-[2px] bg-dim')} />
       </span>
@@ -139,7 +139,7 @@ export function Seg<T extends string | number>({
   className?: string
 }) {
   return (
-    <div role="group" aria-label={label} className={'flex overflow-hidden rounded border border-line bg-bg ' + className}>
+    <div role="group" aria-label={label} className={'flex overflow-hidden rounded-md border border-line bg-bg ' + className}>
       {options.map((o, i) => (
         <button
           key={String(o.id)}
@@ -148,7 +148,7 @@ export function Seg<T extends string | number>({
           aria-pressed={o.id === value}
           onClick={() => onChange(o.id)}
           className={
-            'tnum h-6 min-w-0 flex-1 px-2 text-[10px] uppercase transition-colors ' +
+            'tnum h-6 min-w-0 flex-1 px-2 text-[12px] transition-colors ' +
             (i > 0 ? 'border-l border-line ' : '') +
             (o.id === value ? 'bg-amber/15 font-semibold text-amber' : 'text-dim hover:bg-raised/60 hover:text-ink')
           }
@@ -165,11 +165,11 @@ export function NumField({ label, value, onCommit, min = 0, suffix }: { label: s
   const [draft, setDraft] = useState<string | null>(null)
   const shown = draft ?? String(Number(value.toFixed(2)))
   return (
-    <label className="flex h-7 items-center justify-between gap-1.5 rounded border border-line bg-bg px-2 text-[10px] text-dim transition-colors hover:border-strong focus-within:border-amber">
+    <label className="flex h-7 items-center justify-between gap-1.5 rounded-md border border-line bg-bg px-2 text-[12px] text-dim transition-colors hover:border-strong focus-within:border-amber">
       <span className="shrink-0">{label}</span>
       <input
         inputMode="decimal"
-        className="tnum w-full min-w-0 bg-transparent text-right text-[11px] text-ink outline-none"
+        className="tnum w-full min-w-0 bg-transparent text-right text-[12px] text-ink outline-none"
         value={shown}
         onFocus={(e) => e.currentTarget.select()}
         onChange={(e) => {
@@ -197,7 +197,7 @@ export function Btn({ children, onClick, primary = false, disabled = false, acti
   className?: string
   title?: string
 }) {
-  const base = 'inline-flex h-7 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded border px-3 text-[11px] font-semibold uppercase tracking-[0.06em] transition-all '
+  const base = 'inline-flex h-7 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md border px-3 text-[12px] font-semibold transition-all '
   const tone = primary
     ? 'border-amber bg-amber text-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:brightness-110 disabled:border-line disabled:bg-raised disabled:text-faint disabled:shadow-none disabled:hover:brightness-100'
     : active
@@ -233,7 +233,7 @@ export function IconBtn({ children, onClick, title, active, disabled = false, pr
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded border transition-colors ' + tone + ' ' + className}
+      className={'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors ' + tone + ' ' + className}
     >
       {children}
     </button>
@@ -242,7 +242,7 @@ export function IconBtn({ children, onClick, title, active, disabled = false, pr
 
 export function ResetBtn({ onClick, label, title }: { onClick: () => void; label: string; title?: string }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} title={title ?? label} className="h-6 shrink-0 px-1.5 text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber">
+    <button type="button" onClick={onClick} aria-label={label} title={title ?? label} className="h-6 shrink-0 px-1.5 text-[12px] text-dim hover:text-amber">
       Reset
     </button>
   )

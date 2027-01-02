@@ -151,7 +151,7 @@ export default function Inspector(props: Props) {
               disabled={disabled}
               onClick={() => onTab(t.id)}
               className={
-                'flex-1 border-b-2 text-[10px] font-semibold uppercase tracking-[0.1em] ' +
+                'flex-1 border-b-2 text-[12px] font-semibold ' +
                 (on ? 'border-amber text-ink' : 'border-transparent text-dim hover:text-ink disabled:text-faint disabled:opacity-60 disabled:hover:text-faint')
               }
             >
@@ -178,8 +178,8 @@ export default function Inspector(props: Props) {
         {active === 'adjust' && (
           <>
             <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
-              <span className="min-w-0 break-words text-[11px] font-semibold">{presetLabel}</span>
-              <span className="tnum shrink-0 text-[10px] text-dim">{activeFx.length} FX</span>
+              <span className="min-w-0 break-words text-[12px] font-semibold">{presetLabel}</span>
+              <span className="tnum shrink-0 text-[12px] text-dim">{activeFx.length} FX</span>
             </div>
 
             <Group title="Color & tone" action={<ResetBtn onClick={resetColor} label="Reset colour and tone" />}>
@@ -188,14 +188,14 @@ export default function Inspector(props: Props) {
               ))}
             </Group>
 
-            <Group title={`Active effects (${activeFx.length})`} action={<button type="button" onClick={onBrowseEffects} className="text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber">+ Add</button>}>
+            <Group title={`Active effects (${activeFx.length})`} action={<button type="button" onClick={onBrowseEffects} className="text-[12px] text-dim hover:text-amber">+ Add</button>}>
               {activeLayerCount > 0 && (
-                <p className="mb-2 text-[11px] leading-4 text-amber">
+                <p className="mb-2 text-[12px] leading-4 text-amber">
                   {activeLayerCount} FX layer{activeLayerCount > 1 ? 's are' : ' is'} playing at the playhead. Select one on the timeline to edit it.
                 </p>
               )}
               {activeFx.length === 0 && (
-                <p className="text-[11px] leading-4 text-dim">
+                <p className="text-[12px] leading-4 text-dim">
                   No whole-video effects. Pick a look in the Looks tab, or turn on shader modules in the{' '}
                   <button
                     type="button"
@@ -208,7 +208,7 @@ export default function Inspector(props: Props) {
                 </p>
               )}
               {activeFx.map((fx) => (
-                <div key={fx.id} className="mb-2 rounded border border-line border-l-2 border-l-amber bg-bg px-2.5 pb-1.5 pt-1 last:mb-0">
+                <div key={fx.id} className="mb-2 rounded-md border border-line border-l-2 border-l-amber bg-bg px-2.5 pb-1.5 pt-1 last:mb-0">
                   <div className="flex items-center gap-1">
                     <div className="min-w-0 flex-1">
                       <Toggle bold on label={fx.label} onChange={(v) => edit((p) => ({ ...p, enabled: { ...p.enabled, [fx.id]: v } }))} />
@@ -235,7 +235,7 @@ export default function Inspector(props: Props) {
                 {resetDone ? 'All effects reset' : 'Reset everything'}
               </Btn>
               {resetDone && (
-                <p className="mt-1.5 text-center text-[10px] text-faint" role="status">
+                <p className="mt-1.5 text-center text-[12px] text-faint" role="status">
                   Cleared look &amp; active effects. Press Ctrl+Z to undo.
                 </p>
               )}
@@ -283,7 +283,7 @@ function ClipTab({
       <Group>
         <div className="mb-2 flex items-center gap-2">
           <input className="field min-w-0 flex-1" value={clip.name} maxLength={28} aria-label="Clip name" onChange={(e) => up({ name: e.target.value })} />
-          <span className="tnum shrink-0 border border-line bg-bg px-1.5 text-[10px] uppercase leading-5 text-amber">{clip.type}</span>
+          <span className="tnum shrink-0 border border-line bg-bg px-1.5 text-[12px] leading-5 text-amber">{clip.type}</span>
         </div>
         <div className="grid grid-cols-2 gap-1.5">
           <NumField label="Start" suffix="s" value={clip.start} onCommit={(v) => up({ start: v })} />
@@ -377,7 +377,7 @@ function ClipTab({
       )}
 
       {(clip.type === 'video' || clip.type === 'effect') && (
-        <Group title="Keyframes" action={liveKf !== null ? <span className="tnum text-[10px] text-amber">LIVE {liveKf.toFixed(2)}</span> : undefined}>
+        <Group title="Keyframes" action={liveKf !== null ? <span className="tnum text-[12px] text-amber">LIVE {liveKf.toFixed(2)}</span> : undefined}>
           <Row label="Property">
             <select className="field w-40" aria-label="Keyframe property" value={clip.keyframeTarget ?? 'glitch'} onChange={(e) => up({ keyframeTarget: e.target.value as KeyframeTarget })}>
               {KEYFRAME_TARGETS.map((t) => (
@@ -387,7 +387,7 @@ function ClipTab({
           </Row>
 
           {/* graph: line and dots share one coordinate system */}
-          <div className="relative mt-1 h-16 overflow-hidden rounded border border-line bg-bg">
+          <div className="relative mt-1 h-16 overflow-hidden rounded-md border border-line bg-bg">
             <div className="absolute inset-2">
               <svg className="h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
@@ -428,7 +428,7 @@ function ClipTab({
                 />
               ))}
             </div>
-            {kfs.length === 0 && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[10px] text-faint">No keyframes</span>}
+            {kfs.length === 0 && <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[12px] text-faint">No keyframes</span>}
           </div>
 
           <Slider def={{ key: 'kfValue', label: 'Value for new keyframe', min: 0, max: 1, step: 0.01, def: 0.8 }} value={kfNew} onChange={setKfNew} />
@@ -474,7 +474,7 @@ function OsdPanel({ o, setOsd }: { o: OsdSettings; setOsd: <K extends keyof OsdS
     <>
       <Group>
         <Toggle bold on={o.on} label="Camcorder overlay" onChange={(v) => setOsd('on', v)} />
-        <p className="mt-1 text-[10px] leading-4 text-faint">Burns a PLAY / REC mark, battery, date and time into the picture.</p>
+        <p className="mt-1 text-[12px] leading-4 text-faint">Burns a PLAY / REC mark, battery, date and time into the picture.</p>
       </Group>
       <div className={o.on ? '' : 'pointer-events-none opacity-40'} aria-disabled={!o.on}>
         <Group title="Transport">
@@ -594,7 +594,7 @@ function ExportPanel({
           </select>
         </Row>
         <Row label="Output size">
-          <span className="tnum text-[11px] text-ink">{out ? `${out.w}×${out.h}` : '—'}</span>
+          <span className="tnum text-[12px] text-ink">{out ? `${out.w}×${out.h}` : '—'}</span>
         </Row>
         <Row label="Frame rate">
           <select className="field w-36" aria-label="Frame rate" value={s.exp.fps} onChange={(e) => setExp('fps', parseInt(e.target.value, 10))}>
@@ -612,7 +612,7 @@ function ExportPanel({
           format={fmtKbps}
           onChange={(i) => setExp('bitrateIdx', i)}
         />
-        <p className="text-[10px] leading-4 text-faint">Drop the bitrate and resolution for authentic low-bitrate web-rip artifacts.</p>
+        <p className="text-[12px] leading-4 text-faint">Drop the bitrate and resolution for authentic low-bitrate web-rip artifacts.</p>
       </Group>
 
       <Group title="File">
@@ -626,7 +626,7 @@ function ExportPanel({
           <input className="field w-36" aria-label="File name" value={s.exp.name} onChange={(e) => setExp('name', e.target.value.replace(/[\\/:*?"<>|]/g, '_'))} />
         </Row>
         <Row label="Est. size">
-          <span className="tnum text-[11px] text-ink">{estMB > 0 ? `≈ ${estMB.toFixed(1)} MB` : '—'}</span>
+          <span className="tnum text-[12px] text-ink">{estMB > 0 ? `≈ ${estMB.toFixed(1)} MB` : '—'}</span>
         </Row>
       </Group>
 
@@ -634,7 +634,7 @@ function ExportPanel({
         <Btn primary className="h-9 w-full" onClick={onExport} disabled={!canExport}>
           <IconExport /> Export video
         </Btn>
-        <p className="mt-2 text-[10px] leading-4 text-faint">
+        <p className="mt-2 text-[12px] leading-4 text-faint">
           Records the processed picture and original audio in real time, so a 30 s clip takes about 30 s. Keep this tab in the foreground.
         </p>
       </Group>

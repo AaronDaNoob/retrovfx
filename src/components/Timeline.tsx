@@ -40,7 +40,7 @@ interface TimelineProps {
   onToggleSnap: () => void
 }
 
-const HEAD_W = 92
+const HEAD_W = 112
 const TRACK_NAMES_KEY = 'retrovfx.track-names.v1'
 const TRACK_COLORS = ['border-l-amber', 'border-l-cyan-400', 'border-l-fuchsia-400', 'border-l-green']
 const BASE_TRACKS = [
@@ -62,13 +62,13 @@ function rulerLabel(t: number, step: number, span: number) {
 function clipTone(type: TimelineClip['type'], sel: boolean) {
   switch (type) {
     case 'effect':
-      return sel ? 'border-amber fx-stripe shadow-[0_0_0_1px_rgb(var(--c-amber))]' : 'border-amber/50 fx-stripe hover:border-amber'
+      return sel ? 'border-amber fx-stripe ' : 'border-transparent fx-stripe hover:border-amber'
     case 'text':
-      return sel ? 'border-amber bg-ink/20 shadow-[0_0_0_1px_rgb(var(--c-amber))]' : 'border-ink/40 bg-ink/10 hover:border-ink/70'
+      return sel ? 'border-amber bg-ink/20 ' : 'border-transparent bg-[#3d4663] hover:border-[#8b9ad0]'
     case 'audio':
-      return sel ? 'border-amber bg-green/25 shadow-[0_0_0_1px_rgb(var(--c-amber))]' : 'border-green/50 bg-green/15 hover:border-green'
+      return sel ? 'border-amber bg-green/25 ' : 'border-transparent bg-green/25 hover:border-green'
     default:
-      return sel ? 'border-amber bg-raised shadow-[0_0_0_1px_rgb(var(--c-amber))]' : 'border-strong bg-raised hover:border-dim'
+      return sel ? 'border-amber bg-raised ' : 'border-strong bg-raised hover:border-dim'
   }
 }
 
@@ -110,7 +110,17 @@ export function Timeline({
   const clipsLatestRef = useRef(clips)
   clipsLatestRef.current = clips
 
-  const effectLayers = Array.from(new Set(clips.filter((c) => c.type === 'effect').map((c) => c.track))).sort((a, b) => a - b)
+  const layerOf = (track: number) => clips.find((c) => c.type === 'effect' && c.track === track)?.layer ?? 0
+  // swap a row with the one above it; later layers render on top
+  const moveUp = (track: number) => {
+    const i = effectLayers.indexOf(track)
+    if (i < 1) return
+    const above = effectLayers[i - 1]
+    const a = layerOf(track)
+    const b = layerOf(above)
+    onReplaceClips(clips.map((c) => (c.type !== 'effect' ? c : c.track === track ? { ...c, layer: b } : c.track === above ? { ...c, layer: a } : c)), true)
+  }
+  const effectLayers = Array.from(new Set(clips.filter((c) => c.type === 'effect').map((c) => c.track))).sort((a, b) => layerOf(a) - layerOf(b))
   const trackRows = [
     { ...BASE_TRACKS[0], removable: false },
     ...effectLayers.map((track, index) => ({ idx: track, label: trackNames[track] || `FX ${index + 1}`, tag: trackNames[track] ? 'Custom layer' : `Effect ${index + 1}`, h: 30, Icon: IconFx, accent: TRACK_COLORS[index % TRACK_COLORS.length], removable: true })),
@@ -247,10 +257,10 @@ export function Timeline({
 
         <div className="flex-1" />
 
-        <span className="tnum hidden truncate pr-3 text-[10px] text-dim md:inline">
+        <span className="tnum hidden truncate pr-3 text-[12px] text-dim md:inline">
           {selectedClip ? selectedClip.name : 'No clip selected'}
         </span>
-        <span className="tnum shrink-0 whitespace-nowrap pr-3 text-[11px]">
+        <span className="tnum shrink-0 whitespace-nowrap pr-3 text-[12px]">
           <span className="text-amber">{fmtTime(currentTime)}</span> <span className="hidden sm:inline"><span className="text-faint">/</span> <span className="text-dim">{fmtTime(duration)}</span></span>
         </span>
 
@@ -274,7 +284,7 @@ export function Timeline({
         <div ref={scrollRef} className="slim-scroll flex max-h-[min(36dvh,300px)] items-start overflow-auto bg-bg">
           {/* headers */}
           <div className="sticky left-0 z-30 shrink-0 border-r border-line bg-panel" style={{ width: HEAD_W }}>
-            <div className="tnum sticky top-0 z-10 h-[22px] bg-panel border-b border-line px-2 text-[9px] font-medium leading-[22px] text-dim">TIME</div>
+            <div className="tnum sticky top-0 z-10 h-[22px] bg-panel border-b border-line px-2 text-[12px] font-medium leading-[22px] text-dim">TIME</div>
             {trackRows.map((tr) => (
               <div key={tr.idx} className={'flex items-center gap-1.5 border-b border-l-2 border-line px-2 text-dim last:border-b-0 ' + tr.accent} style={{ height: tr.h }}>
                 <tr.Icon className="h-3.5 w-3.5 shrink-0" />
@@ -290,17 +300,20 @@ export function Timeline({
                       setRenamingTrack(null)
                     }}
                     onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') setRenamingTrack(null) }}
-                    className="field w-full px-1 py-0 text-[9px]"
+                    className="field w-full px-1 py-0 text-[12px]"
                     aria-label={`Rename ${tr.label} track`}
                   />
                 ) : (
-                  <button type="button" onDoubleClick={() => { setRenamingTrack(tr.idx); setRenameDraft(tr.label) }} className="tnum truncate text-[10px] font-semibold text-ink hover:text-amber" title="Double-click to rename layer">{tr.label}</button>
+                  <button type="button" onDoubleClick={() => { setRenamingTrack(tr.idx); setRenameDraft(tr.label) }} className="tnum truncate text-[12px] font-semibold text-ink hover:text-amber" title="Double-click to rename layer">{tr.label}</button>
+                )}
+                {tr.removable && effectLayers.indexOf(tr.idx) > 0 && (
+                  <button type="button" onClick={() => moveUp(tr.idx)} className="ml-auto text-dim hover:text-amber" title={`Move ${tr.label} up`} aria-label={`Move ${tr.label} up`}>↑</button>
                 )}
                 {tr.removable && (
                   <button
                     type="button"
                     onClick={() => onDeleteTrack?.(tr.idx)}
-                    className="ml-auto inline-flex h-5 w-5 items-center justify-center rounded border border-transparent text-dim hover:border-line hover:bg-raised hover:text-amber"
+                    className={(effectLayers.indexOf(tr.idx) > 0 ? '' : 'ml-auto ') + "inline-flex h-5 w-5 items-center justify-center rounded-md border border-transparent text-dim hover:border-line hover:bg-raised hover:text-amber"}
                     title={`Delete ${tr.label} layer`}
                     aria-label={`Delete ${tr.label} layer`}
                   >
@@ -324,7 +337,7 @@ export function Timeline({
                 aria-valuenow={Number(currentTime.toFixed(2))}
                 tabIndex={0}
                 title="Click or drag to move the playhead"
-                className="tnum sticky top-0 z-[25] h-[22px] cursor-ew-resize touch-none overflow-hidden border-b border-line bg-panel text-[9px] text-dim"
+                className="tnum sticky top-0 z-[25] h-[22px] cursor-ew-resize touch-none overflow-hidden border-b border-line bg-panel text-[12px] text-dim"
               >
                 {ticks.map((t) => {
                   const isMajor = Math.abs(t - Math.round(t)) < 0.001
@@ -394,11 +407,11 @@ export function Timeline({
                           className={'group absolute inset-y-[3px] cursor-grab touch-none overflow-hidden rounded-[3px] border active:cursor-grabbing ' + clipTone(clip.type, sel)}
                         >
                           {isVideo && <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 bg-green/35" aria-hidden="true" />}
-                          <div className={'relative z-10 flex max-w-[calc(100%-10px)] items-center gap-1.5 rounded-sm px-1.5 ' + (isVideo ? 'ml-1 mt-0.5 w-fit bg-bg/90' : 'ml-1 top-1/2 -translate-y-1/2 bg-bg/75 w-fit')}>
-                            {layerName && <span className="tnum shrink-0 rounded bg-amber/20 px-1 text-[8px] leading-4 text-amber">{layerName}</span>}
-                            <span className="truncate text-[10px] font-semibold leading-4">{clip.name}</span>
-                            <span className="tnum shrink-0 text-[9px] leading-4 text-dim">{clip.duration.toFixed(1)}s</span>
-                            {meta && <span className="tnum hidden shrink-0 text-[9px] leading-4 text-amber sm:inline">{meta}</span>}
+                          <div className={'relative z-10 flex max-w-[calc(100%-10px)] items-center gap-1.5 rounded-md px-1.5 ' + (isVideo ? 'ml-1 mt-0.5 w-fit bg-bg/90' : 'ml-1 top-1/2 -translate-y-1/2 bg-bg/75 w-fit')}>
+                            {layerName && <span className="tnum shrink-0 rounded-md bg-amber/20 px-1 text-[12px] leading-4 text-amber">{layerName}</span>}
+                            <span className="truncate text-[12px] font-semibold leading-4">{clip.name}</span>
+                            <span className="tnum shrink-0 text-[12px] leading-4 text-dim">{clip.duration.toFixed(1)}s</span>
+                            {meta && <span className="tnum hidden shrink-0 text-[12px] leading-4 text-amber sm:inline">{meta}</span>}
                           </div>
                           <div
                             role="separator"
@@ -427,9 +440,9 @@ export function Timeline({
 
               {/* one playhead across ruler + every track */}
               <div className="pointer-events-none absolute inset-y-0 z-20" style={{ left: `${playheadPct}%` }}>
-                <div className="absolute inset-y-0 left-0 w-px bg-amber shadow-[0_0_8px_rgb(var(--c-amber)/0.55)]" />
+                <div className="absolute inset-y-0 left-0 w-px bg-amber" />
                 {scrubbing && (
-                  <span className="tnum absolute -top-5 left-0 -translate-x-1/2 rounded bg-amber px-1.5 py-px text-[9px] font-bold text-bg shadow">
+                  <span className="tnum absolute -top-5 left-0 -translate-x-1/2 rounded-md bg-amber px-1.5 py-px text-[12px] font-bold text-bg shadow">
                     {fmtTime(currentTime)}
                   </span>
                 )}
@@ -440,7 +453,7 @@ export function Timeline({
 
         {clips.length === 0 && (
           <div className="absolute bottom-0 right-0 top-[22px] z-40 flex items-center justify-center gap-3 bg-bg/85" style={{ left: HEAD_W }}>
-            <span className="text-[11px] text-dim">{hasVideo ? 'Loading clip…' : 'Your timeline is empty.'}</span>
+            <span className="text-[12px] text-dim">{hasVideo ? 'Loading clip…' : 'Your timeline is empty.'}</span>
             {!hasVideo && (
               <Btn onClick={onImport}>
                 <IconImport /> Import media

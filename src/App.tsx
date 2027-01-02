@@ -191,6 +191,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
   const [loading, setLoading] = useState<{ name: string; pct: number | null } | null>(null)
   const [zoom, setZoom] = useState<Zoom>('fit')
   const [message, setMessage] = useState<string | null>(null)
+  // a shared link such as #/lab?stack=01+07 rebuilds those layers once media loads
+  const sharedStack = useRef(window.location.hash.match(/stack=([\d+]+)/)?.[1]?.split('+') ?? [])
   const [glError, setGlError] = useState<string | null>(null)
   const [stageBox, setStageBox] = useState({ w: 0, h: 0 })
   const [exportUi, setExportUi] = useState<ExportUi>({ status: 'idle' })
@@ -216,6 +218,29 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     },
     [updateClips],
   )
+
+  useEffect(() => {
+    if (!duration || !sharedStack.current.length) return
+    sharedStack.current.splice(0).slice(0, 8).forEach((code, i) => {
+      const p = PRESETS[Number(code)]
+      if (p) handleAddClip({ id: `fx-${p.id}-${i}`, name: p.label, start: 0, duration, type: 'effect', track: 1, effectPresetId: p.id, transition: 'none' })
+    })
+  }, [duration, handleAddClip])
+
+  const shareStack = () => {
+    const codes = clips
+      .filter((c) => c.type === 'effect')
+      .sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0))
+      .map((c) => PRESETS.findIndex((p) => p.id === c.effectPresetId))
+      .filter((i) => i > 0)
+      .map((i) => String(i).padStart(2, '0'))
+    const url = `${location.origin}${location.pathname}#/lab?stack=${codes.join('+')}`
+    navigator.clipboard.writeText(url).then(
+      () => setMessage('Stack link copied'),
+      () => setMessage(url),
+    )
+    window.setTimeout(() => setMessage(null), 4000)
+  }
 
   const handleUpdateClip = useCallback((id: string, updates: Partial<TimelineClip>) => {
     const now = performance.now()
@@ -908,7 +933,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           aria-label="Back to home page"
           title="Back to home"
         >
-          <span className="lab-wordmark whitespace-nowrap">RetroVFX</span>
+          <img src={`${import.meta.env.BASE_URL}logo-full.png`} alt="RetroVFX" className="h-11 w-auto" />
         </button>
         <span className="hidden h-5 w-px bg-line sm:block" />
         <div className="hidden items-center gap-0.5 sm:flex">
@@ -916,7 +941,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           <IconBtn title="Redo (Ctrl+Y)" onClick={redo} disabled={!canRedoHistory(history)}><IconRedo /></IconBtn>
         </div>
         <span className="hidden h-5 w-px bg-line sm:block" />
-        <span className="tnum hidden min-w-0 max-w-[220px] truncate rounded border border-line/60 bg-bg/70 px-2 py-0.5 text-[11px] text-dim sm:block" title={fileName}>
+        <span className="tnum hidden min-w-0 max-w-[220px] truncate rounded-md border border-line/60 bg-bg/70 px-2 py-0.5 text-[12px] text-dim sm:block" title={fileName}>
           {hasVideo ? fileName || 'Project' : 'Untitled project'}
         </span>
 
@@ -926,7 +951,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           <div className="editor-metrics hidden xl:flex">
             <VisitorCount />
           </div>
-          <span className="lab-status hidden items-center gap-1.5 rounded border border-line/60 bg-bg/70 px-2 py-0.5 md:flex">
+          <span className="lab-status hidden items-center gap-1.5 rounded-md border border-line/60 bg-bg/70 px-2 py-0.5 md:flex">
             <i className="status-dot" />
             {hasVideo ? `${activeEffectCount} FX${activeLayerCount ? ` · ${activeLayerCount} layer${activeLayerCount > 1 ? 's' : ''}` : ''}` : 'Ready'}
           </span>
@@ -942,10 +967,13 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         <IconBtn title={inspectorOpen ? 'Hide properties' : 'Show properties'} active={inspectorOpen} onClick={() => setInspectorOpen((v) => !v)}>
           <IconPanel />
         </IconBtn>
+        {clips.some((c) => c.type === 'effect') && (
+          <Btn onClick={shareStack} className="hidden md:inline-flex">Share stack</Btn>
+        )}
         <Btn onClick={() => fileRef.current?.click()} disabled={exporting} className="hidden sm:inline-flex">
           <IconImport /> {hasVideo ? 'Replace' : 'Import'}
         </Btn>
-        <Btn primary onClick={startExport} disabled={!hasVideo || exporting} className="shadow-[0_0_14px_rgb(var(--c-amber)/0.22)]">
+        <Btn primary onClick={startExport} disabled={!hasVideo || exporting} className="">
           <IconExport /> Export
         </Btn>
 
@@ -953,8 +981,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           <>
             <div className="fixed inset-0 z-40" onClick={() => setHelpOpen(false)} aria-hidden="true" />
             <div className="absolute right-3 top-[calc(100%+4px)] z-50 w-[280px] border border-line bg-panel p-3" role="dialog" aria-label="Keyboard shortcuts">
-              <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-dim">Shortcuts</div>
-              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[11px]">
+              <div className="mb-2 text-[12px] font-semibold text-dim">Shortcuts</div>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[12px]">
                 {SHORTCUTS.map(([k, d]) => (
                   <div key={k} className="contents">
                     <dt className="tnum text-amber">{k}</dt>
@@ -1014,16 +1042,16 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         {/* ---------------------------------------------- player */}
         <main className="lab-main flex min-w-0 flex-1 flex-col overflow-hidden bg-bg">
           <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-b border-line px-3">
-            <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-dim">
+            <span className="min-w-0 truncate text-[12px] font-semibold text-dim">
               Player <span className="font-normal text-faint">/</span> <span className="font-normal normal-case tracking-normal text-ink">{hasVideo ? fileName || 'Untitled clip' : 'No media'}</span>
             </span>
             <div className="flex shrink-0 items-center gap-3">
-              <span className="tnum cq-hide-sm hidden whitespace-nowrap text-[10px] text-faint md:inline">
+              <span className="tnum cq-hide-sm hidden whitespace-nowrap text-[12px] text-faint md:inline">
                 {out ? `${out.w}×${out.h}` : '—'} · {fps ?? '--'} FPS
               </span>
-              <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em] text-dim">
+              <label className="flex items-center gap-1.5 text-[12px] text-dim">
                 <span className="cq-hide-sm hidden sm:inline">Ratio</span>
-                <select aria-label="Aspect ratio" value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value as AspectRatio)} className="field h-6 w-[92px] text-[10px]">
+                <select aria-label="Aspect ratio" value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value as AspectRatio)} className="field h-6 w-[92px] text-[12px]">
                   {ASPECT_RATIOS.map((a) => (
                     <option key={a.id} value={a.id}>{a.label}</option>
                   ))}
@@ -1058,8 +1086,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
                 />
                 {split.on && !exporting && (
                   <>
-                    <span className="tnum absolute left-1 top-1 border border-line bg-bg px-1 text-[9px] text-dim">SOURCE</span>
-                    <span className="tnum absolute right-1 top-1 border border-line bg-bg px-1 text-[9px] text-amber">FX</span>
+                    <span className="tnum absolute left-1 top-1 border border-line bg-bg px-1 text-[12px] text-dim">SOURCE</span>
+                    <span className="tnum absolute right-1 top-1 border border-line bg-bg px-1 text-[12px] text-amber">FX</span>
                     <div
                       className="absolute inset-y-0 w-4 -translate-x-1/2 cursor-col-resize touch-none"
                       style={{ left: split.pos * 100 + '%' }}
@@ -1092,32 +1120,32 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
                   <span className="flex h-12 w-12 items-center justify-center rounded-lg border border-line bg-bg text-amber shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
                     <IconFilm className="h-6 w-6" />
                   </span>
-                  <div className="text-[13px] font-semibold uppercase tracking-[0.12em]">Drop a video here</div>
-                  <div className="tnum text-[11px] text-dim">.mp4 · .mov · .m4v · .webm · up to {fmtBytes(MAX_BYTES)}</div>
+                  <div className="text-[13px] font-semibold">Drop a video here</div>
+                  <div className="tnum text-[12px] text-dim">.mp4 · .mov · .m4v · .webm · up to {fmtBytes(MAX_BYTES)}</div>
                   <div className="flex flex-wrap justify-center gap-2">
                     <Btn primary onClick={() => fileRef.current?.click()}>Browse files</Btn>
                     <Btn onClick={loadSample}>Load sample clip</Btn>
                   </div>
-                  <p className="max-w-[320px] text-[10px] leading-4 text-faint">Processed locally in WebGL2. Nothing is uploaded.</p>
-                  {message && <p role="alert" className="max-w-[360px] rounded border border-line bg-bg px-2.5 py-1 text-[11px] leading-4 text-amber">{message}</p>}
-                  {glError && <p className="max-w-[360px] rounded border border-line bg-bg px-2.5 py-1 text-[11px] leading-4 text-amber">{glError}</p>}
+                  <p className="max-w-[320px] text-[12px] leading-4 text-faint">Processed locally in WebGL2. Nothing is uploaded.</p>
+                  {message && <p role="alert" className="max-w-[360px] rounded-md border border-line bg-bg px-2.5 py-1 text-[12px] leading-4 text-amber">{message}</p>}
+                  {glError && <p className="max-w-[360px] rounded-md border border-line bg-bg px-2.5 py-1 text-[12px] leading-4 text-amber">{glError}</p>}
                 </div>
               </div>
             )}
             {hasVideo && message && (
-              <div role="alert" className="absolute left-3 top-3 max-w-[420px] border border-line bg-bg px-2 py-1 text-[11px] text-amber">{message}</div>
+              <div role="alert" className="absolute left-3 top-3 max-w-[420px] border border-line bg-bg px-2 py-1 text-[12px] text-amber">{message}</div>
             )}
             {loading && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-bg/90" role="status" aria-live="polite">
-                <span className="tnum max-w-[80%] truncate text-[11px] uppercase tracking-[0.14em] text-dim">Reading {loading.name}</span>
+                <span className="tnum max-w-[80%] truncate text-[12px] text-dim">Reading {loading.name}</span>
                 <span className="tape-load block h-1 w-44" />
-                <span className="tnum text-[10px] text-faint">{loading.pct === null ? 'waiting for the first frame…' : loading.pct + '% buffered'}</span>
+                <span className="tnum text-[12px] text-faint">{loading.pct === null ? 'waiting for the first frame…' : loading.pct + '% buffered'}</span>
               </div>
             )}
             {dragging && (
               <div
                 className={
-                  'pointer-events-none absolute inset-2 z-20 flex items-center justify-center border border-dashed border-amber text-[12px] font-semibold uppercase tracking-[0.12em] text-amber ' +
+                  'pointer-events-none absolute inset-2 z-20 flex items-center justify-center border border-dashed border-amber text-[12px] font-semibold text-amber ' +
                   (hasVideo ? 'bg-bg/80' : 'bg-amber/5')
                 }
               >
@@ -1252,7 +1280,7 @@ function Transport(props: {
 
       <div className="flex items-center gap-1.5">
         <IconBtn title="Previous frame (←)" onClick={() => props.onStep(-1 / 30)} disabled={dis}><IconStepBack /></IconBtn>
-        <IconBtn title="Play / pause (Space)" primary onClick={props.onToggle} disabled={dis} className="h-8 w-11 rounded-lg shadow-[0_0_16px_rgb(var(--c-amber)/0.25)]">
+        <IconBtn title="Play / pause (Space)" primary onClick={props.onToggle} disabled={dis} className="h-8 w-11 rounded-lg">
           {props.playing ? <IconPause className="h-4 w-4" /> : <IconPlay className="h-4 w-4" />}
         </IconBtn>
         <IconBtn title="Next frame (→)" onClick={() => props.onStep(1 / 30)} disabled={dis}><IconStepFwd /></IconBtn>
@@ -1260,7 +1288,7 @@ function Transport(props: {
 
       <div className="flex min-w-0 items-center justify-end gap-1.5">
         <IconBtn title="Loop playback" active={props.loop} onClick={props.onLoop} disabled={dis}><IconLoop /></IconBtn>
-        <Btn title="Before / after compare" active={props.split} onClick={props.onSplit} disabled={dis} className="h-7 px-2 text-[10px]">
+        <Btn title="Before / after compare" active={props.split} onClick={props.onSplit} disabled={dis} className="h-7 px-2 text-[12px]">
           <IconCompare className="h-3.5 w-3.5 shrink-0" />
           <span className="cq-hide-sm hidden md:inline">Compare</span>
         </Btn>
@@ -1329,7 +1357,7 @@ function ExportDialog({
         {ui.status === 'running' && (
           <>
             <div className="flex items-baseline justify-between">
-              <span id="export-title" className="text-[12px] font-bold uppercase tracking-[0.12em]">Exporting</span>
+              <span id="export-title" className="text-[12px] font-bold">Exporting</span>
               <span className="tnum text-[12px] text-amber">{(ui.p.fraction * 100).toFixed(0).padStart(3, ' ')}%</span>
             </div>
             <div
@@ -1342,7 +1370,7 @@ function ExportDialog({
             >
               <div className="h-full bg-amber" style={{ width: ui.p.fraction * 100 + '%' }} />
             </div>
-            <div className="tnum mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[11px]">
+            <div className="tnum mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12px]">
               <span className="text-dim">Elapsed</span>
               <span className="text-right">{fmtClock(ui.p.elapsed)}</span>
               <span className="text-dim">Remaining</span>
@@ -1350,7 +1378,7 @@ function ExportDialog({
               <span className="text-dim">Output</span>
               <span className="text-right">{ui.info}</span>
             </div>
-            <p className="mt-3 text-[10px] leading-4 text-faint">
+            <p className="mt-3 text-[12px] leading-4 text-faint">
               Recording in real time. Browsers throttle background tabs, so keep this tab focused until export finishes. If you switch tabs, progress may pause or the output may be incomplete. Press Escape to cancel.
               {visibility === 'background' && <span className="mt-2 block border border-amber/40 bg-amber/10 px-2 py-1.5 text-amber" role="alert">This tab is in the background. Return here to keep export frames advancing.</span>}
             </p>
@@ -1361,14 +1389,14 @@ function ExportDialog({
         )}
         {ui.status === 'done' && (
           <>
-            <span id="export-title" className="text-[12px] font-bold uppercase tracking-[0.12em]">Export complete</span>
+            <span id="export-title" className="text-[12px] font-bold">Export complete</span>
             <div className="mt-3 h-2 border border-line bg-bg">
               <div className="h-full w-full bg-amber" />
             </div>
-            <p className="tnum mt-3 break-all text-[11px] text-dim" role="status">
+            <p className="tnum mt-3 break-all text-[12px] text-dim" role="status">
               {ui.filename} · {(ui.size / 1024 / 1024).toFixed(2)} MB
             </p>
-            <p className="mt-1 text-[10px] leading-4 text-faint">Download started automatically. If your browser blocked it, use Download again.</p>
+            <p className="mt-1 text-[12px] leading-4 text-faint">Download started automatically. If your browser blocked it, use Download again.</p>
             <div className="mt-3 flex justify-end gap-2">
               <Btn onClick={onAgain}>Download again</Btn>
               <Btn primary onClick={onClose}>Close</Btn>
@@ -1377,8 +1405,8 @@ function ExportDialog({
         )}
         {ui.status === 'error' && (
           <>
-            <span id="export-title" className="text-[12px] font-bold uppercase tracking-[0.12em]">Export failed</span>
-            <p className="mt-3 text-[11px] leading-4 text-amber" role="alert">{ui.message}</p>
+            <span id="export-title" className="text-[12px] font-bold">Export failed</span>
+            <p className="mt-3 text-[12px] leading-4 text-amber" role="alert">{ui.message}</p>
             <div className="mt-3 flex justify-end">
               <Btn primary onClick={onClose}>Close</Btn>
             </div>
