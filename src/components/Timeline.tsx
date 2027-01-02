@@ -133,6 +133,19 @@ export function Timeline({
   const seekMax = duration > 0 ? duration : timelineSpan
 
   useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.isComposing) return
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+      event.preventDefault()
+      const step = event.shiftKey ? 1 : event.altKey ? 0.01 : 0.1
+      const direction = event.key === 'ArrowRight' ? 1 : -1
+      onSeek(Math.max(0, Math.min(seekMax, currentTime + direction * step)))
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [currentTime, onSeek, seekMax])
+
+  useEffect(() => {
     const el = lanesRef.current
     if (!el) return
     const ro = new ResizeObserver(() => setLaneW(el.clientWidth))
