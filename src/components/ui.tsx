@@ -24,10 +24,10 @@ export function Section({ title, defaultOpen = true, children }: { title: string
 /** Flat, always-open property group (CapCut-style right panel). */
 export function Group({ title, action, children, className = '' }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={'border-b border-line px-3 py-3 ' + className}>
+    <section className={'border-b border-line px-4 py-4 ' + className}>
       {(title || action) && (
         <div className="mb-2 flex min-h-[20px] items-center justify-between gap-2">
-          <h3 className="text-[12px] font-semibold text-dim">{title}</h3>
+          <h3 className="text-[13px] font-semibold text-ink">{title}</h3>
           {action}
         </div>
       )}

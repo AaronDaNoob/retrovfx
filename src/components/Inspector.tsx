@@ -182,12 +182,6 @@ export default function Inspector(props: Props) {
               <span className="tnum shrink-0 text-[12px] text-dim">{activeFx.length} FX</span>
             </div>
 
-            <Group title="Color & tone" action={<ResetBtn onClick={resetColor} label="Reset colour and tone" />}>
-              {COLOR_SLIDERS.map((d) => (
-                <Slider key={d.key} def={d} value={s.v[d.key]} onChange={(v) => setV(d.key, v)} />
-              ))}
-            </Group>
-
             <Group title={`Active effects (${activeFx.length})`} action={<button type="button" onClick={onBrowseEffects} className="text-[12px] text-dim hover:text-amber">+ Add</button>}>
               {activeLayerCount > 0 && (
                 <p className="mb-2 text-[12px] leading-4 text-amber">
@@ -207,18 +201,27 @@ export default function Inspector(props: Props) {
                   tab.
                 </p>
               )}
-              {activeFx.map((fx) => (
-                <div key={fx.id} className="mb-2 rounded-md border border-line border-l-2 border-l-amber bg-bg px-2.5 pb-1.5 pt-1 last:mb-0">
-                  <div className="flex items-center gap-1">
-                    <div className="min-w-0 flex-1">
-                      <Toggle bold on label={fx.label} onChange={(v) => edit((p) => ({ ...p, enabled: { ...p.enabled, [fx.id]: v } }))} />
+              {activeFx.map((fx, i) => (
+                <details key={fx.id} open={i === 0} className="border-b border-line last:border-0">
+                  <summary className="cursor-pointer py-2 text-[13px] text-ink">{fx.label}</summary>
+                  <div className="pb-2 pl-3">
+                    <div className="flex items-center gap-1">
+                      <div className="min-w-0 flex-1">
+                        <Toggle on label="Enabled" onChange={(v) => edit((p) => ({ ...p, enabled: { ...p.enabled, [fx.id]: v } }))} />
+                      </div>
+                      <ResetBtn onClick={() => resetEffect(fx.id)} label={`Reset ${fx.label}`} title="Turn off and reset this module's sliders" />
                     </div>
-                    <ResetBtn onClick={() => resetEffect(fx.id)} label={`Reset ${fx.label}`} title="Turn off and reset this module's sliders" />
+                    {fx.sliders.map((d) => (
+                      <Slider key={d.key} def={d} value={s.v[d.key]} onChange={(v) => setV(d.key, v, fx.id)} />
+                    ))}
                   </div>
-                  {fx.sliders.map((d) => (
-                    <Slider key={d.key} def={d} value={s.v[d.key]} onChange={(v) => setV(d.key, v, fx.id)} />
-                  ))}
-                </div>
+                </details>
+              ))}
+            </Group>
+
+            <Group title="Color & tone" action={<ResetBtn onClick={resetColor} label="Reset colour and tone" />}>
+              {COLOR_SLIDERS.map((d) => (
+                <Slider key={d.key} def={d} value={s.v[d.key]} onChange={(v) => setV(d.key, v)} />
               ))}
             </Group>
 

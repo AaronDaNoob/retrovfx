@@ -256,7 +256,7 @@ export default function LeftStudioDrawer(props: Props) {
 
       {/* ---------------------------------------------- panel (overlay on small screens, docked on lg) */}
       {open && (
-        <div className="absolute inset-y-0 left-14 z-30 flex w-[272px] flex-col border-r border-line bg-panel lg:static lg:z-auto">
+        <div className="absolute inset-y-0 left-14 z-30 flex w-[300px] flex-col border-r border-line bg-panel lg:static lg:z-auto">
           <div className="flex h-9 shrink-0 items-center justify-between border-b border-line px-3">
             <span className="flex items-center gap-2 text-[12px] font-semibold text-ink">
               <activeTabDef.Icon className="h-3.5 w-3.5 text-amber" />
@@ -382,12 +382,12 @@ export default function LeftStudioDrawer(props: Props) {
 
                 <Group title={`Looks (${filteredPresets.length})`}>
                   {filteredPresets.length === 0 && <p className="text-[12px] text-dim">No look matches “{presetQuery}”.</p>}
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-3">
                     {filteredPresets.map((p) => {
                       const sel = activePreset === p.id
                       const thumb = lookThumbs[p.id]
                       return (
-                        <div key={p.id} className={'group relative overflow-hidden rounded-md border transition-colors ' + (sel ? 'border-amber bg-raised' : 'border-line bg-bg hover:border-strong')}>
+                        <div key={p.id} title={p.note} className={'group relative overflow-hidden rounded-sm border-2 ' + (sel ? 'border-amber' : 'border-transparent hover:border-strong')}>
                           <button
                             type="button"
                             aria-pressed={sel}
@@ -408,13 +408,9 @@ export default function LeftStudioDrawer(props: Props) {
                                   }}
                                 />
                               )}
-                              <span className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-black/70 to-transparent" />
-                              <span className="tnum absolute left-1 top-1 rounded-md bg-bg/85 px-1 text-[12px] leading-4 text-dim">{String(PRESETS.indexOf(p)).padStart(2, '0')}</span>
-                              {sel && <span className="tnum absolute bottom-1 left-1 rounded-md bg-amber px-1 text-[12px] font-semibold leading-4 text-bg">ACTIVE</span>}
                             </span>
                             <span className="block px-1.5 pb-1.5 pt-1">
                               <span className={'block truncate text-[12px] font-medium ' + (sel ? 'text-amber' : 'text-ink')}>{p.label}</span>
-                              <span className="block truncate text-[12px] text-dim">{p.note}</span>
                             </span>
                           </button>
                           {p.id !== 'clean' && (

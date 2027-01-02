@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { IconArrowOut } from './components/icons'
+import './landing.css'
 
 const SUPABASE_URL = 'https://bhjmpdzuhlzacrnebbwr.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_YP6a0URy0mEM5Mo9GPEC8g_D0lA3LF-'
@@ -77,30 +77,6 @@ const FEATURED_IDS = new Set([
   'neo-tokyo-crt',
   'vaporwave-haze',
 ])
-
-const CATEGORY: Record<string, string> = {
-  vhs94: 'Tape',
-  hi8: 'Camcorder',
-  minidv: 'Camcorder',
-  crt: 'Display',
-  super8: 'Film',
-  webcam05: 'Webcam',
-  'cyberpunk-vhs': 'Glitch',
-  'neo-tokyo-crt': 'Display',
-  'vaporwave-haze': 'Analog',
-}
-
-const DESCRIPTION: Record<string, string> = {
-  vhs94: 'Heavy chroma bleed, tracking bands, head-switching noise and static snow, with a date and time stamp.',
-  hi8: 'Soft, warm picture with halation, light tape jitter and a REC overlay with battery icon.',
-  minidv: 'Crisper image with slight chroma noise and a clean camcorder overlay.',
-  crt: 'Curved glass, scanlines, phosphor mask and bloom. Overlay off by default.',
-  super8: 'Heavy grain, warm cast, strong flicker and a deep vignette.',
-  webcam05: 'Soft, cold and compressed. Exports at 240p and 300 kbps by default.',
-  'cyberpunk-vhs': 'Neon aberration, heavy tracking bands and digital RGB glitch slices.',
-  'neo-tokyo-crt': 'Dense phosphor scanlines, halation glow and curved broadcast glass.',
-  'vaporwave-haze': 'Dreamy warm-cool analog bleed, soft bloom and lo-fi tape flutter.',
-}
 
 const prefersReduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -223,12 +199,17 @@ function useThumbs(): Record<string, string> {
         video.currentTime = Math.min(2, (video.duration || 2) / 2)
         await once(video, 'seeked')
         const out: Record<string, string> = {}
-        for (const p of PRESETS.filter((x) => FEATURED_IDS.has(x.id))) {
+        for (const p of PRESETS.filter((x) => x.id !== 'clean')) {
           if (!alive) return
-          drawFrame(renderer, osd, video, presetSettings(p.id), 480, 270, 4.2)
-          out[p.id] = canvas.toDataURL('image/jpeg', 0.78)
+          try {
+            drawFrame(renderer, osd, video, presetSettings(p.id), 480, 270, 4.2)
+          out[p.id] = canvas.toDataURL('image/jpeg', 0.72)
+          if (alive) setThumbs({ ...out })
+          } catch (e) {
+            console.warn('Preview failed:', p.id, e)
+          }
+          await new Promise((r) => setTimeout(r, 0))
         }
-        if (alive) setThumbs(out)
       } catch {
         /* cards fall back to a flat placeholder */
       }
@@ -244,14 +225,6 @@ function useThumbs(): Record<string, string> {
 }
 
 // -------------------------------------------------------------------- page
-const FAQ: { q: string; a: string }[] = [
-  { q: 'Is my video uploaded anywhere?', a: 'No. There is no backend. The file is opened with a local object URL, processed on your GPU in the browser, and exported in the browser.' },
-  { q: 'Why does export take as long as the clip?', a: 'Export records the processed canvas and your original audio in real time with MediaRecorder. A 30 second clip takes about 30 seconds. Keep the tab in the foreground, because browsers throttle hidden tabs.' },
-  { q: 'Which output formats do I get?', a: 'MP4 when your browser can record it (Chrome 126 and newer), otherwise WebM. The lab tells you which one will be used before you export.' },
-  { q: 'Which input files work?', a: 'Anything your browser can decode. That is usually H.264 MP4, MOV from phones, and WebM. If a file cannot be decoded the lab says so instead of loading it.' },
-  { q: 'Does it work on a phone?', a: 'The preview and controls work on phones. Export depends on the browser, and long clips on a phone may be slow or throttled when the screen sleeps. A desktop Chromium browser is the most reliable.' },
-  { q: 'Can I keep my own presets?', a: 'Yes. Save the current settings as a named preset in the lab. They are stored in your browser only and are not synced.' },
-]
 
 export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) => void }) {
   const [heroPreset, setHeroPreset] = useState('vhs94')
@@ -264,184 +237,41 @@ export default function Landing({ onOpenLab }: { onOpenLab: (presetId?: string) 
     return () => document.documentElement.classList.remove('scroll-page')
   }, [])
 
+  const looks = PRESETS.filter((p) => p.id !== 'clean')
+
   return (
-    <div className="min-h-full bg-bg text-ink fade-in">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:bg-amber focus:px-3 focus:py-2 focus:text-bg">Skip to content</a>
-
-      <header className="site-header sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-full max-w-[1200px] items-center gap-6 px-5">
-          <div className="flex items-center gap-2">
-            <img src={`${import.meta.env.BASE_URL}logo-full.png`} alt="RetroVFX" className="h-14 w-auto" />
-          </div>
-          <nav className="ml-4 hidden items-center gap-5 text-[12px] text-dim md:flex" aria-label="Sections">
-            {[['effects', 'Looks'], ['how', 'How it works'], ['formats', 'Formats'], ['faq', 'FAQ']].map(([id, label]) => (
-              <button key={id} type="button" onClick={() => go(id)} className="nav-link hover:text-ink">{label}</button>
-            ))}
-            <button type="button" onClick={() => onOpenLab()} className="nav-link nav-labs inline-flex items-center gap-1 text-amber">Labs <IconArrowOut className="h-3.5 w-3.5" /></button>
-          </nav>
-          <div className="flex-1" />
-          <button type="button" onClick={() => onOpenLab()} className="inline-flex h-8 items-center rounded-md border border-amber bg-amber px-4 text-[12px] font-bold text-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:brightness-110">
-            Open the lab
-          </button>
-        </div>
+    <div className="lp">
+      <header>
+        <img src={`${import.meta.env.BASE_URL}logo-full.png`} alt="RetroVFX" />
+        <button type="button" className="lp-link" onClick={() => go('effects')}>Looks</button>
+        <button type="button" className="lp-cta" onClick={() => onOpenLab()}>Open the lab</button>
       </header>
-
       <main id="main">
-        {/* hero */}
-        <section className="border-b border-line">
-          <div className="mx-auto grid max-w-[1200px] items-center gap-8 px-4 py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:py-16">
-            <div>
-               <p className="tnum text-[12px] text-amber">A small video lab for big tape energy</p>
-               <h1 className="display mt-3 text-[56px] leading-[0.95] sm:text-[72px]">Give clean footage a past.</h1>
-               <p className="mt-5 max-w-[460px] text-[14px] leading-6 text-dim">
-                 Pick a look, push it too far, pull it back. RetroVFX runs the picture locally in your browser, so you can make something that feels found instead of factory-fresh.
-               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <button type="button" onClick={() => onOpenLab(heroPreset)} className="inline-flex h-10 items-center rounded-md border border-amber bg-amber px-5 text-[12px] font-bold text-bg shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:brightness-110">
-                  Open the lab
+        <section className="lp-hero">
+          <h1>Make new video look old.</h1>
+          <p>{looks.length} tape, film and screen looks, processed on your own device.</p>
+          <div className="lp-screen"><HeroPreview presetId={heroPreset} /></div>
+          <div className="lp-tabs" role="group" aria-label="Preview look">
+            {heroList.map((p) => (
+              <button key={p.id} type="button" aria-pressed={heroPreset === p.id} onClick={() => setHeroPreset(p.id)}>{p.label}</button>
+            ))}
+          </div>
+        </section>
+        <section id="effects" className="lp-looks">
+          <h2>All looks</h2>
+          <ul>
+            {looks.map((p) => (
+              <li key={p.id}>
+                <button type="button" onClick={() => onOpenLab(p.id)} title={p.note}>
+                  <span className="lp-thumb">{thumbs[p.id] && <img src={thumbs[p.id]} alt="" />}</span>
+                  <span>{p.label}</span>
                 </button>
-                <button type="button" onClick={() => go('effects')} className="inline-flex h-10 items-center rounded-md border border-line bg-raised px-5 text-[12px] font-semibold hover:border-strong">
-                   See the looks
-                </button>
-              </div>
-               <p className="tnum mt-6 text-[12px] text-faint">This is the real preview, not a screenshot. Pick a button and watch the signal change.</p>
-            </div>
-            <div>
-              <HeroPreview presetId={heroPreset} />
-              <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Preview look">
-                {heroList.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    aria-pressed={heroPreset === p.id}
-                    onClick={() => setHeroPreset(p.id)}
-                    className={'h-7 rounded-md border px-2.5 text-[12px] transition-colors ' + (heroPreset === p.id ? 'border-amber bg-raised text-amber' : 'border-line text-dim hover:border-strong hover:text-ink')}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* looks */}
-        <section id="effects" className="scroll-mt-14 border-b border-line">
-          <div className="mx-auto max-w-[1200px] px-4 py-14">
-             <SectionHead kicker="01" title="Looks" sub="A few starting points. There are more inside the lab, plus the controls to make your own." />
-            <ul className="mt-8 grid gap-px rounded-md border border-line bg-line overflow-hidden sm:grid-cols-2 lg:grid-cols-3">
-              {heroList.map((p) => (
-                <li key={p.id} className="group flex flex-col bg-panel">
-                  <div className="relative aspect-video overflow-hidden bg-black grain">
-                    {thumbs[p.id] ? (
-                      <img src={thumbs[p.id]} alt={`${p.label} applied to the sample clip`} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" width={480} height={270} />
-                    ) : (
-                      <div className="flex h-full items-center justify-center"><span className="tape-load block h-1 w-24" /></div>
-                    )}
-                    <span className="tnum absolute left-2 top-2 rounded-md border border-line bg-bg/90 px-1.5 py-0.5 text-[12px] text-dim">{CATEGORY[p.id] ?? 'Look'}</span>
-                  </div>
-                  <div className="flex flex-1 flex-col gap-2 p-4">
-                    <h3 className="text-[13px] font-semibold">{p.label}</h3>
-                    <p className="flex-1 text-[12px] leading-5 text-dim">{DESCRIPTION[p.id] ?? p.note}</p>
-                     <button type="button" onClick={() => onOpenLab(p.id)} className="mt-1 inline-flex h-8 w-fit items-center gap-1.5 rounded-md border border-line bg-raised px-3 text-[12px] font-semibold transition-colors hover:border-amber hover:text-amber">
-                       Try it in the lab <IconArrowOut className="h-3 w-3" />
-                     </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* how */}
-        <section id="how" className="scroll-mt-14 border-b border-line">
-          <div className="mx-auto max-w-[1200px] px-4 py-14">
-             <SectionHead kicker="02" title="The short version" />
-            <ol className="mt-8 grid gap-8 md:grid-cols-3">
-               {[
-                 ['Bring a clip', 'Drop one in, pick the sample, or use the file picker. Nothing leaves your machine.'],
-                 ['Mess with it', 'Start with a preset, then nudge the signal until it feels right. The before/after split is useful when your eyes stop trusting you.'],
-                 ['Take it out', 'Choose the size and bitrate, then let the browser record the finished picture and its audio in real time.'],
-               ].map(([t, d], i) => (
-                <li key={t} className="border-t border-amber pt-3">
-                  <span className="tnum text-[12px] text-amber">STEP {i + 1}</span>
-                  <h3 className="mt-1 text-[14px] font-semibold">{t}</h3>
-                  <p className="mt-2 text-[12px] leading-5 text-dim">{d}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* formats */}
-        <section id="formats" className="scroll-mt-14 border-b border-line">
-          <div className="mx-auto max-w-[1200px] px-4 py-14">
-             <SectionHead kicker="03" title="The boring but useful bits" sub="Browser limits, output choices, and what to expect before you hit export." />
-            <dl className="tnum mt-8 grid border border-line text-[12px] md:grid-cols-2">
-              {[
-                ['Input', '.mp4, .mov, .m4v, .webm, limited by what your browser can decode'],
-                ['Output', 'MP4 (Chrome 126+) or WebM, chosen by browser support'],
-                ['Resolution', 'Source (capped at 1080p short side), 480p, 360p, 240p, 144p'],
-                ['Bitrate', '150 kbps to 8 Mbps'],
-                ['Frame rate', '15, 24, 30 or 60 fps'],
-                ['Audio', 'Original audio is carried over; muting the preview does not mute the export'],
-                ['Export speed', 'Real time (1×)'],
-                ['Privacy', 'Processed locally; no uploads'],
-              ].map(([k, v]) => (
-                <div key={k} className="grid grid-cols-[110px_1fr] gap-3 border-b border-line p-3 md:odd:border-r">
-                  <dt className="text-dim">{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        {/* faq */}
-        <section id="faq" className="scroll-mt-14 border-b border-line">
-          <div className="mx-auto max-w-[800px] px-4 py-14">
-             <SectionHead kicker="04" title="A few things people ask" />
-            <div className="mt-8 border-t border-line">
-              {FAQ.map((f) => (
-                <details key={f.q} className="group border-b border-line py-3">
-                  <summary className="flex cursor-pointer list-none items-center justify-between text-[13px] font-medium hover:text-amber">
-                    {f.q}
-                    <span className="tnum text-dim group-open:hidden" aria-hidden>+</span>
-                    <span className="tnum hidden text-dim group-open:inline" aria-hidden>−</span>
-                  </summary>
-                  <p className="mt-2 max-w-[640px] text-[12px] leading-5 text-dim">{f.a}</p>
-                </details>
-              ))}
-            </div>
-            <div className="mt-10">
-              <button type="button" onClick={() => onOpenLab()} className="inline-flex h-10 items-center border border-amber bg-amber px-5 text-[12px] font-bold text-bg hover:brightness-110">Open the lab</button>
-            </div>
-          </div>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
-
-      <footer className="bg-panel">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-[12px] text-dim">
-          <span className="font-bold text-ink">RetroVFX</span>
-          <button type="button" onClick={() => go('effects')} className="hover:text-ink">Looks</button>
-          <button type="button" onClick={() => go('how')} className="hover:text-ink">How it works</button>
-          <button type="button" onClick={() => go('formats')} className="hover:text-ink">Formats</button>
-          <button type="button" onClick={() => go('faq')} className="hover:text-ink">FAQ</button>
-          <button type="button" onClick={() => onOpenLab()} className="hover:text-ink">Lab</button>
-          <span className="tnum ml-auto text-faint">Client-side only. No uploads.</span>
-          <VisitorCount />
-        </div>
-      </footer>
-    </div>
-  )
-}
-
-function SectionHead({ kicker, title, sub }: { kicker: string; title: string; sub?: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="tnum text-[12px] text-amber">{kicker} /</span>
-      <h2 className="display text-[40px] leading-none">{title}</h2>
-      {sub && <p className="mt-2 max-w-[560px] text-[12px] leading-5 text-dim">{sub}</p>}
+      <footer><span>RetroVFX</span><VisitorCount /></footer>
     </div>
   )
 }

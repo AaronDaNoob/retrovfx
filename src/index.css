@@ -8,15 +8,15 @@
 :root {
   color-scheme: dark;
   --c-stage: 0 0 0;
-  --c-bg: 12 12 13;
-  --c-panel: 21 21 23;
-  --c-raised: 32 32 35;
-  --c-line: 40 40 44;
-  --c-strong: 68 68 74;
-  --c-ink: 242 240 236;
-  --c-dim: 168 166 162;
-  --c-faint: 124 122 120;
-  --c-amber: 232 58 77;
+  --c-bg: 20 20 20;
+  --c-panel: 27 27 27;
+  --c-raised: 38 38 38;
+  --c-line: 50 50 50;
+  --c-strong: 82 82 82;
+  --c-ink: 232 232 227;
+  --c-dim: 170 170 165;
+  --c-faint: 132 132 128;
+  --c-amber: 230 72 60;
   --c-green: 92 184 146;
 
   --amber: rgb(var(--c-amber));
@@ -325,3 +325,9 @@ html.scroll-page, html.scroll-page body, html.scroll-page #root { overflow: auto
 .lab-shell .lab-wordmark { letter-spacing: 0; font-size: 18px; }
 .lab-shell aside, .lab-shell main { border-color: rgb(var(--c-line)); }
 .lab-shell button:focus-visible { outline: 2px solid rgb(var(--c-amber)); outline-offset: 2px; }
+
+/* one UI typeface; the video overlay keeps its own pixel fonts */
+body, .tnum, .display, .lab-status, .lab-wordmark, .site-wordmark { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+.display { letter-spacing: -0.025em; }
+.lab-shell > div.relative.flex > *, .lab-shell > section[aria-label="Multi-track timeline"] { border-radius: 4px; }
+.lab-shell button, .lab-shell select, .lab-shell input.field, .lab-shell .rounded, .lab-shell .field, .lab-shell button:not(.rounded-full) { border-radius: 3px; }
