@@ -46,6 +46,7 @@ import {
   duplicateClip as duplicateClipById,
   evaluateTimelineAt,
   placeEffectClip,
+  placeTextClip,
   getAspectDimensions,
   splitClipAt,
   type AspectRatio,
@@ -214,7 +215,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
 
   const handleAddClip = useCallback(
     (clip: TimelineClip) => {
-      updateClips((prev) => [...prev, clip.type === 'effect' ? placeEffectClip(prev, clip) : clip], true)
+      updateClips((prev) => [...prev, clip.type === 'effect' ? placeEffectClip(prev, clip) : clip.type === 'text' ? placeTextClip(prev, clip) : clip], true)
       setSelectedClipId(clip.id)
       setInspectorTab('clip')
     },
@@ -1046,7 +1047,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           exporting={exporting}
           onPickMedia={() => fileRef.current?.click()}
           onLoadSample={loadSample}
-
+          selectedClip={selectedClip}
+          onUpdateClip={handleUpdateClip}
           onRemoveMedia={removeMedia}
           onLoadLut={loadLutFile}
           onClearLut={clearLutFile}

@@ -121,10 +121,11 @@ export function Timeline({
     onReplaceClips(clips.map((c) => (c.type !== 'effect' ? c : c.track === track ? { ...c, layer: b } : c.track === above ? { ...c, layer: a } : c)), true)
   }
   const effectLayers = Array.from(new Set(clips.filter((c) => c.type === 'effect').map((c) => c.track))).sort((a, b) => layerOf(a) - layerOf(b))
+  const textTracks = Array.from(new Set([2, ...clips.filter((c) => c.type === 'text').map((c) => c.track)])).sort((a, b) => a - b)
   const trackRows = [
     { ...BASE_TRACKS[0], removable: false },
     ...effectLayers.map((track, index) => ({ idx: track, label: trackNames[track] || `FX ${index + 1}`, tag: trackNames[track] ? 'Custom layer' : `Effect ${index + 1}`, h: 30, Icon: IconFx, accent: TRACK_COLORS[index % TRACK_COLORS.length], removable: true })),
-    { ...BASE_TRACKS[2], removable: false },
+    ...textTracks.map((track, i) => ({ ...BASE_TRACKS[2], idx: track, label: `T${i + 1}`, removable: false })),
     { ...BASE_TRACKS[3], removable: false },
   ]
   const selectedClip = clips.find((c) => c.id === selectedClipId) ?? null
