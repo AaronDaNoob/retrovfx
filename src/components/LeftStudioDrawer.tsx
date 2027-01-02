@@ -1,5 +1,7 @@
 import { lazy, Suspense, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { PRESETS, applyPreset } from '../engine/presets'
+import TitleBrowser from './TitleBrowser'
+import FontPicker from './FontPicker'
 import { EFFECTS, defaultSettings, type Settings } from '../engine/params'
 import { type TimelineClip } from '../engine/timelineEngine'
 import {
@@ -152,6 +154,7 @@ export default function LeftStudioDrawer(props: Props) {
   const [saveName, setSaveName] = useState('')
   const [saveNote, setSaveNote] = useState<string | null>(null)
   const [customTitle, setCustomTitle] = useState('RETROVFX LAB')
+  const [, setTitleFont] = useState<string>('bitmap')
   const importRef = useRef<HTMLInputElement>(null)
   const lutInputRef = useRef<HTMLInputElement>(null)
 
@@ -619,8 +622,14 @@ export default function LeftStudioDrawer(props: Props) {
                   </Btn>
                 </Group>
 
-                <Group title="Retro templates">
-                  <div className="space-y-1">
+                 <Group title="All title templates">
+                   <TitleBrowser onPick={(tpl) => onAddClip({ id: `text-${Date.now()}`, name: tpl.name, start: at(), duration: 4, type: 'text', content: tpl.content, textColor: tpl.color, textSize: tpl.size, textPosition: tpl.pos, textFont: tpl.font, track: 2 })} />
+                 </Group>
+                 <Group title="Title font">
+                   <FontPicker sample={customTitle || 'RETROVFX'} onPick={(font) => setTitleFont(font)} />
+                 </Group>
+                 <Group title="Retro templates">
+                   <div className="space-y-1">
                     {[
                       { name: 'Cyber Neon', content: 'CYBERPUNK 2077', color: 'amber' as const, pos: 'center' as const },
                       { name: 'VHS Timestamp', content: 'JUL 14 1999', color: 'white' as const, pos: 'bottom' as const },
