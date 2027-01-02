@@ -554,3 +554,16 @@ export function computeExportWindow(
   const endTime = Math.max(startTime + 0.1, Math.min(safeDur, maxEnd))
   return { startTime, endTime }
 }
+
+/**
+ * Gives a new effect clip its own row. Tracks 0, 2 and 3 belong to video, text
+ * and audio, so effect rows use 1, then 4 and up.
+ */
+export function placeEffectClip(clips: TimelineClip[], clip: TimelineClip): TimelineClip {
+  const effects = clips.filter((c) => c.type === 'effect')
+  const used = new Set(effects.map((c) => c.track))
+  let track = 1
+  while (used.has(track) || track === 2 || track === 3) track++
+  const layer = Math.min(7, effects.reduce((top, c) => Math.max(top, (c.layer ?? 0) + 1), 0))
+  return { ...clip, track, layer }
+}

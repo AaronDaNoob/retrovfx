@@ -45,6 +45,7 @@ import {
   deleteClip as removeClipById,
   duplicateClip as duplicateClipById,
   evaluateTimelineAt,
+  placeEffectClip,
   getAspectDimensions,
   splitClipAt,
   type AspectRatio,
@@ -209,8 +210,9 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
 
   const handleAddClip = useCallback(
     (clip: TimelineClip) => {
-      updateClips((prev) => [...prev, clip], true)
+      updateClips((prev) => [...prev, clip.type === 'effect' ? placeEffectClip(prev, clip) : clip], true)
       setSelectedClipId(clip.id)
+      setInspectorTab('clip')
     },
     [updateClips],
   )
@@ -549,11 +551,11 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
             id: `video-main-${Date.now()}`,
             name: name.replace(/\.[^.]+$/, '') || 'Main Video',
             start: 0,
-            duration: Number(v.duration.toFixed(2)),
+            duration: Math.floor(v.duration * 100) / 100, // floor: rounding up made the clip outlast the media
             type: 'video',
             track: 0,
             trimIn: 0,
-            trimOut: Number(v.duration.toFixed(2)),
+            trimOut: Math.floor(v.duration * 100) / 100,
             scale: 1,
             rotation: 0,
             opacity: 1,
@@ -728,7 +730,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
       }
       if ((mod && e.key.toLowerCase() === 'b') || (!mod && e.key.toLowerCase() === 's' && t.tagName !== 'INPUT')) {
         const curClips = clipsRef.current
-        const vTime = videoRef.current?.currentTime ?? timelineTime
+        const vTime = timelineTime
         const target =
           (selectedClipId ? curClips.find((c) => c.id === selectedClipId) : null) ??
           curClips.find((c) => vTime > c.start + 0.1 && vTime < c.start + c.duration - 0.1)
@@ -761,6 +763,19 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [togglePlay, seekBy, undo, redo, selectedClipId, timelineTime, handleSplitClip, handleDeleteClip])
+
+  // After a real mouse click, hand keyboard focus back to the page so Space plays/pauses
+  // (a focused button would otherwise swallow it). Keyboard-triggered clicks (detail 0) keep focus.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.detail === 0) return
+      const btn = (e.target as HTMLElement | null)?.closest?.('button')
+      if (!btn || btn.closest('[role="dialog"]')) return
+      window.setTimeout(() => btn.blur(), 0)
+    }
+    window.addEventListener('click', onClick)
+    return () => window.removeEventListener('click', onClick)
+  }, [])
 
   // ------------------------------------------------------------ stage fit
   useEffect(() => {
@@ -867,6 +882,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
 
   const exporting = exportUi.status === 'running'
   const activeEffectCount = Object.values(s.enabled).filter(Boolean).length
+  const activeLayerCount = evaluateTimelineAt(clips, timelineTime).activeEffectClips.length
 
   return (
     <div className="lab-shell flex h-dvh w-full flex-col overflow-hidden bg-bg text-ink">
@@ -912,7 +928,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           </div>
           <span className="lab-status hidden items-center gap-1.5 rounded border border-line/60 bg-bg/70 px-2 py-0.5 md:flex">
             <i className="status-dot" />
-            {hasVideo ? `${activeEffectCount} FX` : 'Ready'}
+            {hasVideo ? `${activeEffectCount} FX${activeLayerCount ? ` · ${activeLayerCount} layer${activeLayerCount > 1 ? 's' : ''}` : ''}` : 'Ready'}
           </span>
         </div>
         <span className="hidden h-5 w-px bg-line md:block" />
@@ -996,17 +1012,17 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
         />
 
         {/* ---------------------------------------------- player */}
-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-bg">
+        <main className="lab-main flex min-w-0 flex-1 flex-col overflow-hidden bg-bg">
           <div className="flex h-9 shrink-0 items-center justify-between gap-3 border-b border-line px-3">
             <span className="min-w-0 truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-dim">
               Player <span className="font-normal text-faint">/</span> <span className="font-normal normal-case tracking-normal text-ink">{hasVideo ? fileName || 'Untitled clip' : 'No media'}</span>
             </span>
             <div className="flex shrink-0 items-center gap-3">
-              <span className="tnum hidden whitespace-nowrap text-[10px] text-faint md:inline">
+              <span className="tnum cq-hide-sm hidden whitespace-nowrap text-[10px] text-faint md:inline">
                 {out ? `${out.w}×${out.h}` : '—'} · {fps ?? '--'} FPS
               </span>
               <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.08em] text-dim">
-                <span className="hidden sm:inline">Ratio</span>
+                <span className="cq-hide-sm hidden sm:inline">Ratio</span>
                 <select aria-label="Aspect ratio" value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value as AspectRatio)} className="field h-6 w-[92px] text-[10px]">
                   {ASPECT_RATIOS.map((a) => (
                     <option key={a.id} value={a.id}>{a.label}</option>
@@ -1015,7 +1031,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
               </label>
               <Seg<Zoom>
                 label="Preview zoom"
-                className="hidden w-[132px] sm:flex"
+                className="cq-hide-sm hidden w-[132px] sm:flex"
                 value={zoom}
                 options={[{ id: 'fit', label: 'Fit' }, { id: 1, label: '100%' }, { id: 2, label: '200%' }]}
                 onChange={setZoom}
@@ -1151,6 +1167,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
               duration={duration}
               currentTime={timelineTime}
               selectedClip={selectedClip}
+              activeLayerCount={activeLayerCount}
               onUpdateClip={handleUpdateClip}
               onDeleteClip={handleDeleteClip}
               onDuplicateClip={handleDuplicateClip}
@@ -1228,9 +1245,9 @@ function Transport(props: {
   const vpct = (props.muted ? 0 : props.volume) * 100
 
   return (
-    <div className="grid h-11 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-t border-line bg-panel px-3">
-      <div className="tnum min-w-0 whitespace-nowrap text-[12px]">
-        <span className="text-ink">{fmtTime(props.time)}</span> <span className="text-faint">/</span> <span className="text-dim">{fmtTime(props.duration)}</span>
+    <div className="grid h-11 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-t border-line bg-panel px-3">
+      <div className="tnum min-w-0 overflow-hidden whitespace-nowrap text-[12px]">
+        <span className="text-ink">{fmtTime(props.time)}</span><span className="cq-hide-xs"> <span className="text-faint">/</span> <span className="text-dim">{fmtTime(props.duration)}</span></span>
       </div>
 
       <div className="flex items-center gap-1.5">
@@ -1241,19 +1258,19 @@ function Transport(props: {
         <IconBtn title="Next frame (→)" onClick={() => props.onStep(1 / 30)} disabled={dis}><IconStepFwd /></IconBtn>
       </div>
 
-      <div className="flex items-center justify-end gap-1.5">
+      <div className="flex min-w-0 items-center justify-end gap-1.5">
         <IconBtn title="Loop playback" active={props.loop} onClick={props.onLoop} disabled={dis}><IconLoop /></IconBtn>
         <Btn title="Before / after compare" active={props.split} onClick={props.onSplit} disabled={dis} className="h-7 px-2 text-[10px]">
-          <IconCompare className="h-3.5 w-3.5" />
-          <span className="hidden md:inline">Compare</span>
+          <IconCompare className="h-3.5 w-3.5 shrink-0" />
+          <span className="cq-hide-sm hidden md:inline">Compare</span>
         </Btn>
-        <span className="mx-1 hidden h-4 w-px bg-line sm:block" />
+        <span className="cq-hide-sm mx-1 hidden h-4 w-px bg-line sm:block" />
         <IconBtn title={silent ? 'Unmute preview' : 'Mute preview (export keeps audio)'} onClick={props.onMute}>
           {silent ? <IconMute /> : <IconVolume />}
         </IconBtn>
         <input
           type="range"
-          className="rng hidden w-[72px] shrink-0 sm:block"
+          className="rng cq-hide-sm hidden w-[72px] shrink-0 sm:block"
           min={0}
           max={1}
           step={0.01}

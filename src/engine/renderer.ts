@@ -73,6 +73,10 @@ export class Renderer {
     } else {
       gl.bindTexture(gl.TEXTURE_3D, this.lutTex)
     }
+    // 3D uploads reject FLIP_Y / PREMULTIPLY (INVALID_OPERATION), and uploadSource() leaves FLIP_Y on,
+    // which silently made every custom .cube LUT fail. Other uploads re-set what they need.
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
     gl.texImage3D(
       gl.TEXTURE_3D,

@@ -156,11 +156,8 @@ export default function LeftStudioDrawer(props: Props) {
     setActivePreset(null)
     setS(fn)
   }
-  const at = () => Number(currentTime.toFixed(2))
-  const nextEffectLayer = () => {
-    const stored = Array.from(document.querySelectorAll('[aria-label^="effect clip "]')).length
-    return Math.min(7, stored)
-  }
+  // floor (not round) so a clip added at the playhead is always active on that exact frame
+  const at = () => Math.floor(currentTime * 100) / 100
 
   const savePreset = () => {
     const name = saveName.trim().slice(0, 28)
@@ -316,7 +313,7 @@ export default function LeftStudioDrawer(props: Props) {
                             id: `video-${Date.now()}`,
                             name: 'Video Segment',
                             start: at(),
-                            duration: duration > 0 ? Math.min(8, Number(duration.toFixed(2))) : 6,
+                            duration: duration > 0 ? Math.min(8, Math.floor(duration * 100) / 100) : 6,
                             type: 'video',
                             track: 0,
                             keyframes: [],
@@ -432,8 +429,7 @@ export default function LeftStudioDrawer(props: Props) {
                                   start: at(),
                                   duration: 4,
                                   type: 'effect',
-                                  track: 1 + (nextEffectLayer() % 2),
-                                  layer: nextEffectLayer(),
+                                  track: 1, // App picks the real row
                                   effectPresetId: p.id,
                                   transition: 'none',
                                 })

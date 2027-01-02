@@ -280,3 +280,9 @@ html.scroll-page, html.scroll-page body, html.scroll-page #root { overflow: auto
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Stage-width responsive rules: the player column shrinks with the side panels,
+   so these key off the column's own width instead of the viewport. */
+.lab-main { container-type: inline-size; container-name: stage; }
+@container stage (max-width: 540px) { .cq-hide-sm { display: none !important; } }
+@container stage (max-width: 400px) { .cq-hide-xs { display: none !important; } }

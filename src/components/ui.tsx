@@ -80,7 +80,7 @@ export function Slider({ def, value, onChange, format }: { def: SliderDef; value
         >
           <IconReset className="h-2.5 w-2.5" />
         </button>
-        <span className={'tnum shrink-0 rounded px-1 py-px text-right text-[10px] leading-4 ' + (changed ? 'bg-amber/15 text-amber' : 'text-dim')}>{shown}</span>
+        <span className={'tnum shrink-0 rounded px-1 py-px text-right text-[11px] leading-4 ' + (changed ? 'bg-amber/15 text-amber' : 'text-ink/70')}>{shown}</span>
       </div>
       <div className="relative mt-0.5 flex items-center">
         {zeroPct !== null && (
@@ -150,7 +150,7 @@ export function Seg<T extends string | number>({
           className={
             'tnum h-6 min-w-0 flex-1 px-2 text-[10px] uppercase transition-colors ' +
             (i > 0 ? 'border-l border-line ' : '') +
-            (o.id === value ? 'bg-raised font-semibold text-amber' : 'text-dim hover:text-ink')
+            (o.id === value ? 'bg-amber/15 font-semibold text-amber' : 'text-dim hover:bg-raised/60 hover:text-ink')
           }
         >
           {o.label}

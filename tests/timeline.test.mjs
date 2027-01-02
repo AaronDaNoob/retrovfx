@@ -6,6 +6,7 @@ import {
   calculatePlaybackRate,
   calculateAudioGain,
   evaluateTimelineAt,
+  placeEffectClip,
   splitClipAt,
   moveClip,
   trimClipEdge,
@@ -317,4 +318,13 @@ test('Settings, Presets & Shader Uniforms: reset and extreme values', () => {
     timeline: evaluateTimelineAt([], 0),
   });
   assert.ok(uPillar.uAspectFit[0] < 1 && uPillar.uAspectFit[1] === 1);
+});
+
+test('placeEffectClip never puts effects on the text or audio tracks', () => {
+  const clips = [];
+  for (let i = 0; i < 4; i++) {
+    clips.push(placeEffectClip(clips, { id: `e${i}`, name: 'fx', start: 0, duration: 4, type: 'effect', track: 1 }));
+  }
+  assert.deepEqual(clips.map((c) => c.track), [1, 4, 5, 6]);
+  assert.deepEqual(clips.map((c) => c.layer), [0, 1, 2, 3]);
 });

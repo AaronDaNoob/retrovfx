@@ -40,7 +40,7 @@ interface TimelineProps {
   onToggleSnap: () => void
 }
 
-const HEAD_W = 68
+const HEAD_W = 92
 const TRACK_NAMES_KEY = 'retrovfx.track-names.v1'
 const TRACK_COLORS = ['border-l-amber', 'border-l-cyan-400', 'border-l-fuchsia-400', 'border-l-green']
 const BASE_TRACKS = [
@@ -112,10 +112,10 @@ export function Timeline({
 
   const effectLayers = Array.from(new Set(clips.filter((c) => c.type === 'effect').map((c) => c.track))).sort((a, b) => a - b)
   const trackRows = [
-    BASE_TRACKS[0],
-    ...effectLayers.map((track, index) => ({ idx: track, label: trackNames[track] || `FX ${index + 1}`, tag: trackNames[track] ? 'Custom layer' : `Effect ${index + 1}`, h: 38, Icon: IconFx, accent: TRACK_COLORS[index % TRACK_COLORS.length] })),
-    BASE_TRACKS[2],
-    BASE_TRACKS[3],
+    { ...BASE_TRACKS[0], removable: false },
+    ...effectLayers.map((track, index) => ({ idx: track, label: trackNames[track] || `FX ${index + 1}`, tag: trackNames[track] ? 'Custom layer' : `Effect ${index + 1}`, h: 30, Icon: IconFx, accent: TRACK_COLORS[index % TRACK_COLORS.length], removable: true })),
+    { ...BASE_TRACKS[2], removable: false },
+    { ...BASE_TRACKS[3], removable: false },
   ]
   const selectedClip = clips.find((c) => c.id === selectedClipId) ?? null
   const maxEnd = Math.max(0, ...clips.map((c) => c.start + c.duration))
@@ -140,6 +140,17 @@ export function Timeline({
     const x = HEAD_W + (currentTime / timelineSpan) * lanes.clientWidth
     if (x > sc.scrollLeft + sc.clientWidth - 24 || x < sc.scrollLeft + HEAD_W) sc.scrollLeft = x - sc.clientWidth / 2
   }, [currentTime, playing, zoom, timelineSpan])
+
+  // scroll a newly selected clip's row into view
+  useEffect(() => {
+    const sc = scrollRef.current
+    const row = sc?.querySelector('[aria-pressed="true"]')
+    if (!sc || !row) return
+    const box = sc.getBoundingClientRect()
+    const r = row.getBoundingClientRect()
+    if (r.top < box.top + 22) sc.scrollTop -= box.top + 22 - r.top
+    else if (r.bottom > box.top + sc.clientHeight) sc.scrollTop += r.bottom - box.top - sc.clientHeight
+  }, [selectedClipId])
 
   const seekFromX = (clientX: number) => {
     const el = lanesRef.current
@@ -224,7 +235,7 @@ export function Timeline({
   return (
     <section aria-label="Multi-track timeline" className="flex shrink-0 flex-col border-t border-line bg-panel text-ink select-none">
       {/* ---------------------------------------------------- toolbar */}
-      <div className="flex h-9 items-center gap-0.5 border-b border-line px-2">
+      <div className="flex h-9 items-center gap-0.5 overflow-hidden border-b border-line px-2">
         <IconBtn title="Undo (Ctrl+Z)" onClick={onUndo} disabled={!canUndo}><IconUndo /></IconBtn>
         <IconBtn title="Redo (Ctrl+Y)" onClick={onRedo} disabled={!canRedo}><IconRedo /></IconBtn>
         <span className="mx-1.5 h-4 w-px bg-line" />
@@ -239,14 +250,14 @@ export function Timeline({
         <span className="tnum hidden truncate pr-3 text-[10px] text-dim md:inline">
           {selectedClip ? selectedClip.name : 'No clip selected'}
         </span>
-        <span className="tnum pr-3 text-[11px]">
-          <span className="text-amber">{fmtTime(currentTime)}</span> <span className="text-faint">/</span> <span className="text-dim">{fmtTime(duration)}</span>
+        <span className="tnum shrink-0 whitespace-nowrap pr-3 text-[11px]">
+          <span className="text-amber">{fmtTime(currentTime)}</span> <span className="hidden sm:inline"><span className="text-faint">/</span> <span className="text-dim">{fmtTime(duration)}</span></span>
         </span>
 
         <IconBtn title="Zoom out" onClick={() => setZoom((z) => Math.max(1, Number((z / 1.5).toFixed(2))))} disabled={zoom <= 1}><IconMinus /></IconBtn>
         <input
           type="range"
-          className="rng w-[84px]"
+          className="rng hidden w-[84px] sm:block"
           min={1}
           max={8}
           step={0.05}
@@ -260,10 +271,10 @@ export function Timeline({
 
       {/* ---------------------------------------------------- tracks */}
       <div className="relative">
-        <div ref={scrollRef} className="slim-scroll flex overflow-x-auto overflow-y-hidden bg-bg">
+        <div ref={scrollRef} className="slim-scroll flex max-h-[min(36dvh,300px)] items-start overflow-auto bg-bg">
           {/* headers */}
           <div className="sticky left-0 z-30 shrink-0 border-r border-line bg-panel" style={{ width: HEAD_W }}>
-            <div className="tnum h-[22px] border-b border-line px-2 text-[9px] font-medium leading-[22px] text-dim">TIME</div>
+            <div className="tnum sticky top-0 z-10 h-[22px] bg-panel border-b border-line px-2 text-[9px] font-medium leading-[22px] text-dim">TIME</div>
             {trackRows.map((tr) => (
               <div key={tr.idx} className={'flex items-center gap-1.5 border-b border-l-2 border-line px-2 text-dim last:border-b-0 ' + tr.accent} style={{ height: tr.h }}>
                 <tr.Icon className="h-3.5 w-3.5 shrink-0" />
@@ -285,7 +296,7 @@ export function Timeline({
                 ) : (
                   <button type="button" onDoubleClick={() => { setRenamingTrack(tr.idx); setRenameDraft(tr.label) }} className="tnum truncate text-[10px] font-semibold text-ink hover:text-amber" title="Double-click to rename layer">{tr.label}</button>
                 )}
-                {tr.idx > 0 && tr.idx !== 3 && tr.idx !== 4 && (
+                {tr.removable && (
                   <button
                     type="button"
                     onClick={() => onDeleteTrack?.(tr.idx)}
@@ -313,7 +324,7 @@ export function Timeline({
                 aria-valuenow={Number(currentTime.toFixed(2))}
                 tabIndex={0}
                 title="Click or drag to move the playhead"
-                className="tnum relative h-[22px] cursor-ew-resize touch-none overflow-hidden border-b border-line bg-panel text-[9px] text-dim"
+                className="tnum sticky top-0 z-[25] h-[22px] cursor-ew-resize touch-none overflow-hidden border-b border-line bg-panel text-[9px] text-dim"
               >
                 {ticks.map((t) => {
                   const isMajor = Math.abs(t - Math.round(t)) < 0.001
@@ -333,6 +344,7 @@ export function Timeline({
                 {ticks.map((t) => (
                   <span key={'m' + t} className="pointer-events-none absolute bottom-0 h-1.5 border-l border-strong/70" style={{ left: `${((t + step / 2) / timelineSpan) * 100}%` }} />
                 ))}
+                <span className="pointer-events-none absolute top-0 h-[11px] w-[11px] -translate-x-[5px] bg-amber [clip-path:polygon(0_0,100%_0,100%_55%,50%_100%,0_55%)]" style={{ left: `${playheadPct}%` }} />
               </div>
 
               {/* track lanes */}
@@ -416,7 +428,6 @@ export function Timeline({
               {/* one playhead across ruler + every track */}
               <div className="pointer-events-none absolute inset-y-0 z-20" style={{ left: `${playheadPct}%` }}>
                 <div className="absolute inset-y-0 left-0 w-px bg-amber shadow-[0_0_8px_rgb(var(--c-amber)/0.55)]" />
-                <div className="absolute -left-[5px] top-0 h-[11px] w-[11px] bg-amber [clip-path:polygon(0_0,100%_0,100%_55%,50%_100%,0_55%)]" />
                 {scrubbing && (
                   <span className="tnum absolute -top-5 left-0 -translate-x-1/2 rounded bg-amber px-1.5 py-px text-[9px] font-bold text-bg shadow">
                     {fmtTime(currentTime)}

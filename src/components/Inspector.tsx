@@ -43,6 +43,7 @@ interface Props {
   duration: number
   currentTime: number
   selectedClip: TimelineClip | null
+  activeLayerCount: number
   onUpdateClip: (id: string, updates: Partial<TimelineClip>) => void
   onDeleteClip: (id: string) => void
   onDuplicateClip: (id: string) => void
@@ -87,7 +88,7 @@ const fmtKbps = (i: number) => (BITRATE_STOPS[i] >= 1000 ? `${BITRATE_STOPS[i] /
 
 export default function Inspector(props: Props) {
   const {
-    tab, onTab, s, setS, activePreset, setActivePreset, aspect, setAspect, src, duration, currentTime, selectedClip, onUpdateClip,
+    tab, onTab, s, setS, activePreset, setActivePreset, aspect, setAspect, src, duration, currentTime, selectedClip, activeLayerCount, onUpdateClip,
     onDeleteClip, onDuplicateClip, onSplitClip, onBrowseEffects, onExport, canExport,
   } = props
 
@@ -188,9 +189,14 @@ export default function Inspector(props: Props) {
             </Group>
 
             <Group title={`Active effects (${activeFx.length})`} action={<button type="button" onClick={onBrowseEffects} className="text-[10px] uppercase tracking-[0.06em] text-dim hover:text-amber">+ Add</button>}>
+              {activeLayerCount > 0 && (
+                <p className="mb-2 text-[11px] leading-4 text-amber">
+                  {activeLayerCount} FX layer{activeLayerCount > 1 ? 's are' : ' is'} playing at the playhead. Select one on the timeline to edit it.
+                </p>
+              )}
               {activeFx.length === 0 && (
                 <p className="text-[11px] leading-4 text-dim">
-                  No effects on. Pick a look in the Looks tab, or turn on shader modules in the{' '}
+                  No whole-video effects. Pick a look in the Looks tab, or turn on shader modules in the{' '}
                   <button
                     type="button"
                     onClick={onBrowseEffects}
