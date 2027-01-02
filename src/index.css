@@ -331,3 +331,12 @@ body, .tnum, .display, .lab-status, .lab-wordmark, .site-wordmark { font-family:
 .display { letter-spacing: -0.025em; }
 .lab-shell > div.relative.flex > *, .lab-shell > section[aria-label="Multi-track timeline"] { border-radius: 4px; }
 .lab-shell button, .lab-shell select, .lab-shell input.field, .lab-shell .rounded, .lab-shell .field, .lab-shell button:not(.rounded-full) { border-radius: 3px; }
+
+/* lab buttons: quiet by default, filled only for the main action */
+.lab-shell button { font-weight: 500; box-shadow: none; }
+.lab-shell button.border-line { border-color: transparent; background-color: rgb(var(--c-raised)); }
+.lab-shell button.border-line:hover:not(:disabled) { background-color: rgb(var(--c-line)); color: rgb(var(--c-ink)); }
+.lab-shell button.bg-amber:not([role='switch']) { border-color: transparent; color: #000; font-weight: 600; }
+.lab-shell button:active:not(:disabled) { transform: none; filter: brightness(0.9); }
+.lab-shell button:disabled { opacity: 0.35; }
+.lab-shell .lab-header button { min-height: 32px; min-width: 32px; }
