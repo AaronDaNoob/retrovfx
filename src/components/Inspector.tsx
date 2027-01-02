@@ -1,5 +1,6 @@
 import { useEffect, useState, type Dispatch, type SetStateAction, lazy, Suspense } from 'react'
 import { PRESETS } from '../engine/presets'
+import { TEXT_COLORS, TEXT_FONTS, TEXT_STYLES } from '../engine/timelineEngine'
 import {
   BITRATE_STOPS,
   COLOR_SLIDERS,
@@ -357,14 +358,26 @@ function ClipTab({
           <Row label="Text">
             <input className="field w-40" aria-label="Title text" value={clip.content ?? ''} onChange={(e) => up({ content: e.target.value.toUpperCase() })} />
           </Row>
+          <Row label="Font">
+            <select className="field w-40" aria-label="Text font" value={clip.textFont ?? 'bitmap'} onChange={(e) => up({ textFont: e.target.value as NonNullable<typeof clip.textFont> })}>
+              {TEXT_FONTS.map((x) => (
+                <option key={x.id} value={x.id}>{x.label}</option>
+              ))}
+            </select>
+          </Row>
+          <Row label="Style">
+            <select className="field w-40" aria-label="Text style" value={clip.textStyle ?? 'shadow'} onChange={(e) => up({ textStyle: e.target.value as NonNullable<typeof clip.textStyle> })}>
+              {TEXT_STYLES.map((x) => (
+                <option key={x.id} value={x.id}>{x.label}</option>
+              ))}
+            </select>
+          </Row>
           <Row label="Colour">
-            <Seg
-              label="Text colour"
-              className="w-40"
-              value={clip.textColor ?? 'white'}
-              options={[{ id: 'white', label: 'White' }, { id: 'amber', label: 'Red' }, { id: 'green', label: 'Green' }]}
-              onChange={(v) => up({ textColor: v })}
-            />
+            <select className="field w-40" aria-label="Text colour" value={clip.textColor ?? 'white'} onChange={(e) => up({ textColor: e.target.value as NonNullable<typeof clip.textColor> })}>
+              {TEXT_COLORS.map((x) => (
+                <option key={x.id} value={x.id}>{x.label}</option>
+              ))}
+            </select>
           </Row>
           <Row label="Size">
             <Seg label="Text size" className="w-40" value={clip.textSize ?? 2} options={[{ id: 1, label: 'S' }, { id: 2, label: 'M' }, { id: 3, label: 'L' }]} onChange={(v) => up({ textSize: v as 1 | 2 | 3 })} />

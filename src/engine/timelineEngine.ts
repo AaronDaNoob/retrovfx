@@ -23,7 +23,9 @@ export type TransitionType =
 export type SpeedMode = '0.25x' | '1.0x' | '4.0x' | 'ramp'
 export type KeyframeTarget = 'glitch' | 'sat' | 'bright' | 'contrast' | 'ca' | 'scan'
 export type ClipType = 'video' | 'effect' | 'text' | 'audio'
-export type TextFontId =
+export type TextFontId = string
+/* Built-in IDs are documented in TEXT_FONTS; external font catalog entries are supported. */
+/* export type BuiltInTextFontId = */
   | 'bitmap'
   | 'vcr'
   | 'arcade'

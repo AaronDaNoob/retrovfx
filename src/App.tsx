@@ -50,6 +50,7 @@ import {
   splitClipAt,
   type AspectRatio,
 } from './engine/timelineEngine'
+import { loadTitleFont } from './engine/titles'
 import { buildUniforms } from './engine/uniforms'
 import type { VhsPipeline } from './vhs/pipeline'
 import { VisitorCount } from './Landing'
@@ -883,6 +884,8 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
     const info = `${out?.w}×${out?.h} · ${st.exp.fps} fps · ${kbps >= 1000 ? kbps / 1000 + ' Mbps' : kbps + ' kbps'}`
     setExportUi({ status: 'running', p: { fraction: 0, elapsed: 0, eta: NaN }, info })
     try {
+      // title fonts must be ready before the first recorded frame
+      await Promise.all(clipsRef.current.map((c) => loadTitleFont(c.textFont ?? '')))
       const res = await runExport({
         canvas,
         video,
@@ -1043,6 +1046,7 @@ export default function App({ initialPreset, onHome }: { initialPreset?: string;
           exporting={exporting}
           onPickMedia={() => fileRef.current?.click()}
           onLoadSample={loadSample}
+
           onRemoveMedia={removeMedia}
           onLoadLut={loadLutFile}
           onClearLut={clearLutFile}
